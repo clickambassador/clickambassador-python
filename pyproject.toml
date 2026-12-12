@@ -1,0 +1,92 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "clickambassador"
+dynamic = ["version"]
+description = "Official Python SDK for the Click Ambassador API: run clipping and ambassador campaigns as a business, join, publish and get paid as a creator."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+authors = [{ name = "Click Ambassador", email = "support@clickambassador.com" }]
+maintainers = [{ name = "Click Ambassador", email = "support@clickambassador.com" }]
+keywords = ["clickambassador", "sdk", "api", "creators", "affiliate", "ugc", "agents", "mcp"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.9",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "Typing :: Typed",
+]
+dependencies = [
+  "httpx>=0.25,<1",
+  "pydantic>=2.6,<3",
+  "typing-extensions>=4.7",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8",
+  "pytest-asyncio>=0.23",
+  "mypy>=1.11",
+  "ruff==0.17.7",
+  "build>=1.2",
+]
+
+[project.urls]
+Homepage = "https://clickambassador.com/developers"
+Documentation = "https://clickambassador.com/developers/api"
+Repository = "https://github.com/clickambassador/clickambassador-python"
+Changelog = "https://github.com/clickambassador/clickambassador-python/blob/main/CHANGELOG.md"
+Issues = "https://github.com/clickambassador/clickambassador-python/issues"
+
+[tool.hatch.version]
+path = "src/clickambassador/_version.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/clickambassador"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "openapi", "scripts", "README.md", "CHANGELOG.md", "LICENSE", "SECURITY.md"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "RUF"]
+ignore = [
+  "E501",   # long lines: descriptions come from the API document
+  "UP006",  # typing.List and friends: pydantic evaluates annotations at runtime on Python 3.9
+  "UP007",
+  "UP035",
+  "UP045",
+]
+
+[tool.ruff.lint.per-file-ignores]
+"src/clickambassador/_generated/*" = ["F401", "RUF"]
+"examples/*" = ["T201"]
+
+[tool.mypy]
+strict = true
+files = ["src", "examples"]
+plugins = ["pydantic.mypy"]
+
+[[tool.mypy.overrides]]
+# Generated methods return what the client parsed: the cast is the generator's job.
+module = ["clickambassador._generated.*"]
+warn_return_any = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = ["live: calls the live API's credential-free endpoints (skipped when offline)"]

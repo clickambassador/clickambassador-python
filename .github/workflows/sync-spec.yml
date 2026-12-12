@@ -1,0 +1,76 @@
+name: Sync API document
+
+# Fetches the live OpenAPI document, regenerates the typed surface and opens a pull request when anything changed.
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-spec
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -e ".[dev]"
+      - name: Fetch the live API document and regenerate
+        run: make sync
+      - name: Detect changes
+        id: diff
+        run: |
+          if [ -z "$(git status --porcelain -- openapi src/clickambassador/_generated)" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=API document unchanged::Nothing to do."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            git status --short -- openapi src/clickambassador/_generated
+          fi
+      - name: Check the regenerated package
+        id: checks
+        if: steps.diff.outputs.changed == 'true'
+        continue-on-error: true
+        run: |
+          ruff check .
+          mypy
+          pytest -m "not live"
+      - name: Open or update the pull request
+        if: steps.diff.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CHECKS: ${{ steps.checks.outcome }}
+        run: |
+          branch=sync/api-document
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$branch"
+          git add openapi src/clickambassador/_generated
+          git commit -m "Regenerate from the live API document"
+          git push --force origin "$branch"
+          {
+            echo "The live API document at https://clickambassador.com/api/v1/openapi.json changed. This regenerates \`src/clickambassador/_generated\` from it."
+            echo
+            echo "Checks on the regenerated package (ruff, mypy, offline tests) in the sync run: **$CHECKS**. [Run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)"
+            echo
+            echo "Pull requests opened by the built-in token do not start CI: close and reopen this one to run it. Before merging, add a CHANGELOG entry and decide the version bump (new operations or fields: minor)."
+            echo
+            echo '```'
+            git diff --stat HEAD~1 | tail -n 20
+            echo '```'
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+            gh pr edit "$branch" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head "$branch" --title "Regenerate from the live API document" --body-file "$RUNNER_TEMP/body.md"
+          fi

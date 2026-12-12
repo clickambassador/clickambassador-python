@@ -1,0 +1,3506 @@
+{
+  "data": [
+    {
+      "id": "me.get",
+      "audience": "any",
+      "area": "me",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/me",
+      "summary": "Who this token is and what it may do",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "tokens.list",
+      "audience": "any",
+      "area": "tokens",
+      "scope": "tokens:read",
+      "method": "GET",
+      "path": "/api/v1/tokens",
+      "summary": "List API tokens",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "tokens.create",
+      "audience": "any",
+      "area": "tokens",
+      "scope": "tokens:write",
+      "method": "POST",
+      "path": "/api/v1/tokens",
+      "summary": "Create an API token",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "tokens.revoke",
+      "audience": "any",
+      "area": "tokens",
+      "scope": "tokens:write",
+      "method": "DELETE",
+      "path": "/api/v1/tokens/{id}",
+      "summary": "Revoke an API token",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "operations.list",
+      "audience": "any",
+      "area": "operations",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/operations",
+      "summary": "List every API operation",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "campaigns.list",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns",
+      "summary": "List the organization's campaigns",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.create",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns",
+      "summary": "Create a draft campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.get",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}",
+      "summary": "Get a campaign with its budget and participant counts",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.update",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "PATCH",
+      "path": "/api/v1/campaigns/{id}",
+      "summary": "Update a draft, paused or budget-exhausted campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.publish",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/publish",
+      "summary": "Publish a draft campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "campaigns.pause",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/pause",
+      "summary": "Pause a running campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.program.get",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/program",
+      "summary": "How an ambassador campaign's referral program is connected",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.program.check",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/program/check",
+      "summary": "Ask the program's platform whether the stored credentials still reach it",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.resume",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/resume",
+      "summary": "Resume a paused campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.complete",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/complete",
+      "summary": "Complete a campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.cancel",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/cancel",
+      "summary": "Cancel a campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.archive",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/archive",
+      "summary": "Archive a finished campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.listing.get",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/listing",
+      "summary": "A campaign's listing: cover, gallery, highlights, perks, FAQ, application questions, welcome message",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.listing.update",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "PUT",
+      "path": "/api/v1/campaigns/{id}/listing",
+      "summary": "Replace a campaign's listing",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.compensation.describe",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/compensation",
+      "summary": "An ambassador campaign's commission terms in the words creators read",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.program.connect",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "PUT",
+      "path": "/api/v1/campaigns/{id}/program",
+      "summary": "Set where an ambassador campaign's referral program lives",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.program.reconcile",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/program/reconcile",
+      "summary": "Fetch what the referral program recorded since the last sync",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.program.import_partners",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "invitations:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/program/partners/import",
+      "summary": "Import partners from another referral tool",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.conversion_secret.rotate",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/conversion-secret",
+      "summary": "Create or replace the campaign's conversion secret",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.list",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:read",
+      "method": "GET",
+      "path": "/api/v1/participations",
+      "summary": "List a campaign's participants and applications",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.approve",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/approve",
+      "summary": "Approve an application",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.reject",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/reject",
+      "summary": "Reject an application",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.suspend",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/suspend",
+      "summary": "Suspend a participant",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.reinstate",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/reinstate",
+      "summary": "Reinstate a suspended participant",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.complete",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/complete",
+      "summary": "Mark a creator's participation as completed",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.tags.set",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "PUT",
+      "path": "/api/v1/participations/{id}/tags",
+      "summary": "Replace a participant's tags",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.terms.set",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "PUT",
+      "path": "/api/v1/participations/{id}/terms",
+      "summary": "Agree different pay with one creator, or put them back on the campaign's terms",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "participations.activity_bonus.pay",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "POST",
+      "path": "/api/v1/participations/{id}/activity-bonus",
+      "summary": "Pay a hybrid campaign's fixed activity amount to a creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "invitations.list",
+      "audience": "business",
+      "area": "invitations",
+      "scope": "invitations:read",
+      "method": "GET",
+      "path": "/api/v1/invitations",
+      "summary": "List a campaign's invitations",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "invitations.create",
+      "audience": "business",
+      "area": "invitations",
+      "scope": "invitations:write",
+      "method": "POST",
+      "path": "/api/v1/invitations",
+      "summary": "Invite creators, an email address, or create an open link",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "invitations.revoke",
+      "audience": "business",
+      "area": "invitations",
+      "scope": "invitations:write",
+      "method": "DELETE",
+      "path": "/api/v1/invitations/{id}",
+      "summary": "Revoke an invitation",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "invitations.resend",
+      "audience": "business",
+      "area": "invitations",
+      "scope": "invitations:write",
+      "method": "POST",
+      "path": "/api/v1/invitations/{id}/resend",
+      "summary": "Send an invitation again",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.list",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/publications",
+      "summary": "List the publications submitted to a clipping campaign",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.review",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/publications/{id}/review",
+      "summary": "Approve, reject, flag or send back a publication",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.get",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/publications/{id}",
+      "summary": "One publication with its view history",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.metrics.record",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/publications/{id}/metrics",
+      "summary": "Record a publication's view count by hand",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversions.list",
+      "audience": "business",
+      "area": "conversions",
+      "scope": "conversions:read",
+      "method": "GET",
+      "path": "/api/v1/conversions",
+      "summary": "Referral results of an ambassador campaign, per ambassador",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversions.report",
+      "audience": "business",
+      "area": "conversions",
+      "scope": "conversions:write",
+      "method": "POST",
+      "path": "/api/v1/conversions",
+      "summary": "Report a customer event for attribution",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversions.events.list",
+      "audience": "business",
+      "area": "conversions",
+      "scope": "conversions:read",
+      "method": "GET",
+      "path": "/api/v1/conversions/events",
+      "summary": "The latest conversions of an ambassador campaign, one row per event",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "earnings.list",
+      "audience": "business",
+      "area": "earnings",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/earnings",
+      "summary": "Creator earnings charged to the organization's campaigns",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "payouts.list",
+      "audience": "business",
+      "area": "payouts",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/payouts",
+      "summary": "Budget, earned and paid-out amounts per campaign, with funding payments",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.budget.get",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/budget",
+      "summary": "A campaign's budget position",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.fund",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "finance:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/fund",
+      "summary": "Pay money into a campaign's budget",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "campaigns.refund",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "finance:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/refund",
+      "summary": "Return a finished campaign's unspent budget to the business",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "disputes.list",
+      "audience": "business",
+      "area": "disputes",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/disputes",
+      "summary": "Disputes that involve the organization",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "disputes.get",
+      "audience": "business",
+      "area": "disputes",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/disputes/{id}",
+      "summary": "One dispute",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "disputes.open",
+      "audience": "business",
+      "area": "disputes",
+      "scope": "finance:write",
+      "method": "POST",
+      "path": "/api/v1/disputes",
+      "summary": "Dispute a publication or a conversion",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "analytics.campaign.get",
+      "audience": "business",
+      "area": "analytics",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/analytics/campaigns/{id}",
+      "summary": "Campaign analytics",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "analytics.organization.get",
+      "audience": "business",
+      "area": "analytics",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/analytics/organization",
+      "summary": "Organization analytics",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.search",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creators",
+      "summary": "Search creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.get",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creators/{creatorId}",
+      "summary": "Everything the organization knows about one creator",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.notes.update",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:write",
+      "method": "PATCH",
+      "path": "/api/v1/creators/{creatorId}",
+      "summary": "Edit the organization's private notes about a creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.pipeline.set",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:write",
+      "method": "PUT",
+      "path": "/api/v1/creators/{creatorId}/pipeline",
+      "summary": "Move a creator to a recruiting pipeline status",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.save",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:write",
+      "method": "PUT",
+      "path": "/api/v1/creators/{creatorId}/saved",
+      "summary": "Save a creator for later, or remove them from Saved",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.saved.list",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/saved-creators",
+      "summary": "The creators the organization saved",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "pipeline.get",
+      "audience": "business",
+      "area": "pipeline",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/pipeline",
+      "summary": "The recruiting pipeline board",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.list",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creator-lists",
+      "summary": "The organization's creator lists",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.create",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:write",
+      "method": "POST",
+      "path": "/api/v1/creator-lists",
+      "summary": "Create a creator list",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.get",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creator-lists/{id}",
+      "summary": "A creator list with its members",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.rename",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator-lists/{id}",
+      "summary": "Rename a creator list",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.delete",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator-lists/{id}",
+      "summary": "Delete a creator list",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.members.add",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:write",
+      "method": "PUT",
+      "path": "/api/v1/creator-lists/{id}/members/{creatorId}",
+      "summary": "Add a creator to a list",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_lists.members.remove",
+      "audience": "business",
+      "area": "creator_lists",
+      "scope": "creators:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator-lists/{id}/members/{creatorId}",
+      "summary": "Remove a creator from a list",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_searches.list",
+      "audience": "business",
+      "area": "saved_searches",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/saved-searches",
+      "summary": "The token holder's saved creator searches",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_searches.create",
+      "audience": "business",
+      "area": "saved_searches",
+      "scope": "creators:write",
+      "method": "POST",
+      "path": "/api/v1/saved-searches",
+      "summary": "Save a creator search",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_searches.update",
+      "audience": "business",
+      "area": "saved_searches",
+      "scope": "creators:write",
+      "method": "PATCH",
+      "path": "/api/v1/saved-searches/{id}",
+      "summary": "Turn a saved search's notifications on or off",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_searches.delete",
+      "audience": "business",
+      "area": "saved_searches",
+      "scope": "creators:write",
+      "method": "DELETE",
+      "path": "/api/v1/saved-searches/{id}",
+      "summary": "Delete a saved search",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rules.list",
+      "audience": "business",
+      "area": "rules",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/rules",
+      "summary": "A campaign's automation rules",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rules.create",
+      "audience": "business",
+      "area": "rules",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/rules",
+      "summary": "Add an automation rule to a campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rules.update",
+      "audience": "business",
+      "area": "rules",
+      "scope": "campaigns:write",
+      "method": "PATCH",
+      "path": "/api/v1/rules/{id}",
+      "summary": "Switch a rule on or off, or change its settings",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rules.delete",
+      "audience": "business",
+      "area": "rules",
+      "scope": "campaigns:write",
+      "method": "DELETE",
+      "path": "/api/v1/rules/{id}",
+      "summary": "Delete an automation rule",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "assets.list",
+      "audience": "business",
+      "area": "assets",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/assets",
+      "summary": "The content library and campaign assets",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "assets.create",
+      "audience": "business",
+      "area": "assets",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/assets",
+      "summary": "Add an asset by its address",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "assets.update",
+      "audience": "business",
+      "area": "assets",
+      "scope": "content:write",
+      "method": "PATCH",
+      "path": "/api/v1/assets/{id}",
+      "summary": "Edit an asset",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "assets.delete",
+      "audience": "business",
+      "area": "assets",
+      "scope": "content:write",
+      "method": "DELETE",
+      "path": "/api/v1/assets/{id}",
+      "summary": "Delete an asset",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.list",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:read",
+      "method": "GET",
+      "path": "/api/v1/conversations",
+      "summary": "The organization's conversations with creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.get",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:read",
+      "method": "GET",
+      "path": "/api/v1/conversations/{id}",
+      "summary": "A conversation with its messages",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.start",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:write",
+      "method": "POST",
+      "path": "/api/v1/conversations",
+      "summary": "Find or open the conversation with a creator about a subject",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "messages.send",
+      "audience": "business",
+      "area": "messages",
+      "scope": "messages:write",
+      "method": "POST",
+      "path": "/api/v1/conversations/{id}/messages",
+      "summary": "Send a message to the creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.mark_read",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:write",
+      "method": "POST",
+      "path": "/api/v1/conversations/{id}/read",
+      "summary": "Mark a conversation read",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.block",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:write",
+      "method": "PUT",
+      "path": "/api/v1/conversations/{id}/block",
+      "summary": "Block or unblock the creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "conversations.report",
+      "audience": "business",
+      "area": "conversations",
+      "scope": "messages:write",
+      "method": "POST",
+      "path": "/api/v1/conversations/{id}/report",
+      "summary": "Report a conversation to the platform's moderators",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "replies.list",
+      "audience": "business",
+      "area": "replies",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/replies",
+      "summary": "The organization's saved replies",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "replies.create",
+      "audience": "business",
+      "area": "replies",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/replies",
+      "summary": "Add a saved reply",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "replies.update",
+      "audience": "business",
+      "area": "replies",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/replies/{replyId}",
+      "summary": "Replace a saved reply",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "replies.delete",
+      "audience": "business",
+      "area": "replies",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/replies/{replyId}",
+      "summary": "Delete a saved reply",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "packages.get",
+      "audience": "business",
+      "area": "packages",
+      "scope": "orders:read",
+      "method": "GET",
+      "path": "/api/v1/packages/{id}",
+      "summary": "A creator's package, with what ordering it costs this organization",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.list",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:read",
+      "method": "GET",
+      "path": "/api/v1/orders",
+      "summary": "The organization's package orders",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.get",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:read",
+      "method": "GET",
+      "path": "/api/v1/orders/{id}",
+      "summary": "One package order",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.place",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:write",
+      "method": "POST",
+      "path": "/api/v1/orders",
+      "summary": "Order a creator's package and pay for it",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "orders.pay",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:write",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/pay",
+      "summary": "Start a new payment for an order still waiting for one",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.approve",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:write",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/approve",
+      "summary": "Approve a delivery and release the payment to the creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.request_revision",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:write",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/revision",
+      "summary": "Send a delivery back for changes",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "orders.cancel",
+      "audience": "business",
+      "area": "orders",
+      "scope": "orders:write",
+      "method": "POST",
+      "path": "/api/v1/orders/{id}/cancel",
+      "summary": "Cancel an order before it is delivered",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reviews.list",
+      "audience": "business",
+      "area": "reviews",
+      "scope": "reviews:read",
+      "method": "GET",
+      "path": "/api/v1/reviews",
+      "summary": "Reviews about the organization, reviews it wrote, and finished work waiting for one",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reviews.create",
+      "audience": "business",
+      "area": "reviews",
+      "scope": "reviews:write",
+      "method": "POST",
+      "path": "/api/v1/reviews",
+      "summary": "Review a creator after finished work",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reviews.report",
+      "audience": "business",
+      "area": "reviews",
+      "scope": "reviews:write",
+      "method": "POST",
+      "path": "/api/v1/reviews/{id}/report",
+      "summary": "Report a review about the organization",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "notifications.list",
+      "audience": "business",
+      "area": "notifications",
+      "scope": "notifications:read",
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "summary": "The token holder's business notifications",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "notifications.mark_read",
+      "audience": "business",
+      "area": "notifications",
+      "scope": "notifications:write",
+      "method": "POST",
+      "path": "/api/v1/notifications/read",
+      "summary": "Mark notifications read",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.get",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/organization",
+      "summary": "The token's organization",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.update",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "PATCH",
+      "path": "/api/v1/organization",
+      "summary": "Edit the organization profile",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.page.update",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "PATCH",
+      "path": "/api/v1/organization/page",
+      "summary": "Edit the public company page",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.campaign_defaults.get",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/organization/campaign-defaults",
+      "summary": "What every new campaign draft of the organization can start from",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.campaign_defaults.update",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/organization/campaign-defaults",
+      "summary": "Replace the organization's campaign defaults",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "brands.list",
+      "audience": "business",
+      "area": "brands",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/brands",
+      "summary": "The organization's brands",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "brands.create",
+      "audience": "business",
+      "area": "brands",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/brands",
+      "summary": "Add a brand",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "brands.update",
+      "audience": "business",
+      "area": "brands",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/brands/{id}",
+      "summary": "Replace a brand's details",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "brands.delete",
+      "audience": "business",
+      "area": "brands",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/brands/{id}",
+      "summary": "Delete a brand",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "members.list",
+      "audience": "business",
+      "area": "members",
+      "scope": "members:read",
+      "method": "GET",
+      "path": "/api/v1/members",
+      "summary": "The organization's members and their roles",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "members.invite",
+      "audience": "business",
+      "area": "members",
+      "scope": "members:write",
+      "method": "POST",
+      "path": "/api/v1/members",
+      "summary": "Invite a person into the organization",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "members.update",
+      "audience": "business",
+      "area": "members",
+      "scope": "members:write",
+      "method": "PATCH",
+      "path": "/api/v1/members/{userId}",
+      "summary": "Change a member's role",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "members.remove",
+      "audience": "business",
+      "area": "members",
+      "scope": "members:write",
+      "method": "DELETE",
+      "path": "/api/v1/members/{userId}",
+      "summary": "Remove a member from the organization",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.get",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/profile",
+      "summary": "The creator's own profile",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.update",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator/profile",
+      "summary": "Edit the creator's profile",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.trust.get",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/profile/trust",
+      "summary": "The creator's trust indicators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.portfolio.list",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/profile/portfolio",
+      "summary": "The creator's portfolio",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.portfolio.replace",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/profile/portfolio",
+      "summary": "Replace the creator's portfolio",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.list",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/social-accounts",
+      "summary": "The creator's social accounts and their verification state",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.add",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts",
+      "summary": "Add a social account",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.remove",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator/social-accounts/{id}",
+      "summary": "Remove a social account",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.verification.start",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/verification",
+      "summary": "Get a code to prove an account is the creator's",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.verification.check",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/verification/check",
+      "summary": "Check the bio for the verification code",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.connect.start",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/connect",
+      "summary": "Start connecting an account by signing in with the platform",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_answers.list",
+      "audience": "creator",
+      "area": "saved_answers",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/saved-answers",
+      "summary": "The creator's reusable application answers",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_answers.create",
+      "audience": "creator",
+      "area": "saved_answers",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/saved-answers",
+      "summary": "Save a reusable application answer",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_answers.update",
+      "audience": "creator",
+      "area": "saved_answers",
+      "scope": "profile:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/saved-answers/{id}",
+      "summary": "Replace a saved answer",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "saved_answers.delete",
+      "audience": "creator",
+      "area": "saved_answers",
+      "scope": "profile:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator/saved-answers/{id}",
+      "summary": "Delete a saved answer",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "marketplace_preferences.get",
+      "audience": "creator",
+      "area": "marketplace_preferences",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/marketplace-preferences",
+      "summary": "What the creator wants recommended",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "marketplace_preferences.update",
+      "audience": "creator",
+      "area": "marketplace_preferences",
+      "scope": "profile:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/marketplace-preferences",
+      "summary": "Set what the creator wants recommended",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "marketplace.campaigns.search",
+      "audience": "creator",
+      "area": "marketplace",
+      "scope": "discovery:read",
+      "method": "GET",
+      "path": "/api/v1/creator/marketplace/campaigns",
+      "summary": "Search campaigns this creator can join or apply to",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "marketplace.recommendations.list",
+      "audience": "creator",
+      "area": "marketplace",
+      "scope": "discovery:read",
+      "method": "GET",
+      "path": "/api/v1/creator/marketplace/recommendations",
+      "summary": "Campaigns recommended for this creator",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "favorites.list",
+      "audience": "creator",
+      "area": "favorites",
+      "scope": "discovery:read",
+      "method": "GET",
+      "path": "/api/v1/creator/favorites",
+      "summary": "Campaigns and companies the creator saved",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "favorites.add",
+      "audience": "creator",
+      "area": "favorites",
+      "scope": "discovery:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/favorites/{kind}/{targetId}",
+      "summary": "Save a campaign or a company",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "favorites.remove",
+      "audience": "creator",
+      "area": "favorites",
+      "scope": "discovery:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator/favorites/{kind}/{targetId}",
+      "summary": "Unsave a campaign or a company",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.saved_searches.list",
+      "audience": "creator",
+      "area": "saved_searches",
+      "scope": "discovery:read",
+      "method": "GET",
+      "path": "/api/v1/creator/saved-searches",
+      "summary": "The creator's saved campaign searches",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.saved_searches.create",
+      "audience": "creator",
+      "area": "saved_searches",
+      "scope": "discovery:write",
+      "method": "POST",
+      "path": "/api/v1/creator/saved-searches",
+      "summary": "Save a campaign search",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.saved_searches.update",
+      "audience": "creator",
+      "area": "saved_searches",
+      "scope": "discovery:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator/saved-searches/{id}",
+      "summary": "Turn a saved search's notifications on or off",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.saved_searches.delete",
+      "audience": "creator",
+      "area": "saved_searches",
+      "scope": "discovery:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator/saved-searches/{id}",
+      "summary": "Delete a saved search",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.campaigns.list",
+      "audience": "creator",
+      "area": "campaigns",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/campaigns",
+      "summary": "The creator's campaigns, applications and invitations",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.campaigns.get",
+      "audience": "creator",
+      "area": "campaigns",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/campaigns/{id}",
+      "summary": "A campaign's offer as this creator sees it",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.campaigns.assets.list",
+      "audience": "creator",
+      "area": "campaigns",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/campaigns/{id}/assets",
+      "summary": "A campaign's source material",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.campaigns.join",
+      "audience": "creator",
+      "area": "campaigns",
+      "scope": "applications:write",
+      "method": "POST",
+      "path": "/api/v1/creator/campaigns/{id}/join",
+      "summary": "Join a campaign, apply to it, or accept an invitation to it",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creator.participations.withdraw",
+      "audience": "creator",
+      "area": "participations",
+      "scope": "applications:write",
+      "method": "POST",
+      "path": "/api/v1/creator/participations/{id}/withdraw",
+      "summary": "Leave a campaign, withdraw an application or decline an invitation",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.invitations.get",
+      "audience": "creator",
+      "area": "invitations",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/invitations/{token}",
+      "summary": "Preview an invitation link",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.invitations.accept",
+      "audience": "creator",
+      "area": "invitations",
+      "scope": "applications:write",
+      "method": "POST",
+      "path": "/api/v1/creator/invitations/{token}/accept",
+      "summary": "Accept an invitation by its token",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "referral_links.list",
+      "audience": "creator",
+      "area": "referral_links",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/referral-links",
+      "summary": "The creator's referral links and their results",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "referral_links.get",
+      "audience": "creator",
+      "area": "referral_links",
+      "scope": "applications:read",
+      "method": "GET",
+      "path": "/api/v1/creator/referral-links/{participationId}",
+      "summary": "One referral link with its conversions and daily clicks",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.publications.list",
+      "audience": "creator",
+      "area": "publications",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/creator/publications",
+      "summary": "The creator's submitted publications with their views",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.publications.get",
+      "audience": "creator",
+      "area": "publications",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/creator/publications/{id}",
+      "summary": "One of the creator's publications with its view history",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.publications.submit",
+      "audience": "creator",
+      "area": "publications",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/creator/publications",
+      "summary": "Submit a published clip to a clipping campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creator.publications.update",
+      "audience": "creator",
+      "area": "publications",
+      "scope": "content:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator/publications/{id}",
+      "summary": "Answer a change request with new evidence",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.analytics.overview.get",
+      "audience": "creator",
+      "area": "analytics",
+      "scope": "earnings:read",
+      "method": "GET",
+      "path": "/api/v1/creator/analytics/overview",
+      "summary": "The creator's headline numbers",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.analytics.timeseries.get",
+      "audience": "creator",
+      "area": "analytics",
+      "scope": "earnings:read",
+      "method": "GET",
+      "path": "/api/v1/creator/analytics/timeseries",
+      "summary": "The creator's views and earnings per day",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.analytics.performance.get",
+      "audience": "creator",
+      "area": "analytics",
+      "scope": "earnings:read",
+      "method": "GET",
+      "path": "/api/v1/creator/analytics/performance",
+      "summary": "How the creator's content performs",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.balance.get",
+      "audience": "creator",
+      "area": "balance",
+      "scope": "earnings:read",
+      "method": "GET",
+      "path": "/api/v1/creator/balance",
+      "summary": "The creator's balance by state",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.ledger.list",
+      "audience": "creator",
+      "area": "ledger",
+      "scope": "earnings:read",
+      "method": "GET",
+      "path": "/api/v1/creator/ledger",
+      "summary": "The creator's earnings, entry by entry",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.payouts.list",
+      "audience": "creator",
+      "area": "payouts",
+      "scope": "payouts:read",
+      "method": "GET",
+      "path": "/api/v1/creator/payouts",
+      "summary": "The creator's payout history",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.payouts.request",
+      "audience": "creator",
+      "area": "payouts",
+      "scope": "payouts:write",
+      "method": "POST",
+      "path": "/api/v1/creator/payouts",
+      "summary": "Withdraw the creator's available balance",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "payout_methods.list",
+      "audience": "creator",
+      "area": "payout_methods",
+      "scope": "payouts:read",
+      "method": "GET",
+      "path": "/api/v1/creator/payout-methods",
+      "summary": "The ways a creator can be paid",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "payout_profile.get",
+      "audience": "creator",
+      "area": "payout_profile",
+      "scope": "payouts:read",
+      "method": "GET",
+      "path": "/api/v1/creator/payout-profile",
+      "summary": "How the creator is paid",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "payout_profile.update",
+      "audience": "creator",
+      "area": "payout_profile",
+      "scope": "payouts:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/payout-profile",
+      "summary": "Set how the creator is paid",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "tax_form.submit",
+      "audience": "creator",
+      "area": "tax_form",
+      "scope": "payouts:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/tax-form",
+      "summary": "Submit the creator's tax form",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "payout_account.onboarding.start",
+      "audience": "creator",
+      "area": "payout_account",
+      "scope": "payouts:write",
+      "method": "POST",
+      "path": "/api/v1/creator/payout-account/onboarding",
+      "summary": "Start setting up the creator's Stripe payout account",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "packages.list",
+      "audience": "creator",
+      "area": "packages",
+      "scope": "storefront:read",
+      "method": "GET",
+      "path": "/api/v1/creator/packages",
+      "summary": "The packages the creator sells",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "packages.create",
+      "audience": "creator",
+      "area": "packages",
+      "scope": "storefront:write",
+      "method": "POST",
+      "path": "/api/v1/creator/packages",
+      "summary": "Offer a new package",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "packages.update",
+      "audience": "creator",
+      "area": "packages",
+      "scope": "storefront:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/packages/{id}",
+      "summary": "Replace a package",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "packages.delete",
+      "audience": "creator",
+      "area": "packages",
+      "scope": "storefront:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator/packages/{id}",
+      "summary": "Remove a package",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.list",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:read",
+      "method": "GET",
+      "path": "/api/v1/creator/orders",
+      "summary": "Orders businesses placed with the creator",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.get",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:read",
+      "method": "GET",
+      "path": "/api/v1/creator/orders/{id}",
+      "summary": "One order placed with the creator",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.accept",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:write",
+      "method": "POST",
+      "path": "/api/v1/creator/orders/{id}/accept",
+      "summary": "Accept a requested order",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.decline",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:write",
+      "method": "POST",
+      "path": "/api/v1/creator/orders/{id}/decline",
+      "summary": "Decline a requested order",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.deliver",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:write",
+      "method": "POST",
+      "path": "/api/v1/creator/orders/{id}/deliver",
+      "summary": "Deliver the work for an order",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.orders.cancel",
+      "audience": "creator",
+      "area": "orders",
+      "scope": "storefront:write",
+      "method": "POST",
+      "path": "/api/v1/creator/orders/{id}/cancel",
+      "summary": "Cancel an order the creator accepted",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.reviews.list",
+      "audience": "creator",
+      "area": "reviews",
+      "scope": "reputation:read",
+      "method": "GET",
+      "path": "/api/v1/creator/reviews",
+      "summary": "Reviews about the creator and by the creator",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.reviews.pending.list",
+      "audience": "creator",
+      "area": "reviews",
+      "scope": "reputation:read",
+      "method": "GET",
+      "path": "/api/v1/creator/reviews/pending",
+      "summary": "Finished work the creator has not reviewed yet",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.reviews.create",
+      "audience": "creator",
+      "area": "reviews",
+      "scope": "reputation:write",
+      "method": "POST",
+      "path": "/api/v1/creator/reviews",
+      "summary": "Review a company after finished work",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.reviews.report",
+      "audience": "creator",
+      "area": "reviews",
+      "scope": "reputation:write",
+      "method": "POST",
+      "path": "/api/v1/creator/reviews/{id}/report",
+      "summary": "Report a review a company wrote about the creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.disputes.list",
+      "audience": "creator",
+      "area": "disputes",
+      "scope": "reputation:read",
+      "method": "GET",
+      "path": "/api/v1/creator/disputes",
+      "summary": "The creator's disputes",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.disputes.get",
+      "audience": "creator",
+      "area": "disputes",
+      "scope": "reputation:read",
+      "method": "GET",
+      "path": "/api/v1/creator/disputes/{id}",
+      "summary": "One of the creator's disputes",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.disputes.open",
+      "audience": "creator",
+      "area": "disputes",
+      "scope": "reputation:write",
+      "method": "POST",
+      "path": "/api/v1/creator/disputes",
+      "summary": "Dispute a publication, conversion, earning or payout",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.list",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:read",
+      "method": "GET",
+      "path": "/api/v1/creator/conversations",
+      "summary": "The creator's conversations with companies",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.get",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:read",
+      "method": "GET",
+      "path": "/api/v1/creator/conversations/{id}",
+      "summary": "One conversation with its messages",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.open",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:write",
+      "method": "POST",
+      "path": "/api/v1/creator/conversations",
+      "summary": "Find or open the conversation with a company",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.messages.send",
+      "audience": "creator",
+      "area": "messages",
+      "scope": "inbox:write",
+      "method": "POST",
+      "path": "/api/v1/creator/conversations/{id}/messages",
+      "summary": "Send a message to a company",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.mark_read",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:write",
+      "method": "POST",
+      "path": "/api/v1/creator/conversations/{id}/read",
+      "summary": "Mark a conversation read",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.report",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:write",
+      "method": "POST",
+      "path": "/api/v1/creator/conversations/{id}/report",
+      "summary": "Report a conversation to the platform",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.conversations.block",
+      "audience": "creator",
+      "area": "conversations",
+      "scope": "inbox:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/conversations/{id}/block",
+      "summary": "Block or unblock a company's messages",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.notifications.list",
+      "audience": "creator",
+      "area": "notifications",
+      "scope": "inbox:read",
+      "method": "GET",
+      "path": "/api/v1/creator/notifications",
+      "summary": "The creator's notifications",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.notifications.mark_read",
+      "audience": "creator",
+      "area": "notifications",
+      "scope": "inbox:write",
+      "method": "POST",
+      "path": "/api/v1/creator/notifications/read",
+      "summary": "Mark notifications read",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.notification_preferences.get",
+      "audience": "creator",
+      "area": "notification_preferences",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/notification-preferences",
+      "summary": "Which notifications the creator receives",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.notification_preferences.update",
+      "audience": "creator",
+      "area": "notification_preferences",
+      "scope": "profile:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator/notification-preferences",
+      "summary": "Switch notification types on or off",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "public.campaigns.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/campaigns",
+      "summary": "Browse campaigns open to creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.campaigns.get",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/campaigns/{id}",
+      "summary": "One public campaign: brief, terms and requirements",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.industries.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/industries",
+      "summary": "Industries that have an open campaign",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.companies.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/companies",
+      "summary": "Browse companies running campaigns",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.companies.get",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/companies/{slug}",
+      "summary": "One company page",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.creators.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/creators",
+      "summary": "Browse creators who list themselves publicly",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.creators.get",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/creators/{username}",
+      "summary": "One creator's public profile",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.packages.get",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/packages/{id}",
+      "summary": "One package a creator sells",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.categories.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/categories",
+      "summary": "The category taxonomy",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    },
+    {
+      "id": "public.levels.list",
+      "audience": "any",
+      "area": "public",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/public/levels",
+      "summary": "Creator levels and what each asks for",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": true
+    }
+  ]
+}
