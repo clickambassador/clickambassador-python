@@ -304,6 +304,10 @@ not be edited by hand; the transport, retries, errors, pagination and tools are 
 offline against a mock derived from the API document, plus a few calls to the live API's credential-free endpoints
 (skipped when offline).
 
+The daily `sync-spec` workflow opens its pull request with the built-in token, which needs "Allow GitHub Actions to
+create and approve pull requests" switched on for the organization and then the repository (Settings, Actions,
+General). While it is off the workflow still pushes the branch `sync/api-document` and says so in a warning.
+
 ## Releases and provenance
 
 Pushing a `v*` tag builds the sdist and wheel, attests their build provenance, and attaches them to a GitHub Release.

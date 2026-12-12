@@ -71,6 +71,7 @@ jobs:
           } > "$RUNNER_TEMP/body.md"
           if [ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
             gh pr edit "$branch" --body-file "$RUNNER_TEMP/body.md"
-          else
-            gh pr create --base main --head "$branch" --title "Regenerate from the live API document" --body-file "$RUNNER_TEMP/body.md"
+          elif ! gh pr create --base main --head "$branch" --title "Regenerate from the live API document" --body-file "$RUNNER_TEMP/body.md"; then
+            # The organization or repository setting "Allow GitHub Actions to create and approve pull requests" is off.
+            echo "::warning title=Pull request not opened::The branch $branch is pushed. Open it at $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1, or allow GitHub Actions to create pull requests (README, 'Development')."
           fi
