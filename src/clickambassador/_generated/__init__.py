@@ -3,7 +3,7 @@
 API_VERSION = "1.0.0"
 """``info.version`` of the API document this package was generated from."""
 
-API_DOCUMENT_SHA256 = "7f771c6bc3adac9c6b96ffd4a4f070d9ff1f02e0ee4671e58bab2dc5616631da"
+API_DOCUMENT_SHA256 = "87d1f787aedd60da7f2562325a36fd4ad62bb630065975e41f56ad30b57af79e"
 """SHA-256 of that document (canonical JSON), to tell two documents of one version apart."""
 
-OPERATION_COUNT = 234
+OPERATION_COUNT = 237

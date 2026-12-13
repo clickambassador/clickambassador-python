@@ -271,6 +271,8 @@ class Invitation(Model):
     token: str
     creator_id: Optional[str] = Field(alias="creatorId")
     email: Optional[str]
+    platform: Optional[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]
+    handle: Optional[str]
     message: Optional[str]
     follow_up_days: List[int] = Field(alias="followUpDays")
     follow_ups_sent: int = Field(alias="followUpsSent")
@@ -314,6 +316,8 @@ class ContentDraftPostMatch(Model):
     checked_at: datetime = Field(alias="checkedAt")
     ok: bool
     problems: List[str]
+    frames: Optional[Union[Literal["match", "differ", "unread"], str]] = None
+    """The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"""
 
 
 class ContentDraft(Model):
@@ -338,6 +342,16 @@ class ContentDraft(Model):
     campaign_name: str = Field(alias="campaignName")
 
 
+class PublicationWithCreatorRights(Model):
+    organic_repost: bool = Field(alias="organicRepost")
+    paid_ads: bool = Field(alias="paidAds")
+    until: Optional[datetime]
+    """When the rights end; null: for as long as the clip is online"""
+    expired: bool
+    ad_code: bool = Field(alias="adCode")
+    """Whether the creator has given the ad code (the code itself is `adCode`)"""
+
+
 class PublicationWithCreator(Model):
     id: str
     participation_id: str = Field(alias="participationId")
@@ -357,32 +371,24 @@ class PublicationWithCreator(Model):
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """Which of the brief's angles the clip takes, when the creator said"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
     creator_name: str = Field(alias="creatorName")
     creator_username: str = Field(alias="creatorUsername")
     account_handle: Optional[str] = Field(alias="accountHandle")
     campaign_name: Optional[str] = Field(default=None, alias="campaignName")
     """In the library listing"""
-
-
-class Publication(Model):
-    id: str
-    participation_id: str = Field(alias="participationId")
-    campaign_id: str = Field(alias="campaignId")
-    creator_id: str = Field(alias="creatorId")
-    social_account_id: Optional[str] = Field(alias="socialAccountId")
-    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
-    url: str
-    normalized_url: str = Field(alias="normalizedUrl")
-    description: Optional[str]
-    evidence_url: Optional[str] = Field(alias="evidenceUrl")
-    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
-    review_note: Optional[str] = Field(alias="reviewNote")
-    views: int
-    settled_cents: int = Field(alias="settledCents")
-    submitted_at: datetime = Field(alias="submittedAt")
-    verified_at: Optional[datetime] = Field(alias="verifiedAt")
-    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
-    sync_error: Optional[str] = Field(alias="syncError")
+    currency: Optional[str] = None
+    """In the library listing: the currency of `settledCents`"""
+    download_url: Optional[str] = Field(default=None, alias="downloadUrl")
+    """In the library listing: the file of the approved draft the clip was made from, the clean copy to download; null when the campaign did not review drafts"""
+    rights: Optional[PublicationWithCreatorRights] = None
+    """In the library listing: what the organization may do with the clip under the campaign's `config.rights`; null when the campaign asks for nothing"""
 
 
 class PublicationDetailHistoryItem(Model):
@@ -417,6 +423,13 @@ class PublicationDetail(Model):
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """Which of the brief's angles the clip takes, when the creator said"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
     campaign_name: str = Field(alias="campaignName")
     currency: str
     history: List[PublicationDetailHistoryItem]
@@ -692,6 +705,8 @@ class AmbassadorCampaignAnalytics(Model):
 class CreatorSearchResultAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
+    verified: Optional[Literal["youtube"]] = None
+    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -1356,6 +1371,8 @@ class Organization(Model):
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     suspended_at: Optional[datetime] = Field(alias="suspendedAt")
     created_at: datetime = Field(alias="createdAt")
+    ai_key_set: bool = Field(alias="aiKeySet")
+    """Whether the organization has saved its own Anthropic API key (organization.ai_key.set); the key itself is never returned"""
     role: Union[Literal["owner", "admin", "campaign_manager", "recruiter", "analyst", "finance", "viewer"], str]
     rating: Optional[OrganizationRating]
     """From public reviews by creators; null without any"""
@@ -1390,6 +1407,8 @@ class Member(Model):
 class CreatorProfileAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
+    verified: Optional[Literal["youtube"]] = None
+    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -1846,6 +1865,17 @@ class CreatorCampaignOfferTermsClippingTiersItem(Model):
     cpm_cents: int = Field(alias="cpmCents")
 
 
+class CreatorCampaignOfferTermsClippingRights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: bool = Field(alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: bool = Field(alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
 class CreatorCampaignOfferTermsClippingMilestonesItem(Model):
     views: int
     bonus_cents: int = Field(alias="bonusCents")
@@ -1876,6 +1906,8 @@ class CreatorCampaignOfferTermsClipping(Model):
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
     """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[CreatorCampaignOfferTermsClippingRights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
     keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
     """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
@@ -2179,6 +2211,8 @@ class CreatorDraftPostMatch(Model):
     checked_at: datetime = Field(alias="checkedAt")
     ok: bool
     problems: List[str]
+    frames: Optional[Union[Literal["match", "differ", "unread"], str]] = None
+    """The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"""
 
 
 class CreatorDraft(Model):
@@ -2210,6 +2244,16 @@ class CreatorUpload(Model):
     expires_at: datetime = Field(alias="expiresAt")
 
 
+class CreatorPublicationRights(Model):
+    organic_repost: bool = Field(alias="organicRepost")
+    paid_ads: bool = Field(alias="paidAds")
+    until: Optional[datetime]
+    """When the rights end; null: for as long as the clip is online"""
+    expired: bool
+    ad_code: bool = Field(alias="adCode")
+    """Whether the creator has given the ad code"""
+
+
 class CreatorPublicationHistoryItem(Model):
     value: int
     source: Union[Literal["platform_api", "third_party", "creator_authorized", "manual"], str]
@@ -2238,32 +2282,17 @@ class CreatorPublication(Model):
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    ad_code: Optional[str] = Field(alias="adCode")
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
     campaign_name: str = Field(alias="campaignName")
     currency: str
+    rights: Optional[CreatorPublicationRights]
+    """What the business may do with the clip beyond the creator's own post (the campaign's `config.rights`); null when the campaign asks for nothing"""
     history: List[CreatorPublicationHistoryItem]
     """View counts over time, oldest first"""
-
-
-class CreatorPublicationRow(Model):
-    id: str
-    participation_id: str = Field(alias="participationId")
-    campaign_id: str = Field(alias="campaignId")
-    creator_id: str = Field(alias="creatorId")
-    social_account_id: Optional[str] = Field(alias="socialAccountId")
-    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
-    url: str
-    normalized_url: str = Field(alias="normalizedUrl")
-    description: Optional[str]
-    evidence_url: Optional[str] = Field(alias="evidenceUrl")
-    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
-    review_note: Optional[str] = Field(alias="reviewNote")
-    views: int
-    settled_cents: int = Field(alias="settledCents")
-    """Gross amount this publication has put into the earnings ledger so far"""
-    submitted_at: datetime = Field(alias="submittedAt")
-    verified_at: Optional[datetime] = Field(alias="verifiedAt")
-    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
-    sync_error: Optional[str] = Field(alias="syncError")
 
 
 class CreatorOverview(Model):
@@ -2719,6 +2748,17 @@ class PublicCampaignTermsClippingTiersItem(Model):
     cpm_cents: int = Field(alias="cpmCents")
 
 
+class PublicCampaignTermsClippingRights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: bool = Field(alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: bool = Field(alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
 class PublicCampaignTermsClippingMilestonesItem(Model):
     views: int
     bonus_cents: int = Field(alias="bonusCents")
@@ -2747,6 +2787,8 @@ class PublicCampaignTermsClipping(Model):
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
     """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[PublicCampaignTermsClippingRights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
     keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
     """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
@@ -2940,6 +2982,8 @@ class PublicCreatorTrackRecord(Model):
 class PublicCreatorAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
+    verified: Optional[Literal["youtube"]] = None
+    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -3145,6 +3189,34 @@ class DraftsBulkReviewResponse(Model):
     results: List[DraftsBulkReviewResponseResultsItem]
 
 
+class PublicationsReviewResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """Which of the brief's angles the clip takes, when the creator said"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+
+
 class PublicationsMetricsRecordResponse(Model):
     granted_cents: int = Field(alias="grantedCents")
     """Credited to the creator by this call"""
@@ -3306,6 +3378,62 @@ class WebhooksTestResponse(Model):
     error: Optional[str]
 
 
+class SandboxPublicationsSubmitResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """Which of the brief's angles the clip takes, when the creator said"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+
+
+class SandboxPublicationsSetViewsResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """Which of the brief's angles the clip takes, when the creator said"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+
+
 class AssetsDeleteResponse(Model):
     deleted: Literal[True]
 
@@ -3355,6 +3483,14 @@ class NotificationsMarkReadResponse(Model):
     marked: int
 
 
+class OrganizationAiKeySetResponse(Model):
+    configured: bool
+
+
+class OrganizationAiKeyRemoveResponse(Model):
+    configured: bool
+
+
 class BrandsDeleteResponse(Model):
     deleted: Literal[True]
 
@@ -3396,6 +3532,87 @@ class FavoritesAddResponse(Model):
 
 class FavoritesRemoveResponse(Model):
     saved: bool
+
+
+class CreatorPublicationsSubmitResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    """Gross amount this publication has put into the earnings ledger so far"""
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    ad_code: Optional[str] = Field(alias="adCode")
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+
+
+class CreatorPublicationsUpdateResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    """Gross amount this publication has put into the earnings ledger so far"""
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    ad_code: Optional[str] = Field(alias="adCode")
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+
+
+class CreatorPublicationsAdCodeSetResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    """Gross amount this publication has put into the earnings ledger so far"""
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    ad_code: Optional[str] = Field(alias="adCode")
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
 
 
 class CreatorAnalyticsTimeseriesGetResponseItem(Model):
@@ -3597,6 +3814,7 @@ __all__ = [
     "CreatorCampaignOfferTermsClippingFundingRolling",
     "CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp",
     "CreatorCampaignOfferTermsClippingMilestonesItem",
+    "CreatorCampaignOfferTermsClippingRights",
     "CreatorCampaignOfferTermsClippingTiersItem",
     "CreatorCategory",
     "CreatorCategorySubsItem",
@@ -3662,7 +3880,10 @@ __all__ = [
     "CreatorProfileSections",
     "CreatorPublication",
     "CreatorPublicationHistoryItem",
-    "CreatorPublicationRow",
+    "CreatorPublicationRights",
+    "CreatorPublicationsAdCodeSetResponse",
+    "CreatorPublicationsSubmitResponse",
+    "CreatorPublicationsUpdateResponse",
     "CreatorRating",
     "CreatorRecommendedCampaign",
     "CreatorRecommendedCampaignBrand",
@@ -3741,6 +3962,8 @@ __all__ = [
     "OrdersPayResponse",
     "OrdersPlaceResponse",
     "Organization",
+    "OrganizationAiKeyRemoveResponse",
+    "OrganizationAiKeySetResponse",
     "OrganizationRating",
     "OrganizationSocialLinksItem",
     "Package",
@@ -3782,6 +4005,7 @@ __all__ = [
     "PublicCampaignTermsClippingFundingRolling",
     "PublicCampaignTermsClippingFundingRollingAutoTopUp",
     "PublicCampaignTermsClippingMilestonesItem",
+    "PublicCampaignTermsClippingRights",
     "PublicCampaignTermsClippingTiersItem",
     "PublicCompany",
     "PublicCompanyBrandsItem",
@@ -3802,12 +4026,13 @@ __all__ = [
     "PublicPackageSummary",
     "PublicPageInfo",
     "PublicReview",
-    "Publication",
     "PublicationDetail",
     "PublicationDetailDailyItem",
     "PublicationDetailHistoryItem",
     "PublicationWithCreator",
+    "PublicationWithCreatorRights",
     "PublicationsMetricsRecordResponse",
+    "PublicationsReviewResponse",
     "Review",
     "ReviewShown",
     "ReviewWritten",
@@ -3815,6 +4040,8 @@ __all__ = [
     "ReviewsListResponse",
     "ReviewsReportResponse",
     "RulesDeleteResponse",
+    "SandboxPublicationsSetViewsResponse",
+    "SandboxPublicationsSubmitResponse",
     "SavedReply",
     "SavedSearch",
     "SavedSearchesDeleteResponse",
