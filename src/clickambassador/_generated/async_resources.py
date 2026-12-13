@@ -9,6 +9,7 @@ from .._pagination import AsyncPage
 from .._resource import AsyncResource
 from .._types import NOT_GIVEN, NotGiven, RequestOptions
 from .models import (
+    AccountOrganization,
     AmbassadorCampaignAnalytics,
     AnalyticsOrganizationGetResponse,
     ApiToken,
@@ -189,6 +190,64 @@ class AsyncMeResource(AsyncResource):
         Operation ``me.get`` (``GET /api/v1/me``). Audience: any. Scopes: any valid token.
         """
         return await self._client._request("GET", "/api/v1/me", idempotent=True, options=request_options, cast_to=Me)
+
+
+class AsyncOrganizationsResource(AsyncResource):
+    """``client.organizations``."""
+
+    async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[AccountOrganization]:
+        """The organizations an account token can act in.
+
+        Account tokens only. Every organization the token's user belongs to, with their role there. Send an organization's `id` as the header `X-Organization-Id` to call business operations inside it.
+
+        Operation ``organizations.list`` (``GET /api/v1/organizations``). Audience: any. Scopes: any valid token.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/organizations", idempotent=True, options=request_options, cast_to=List[AccountOrganization]
+        )
+
+    async def create(
+        self,
+        *,
+        name: str,
+        website: Union[str, NotGiven] = NOT_GIVEN,
+        industry: Union[str, NotGiven] = NOT_GIVEN,
+        description: Union[str, NotGiven] = NOT_GIVEN,
+        logo_url: Union[str, NotGiven] = NOT_GIVEN,
+        country: Union[str, NotGiven] = NOT_GIVEN,
+        contact_email: Union[str, NotGiven] = NOT_GIVEN,
+        brand_name: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> AccountOrganization:
+        """Create an organization with its first brand.
+
+        Account tokens only. Creates a company with the token's user as owner and its first brand, as the dashboard's onboarding does. Then send the new `id` as `X-Organization-Id` to set it up: organization.update, organization.page.update, brands, campaigns. Free. Send an Idempotency-Key so a retry does not create a second one.
+
+        Operation ``organizations.create`` (``POST /api/v1/organizations``). Audience: any. Scopes: organizations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            country: ISO 3166-1 alpha-2
+            brand_name: The first brand; the organization's name when absent
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/organizations",
+            body={
+                "name": name,
+                "website": website,
+                "industry": industry,
+                "description": description,
+                "logoUrl": logo_url,
+                "country": country,
+                "contactEmail": contact_email,
+                "brandName": brand_name,
+            },
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=AccountOrganization,
+        )
 
 
 class AsyncTokensResource(AsyncResource):
@@ -915,7 +974,7 @@ class AsyncParticipationsTermsResource(AsyncResource):
 
         Replaces the campaign's money terms for one participant. Clipping: any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, publicationBonusCents. Ambassador: `model`, a full commission model. Send `terms: null` to return the creator to the campaign's terms. Applies to what is earned from now on, charged to the campaign budget at the new rate.
 
-        Operation ``participations.terms.set`` (``PUT /api/v1/participations/{id}/terms``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.terms.set`` (``PUT /api/v1/participations/{id}/terms``). Audience: business. Scopes: participations:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
         return await self._client._request(
             "PUT",
@@ -1225,9 +1284,9 @@ class AsyncPublicationsMetricsResource(AsyncResource):
     ) -> PublicationsMetricsRecordResponse:
         """Record a publication's view count by hand.
 
-        For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total.
+        For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total. What is credited counts against the token's daily cap; passing it undoes the call.
 
-        Operation ``publications.metrics.record`` (``POST /api/v1/publications/{id}/metrics``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``publications.metrics.record`` (``POST /api/v1/publications/{id}/metrics``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
         return await self._client._request(
             "POST",
@@ -1288,9 +1347,9 @@ class AsyncPublicationsResource(AsyncResource):
     ) -> Publication:
         """Approve, reject, flag or send back a publication.
 
-        Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read.
+        Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call.
 
-        Operation ``publications.review`` (``POST /api/v1/publications/{id}/review``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``publications.review`` (``POST /api/v1/publications/{id}/review``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
         return await self._client._request(
             "POST",
@@ -1395,9 +1454,9 @@ class AsyncConversionsResource(AsyncResource):
     ) -> ConversionsReportResponse:
         """Report a customer event for attribution.
 
-        Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing.
+        Report a customer event (lead, signup, purchase, renewal, refund). Name the creator once per customer with creatorCode or clickId; later events need only externalCustomerId. The bearer is an organization token or key, or the campaign's conversion secret (cas_...), which is how a program on another platform reports. The answer is { data: { attributed } }; false means no creator referred the customer. An attributed event creates the creator's commission, charged to the campaign; repeating an eventId changes nothing. With a token or key the commission counts against its daily cap, and passing it undoes the call.
 
-        Operation ``conversions.report`` (``POST /api/v1/conversions``). Audience: business. Scopes: conversions:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``conversions.report`` (``POST /api/v1/conversions``). Audience: business. Scopes: conversions:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
             external_customer_id: Your id for the customer; joins sign-up, payments and refunds
@@ -2142,7 +2201,7 @@ class AsyncRulesResource(AsyncResource):
     ) -> AutomationRule:
         """Add an automation rule to a campaign.
 
-        Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money. The other triggers only notify. View-based triggers are for clipping campaigns.
+        Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money, so creating or changing such a rule needs the scope `money:write` and `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers are for clipping campaigns.
 
         Operation ``rules.create`` (``POST /api/v1/rules``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
@@ -5086,7 +5145,7 @@ class AsyncPayoutProfileResource(AsyncResource):
 
         Creates or replaces the payout method: where the creator's money goes from now on, so use it only on the creator's explicit instruction. `details` carries what the method needs (see payout_methods.list); Stripe methods take none and need the account from payout_account.onboarding.start. Currency, minimum and schedule keep their value when left out. A method the platform cannot pay right now is refused.
 
-        Operation ``payout_profile.update`` (``PUT /api/v1/creator/payout-profile``). Audience: creator. Scopes: payouts:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``payout_profile.update`` (``PUT /api/v1/creator/payout-profile``). Audience: creator. Scopes: payouts:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
             details: For example { "paypalEmail": "me@example.com" }; stored encrypted and only ever returned masked
@@ -5464,6 +5523,7 @@ class AsyncRootResource(AsyncResource):
     """Every resource namespace; the client is one of these."""
 
     me: AsyncMeResource
+    organizations: AsyncOrganizationsResource
     tokens: AsyncTokensResource
     operations: AsyncOperationsResource
     campaigns: AsyncCampaignsResource
@@ -5508,6 +5568,7 @@ class AsyncRootResource(AsyncResource):
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
         self.me = AsyncMeResource(client)
+        self.organizations = AsyncOrganizationsResource(client)
         self.tokens = AsyncTokensResource(client)
         self.operations = AsyncOperationsResource(client)
         self.campaigns = AsyncCampaignsResource(client)
