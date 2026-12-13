@@ -25,9 +25,331 @@ class CampaignsListingUpdateFaqItem(TypedDict):
 class CampaignsListingUpdateQuestionsItem(TypedDict):
     id: str
     label: str
-    type: Literal["short_text", "long_text", "single_choice", "link"]
+    type: Literal["short_text", "long_text", "single_choice", "link", "file"]
     options: NotRequired[List[str]]
     required: NotRequired[bool]
+
+
+class CampaignsCreateEligibility(TypedDict):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: NotRequired[List[str]]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    minFollowers: NotRequired[Optional[int]]
+    categories: NotRequired[List[str]]
+    requireVerifiedAccount: NotRequired[bool]
+    requireApproval: NotRequired[bool]
+    autoApprove: NotRequired[bool]
+
+
+class CampaignsCreateConfigVariant1Approval(TypedDict):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: NotRequired[Literal["off", "audition", "first_post", "every_post"]]
+    maxRevisions: NotRequired[int]
+    slaHours: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant1FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsCreateConfigVariant1FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+
+
+class CampaignsCreateConfigVariant1TiersItem(TypedDict):
+    fromViews: int
+    cpmCents: int
+
+
+class CampaignsCreateConfigVariant1MilestonesItem(TypedDict):
+    views: int
+    bonusCents: int
+
+
+class CampaignsCreateConfigVariant1(TypedDict):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    approval: NotRequired[CampaignsCreateConfigVariant1Approval]
+    funding: NotRequired[Union[CampaignsCreateConfigVariant1FundingEscrow, CampaignsCreateConfigVariant1FundingRolling]]
+    maxSpendPerDayCents: NotRequired[int]
+    cpmCents: NotRequired[int]
+    tiers: NotRequired[List[CampaignsCreateConfigVariant1TiersItem]]
+    cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    viewWindowDays: NotRequired[int]
+    minQualifyingViews: NotRequired[int]
+    maxPayoutPerPublicationCents: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    publicationBonusCents: NotRequired[int]
+    milestones: NotRequired[List[CampaignsCreateConfigVariant1MilestonesItem]]
+    holdDays: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant2ModelPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsCreateConfigVariant2ModelFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsCreateConfigVariant2ModelRecurring(TypedDict):
+    type: Literal["recurring"]
+    rateBps: int
+    durationMonths: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant2ModelTieredTiersItem(TypedDict):
+    fromConversions: int
+    amountCents: int
+
+
+class CampaignsCreateConfigVariant2ModelTiered(TypedDict):
+    type: Literal["tiered"]
+    tiers: List[CampaignsCreateConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignsCreateConfigVariant2ModelLead(TypedDict):
+    type: Literal["lead"]
+    amountCents: int
+
+
+class CampaignsCreateConfigVariant2ModelHybridCommissionPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsCreateConfigVariant2ModelHybridCommissionFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsCreateConfigVariant2ModelHybrid(TypedDict):
+    type: Literal["hybrid"]
+    activityAmountCents: int
+    commission: Union[CampaignsCreateConfigVariant2ModelHybridCommissionPercent, CampaignsCreateConfigVariant2ModelHybridCommissionFixed]
+
+
+class CampaignsCreateConfigVariant2FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsCreateConfigVariant2FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+
+
+class CampaignsCreateConfigVariant2Product(TypedDict):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: NotRequired[str]
+    targetAudience: NotRequired[str]
+    url: NotRequired[str]
+
+
+class CampaignsCreateConfigVariant2(TypedDict):
+    """An ambassador campaign: paid per referred conversion"""
+
+    destinationUrl: NotRequired[str]
+    conversionEvent: NotRequired[str]
+    model: NotRequired[
+        Union[
+            CampaignsCreateConfigVariant2ModelPercent,
+            CampaignsCreateConfigVariant2ModelFixed,
+            CampaignsCreateConfigVariant2ModelRecurring,
+            CampaignsCreateConfigVariant2ModelTiered,
+            CampaignsCreateConfigVariant2ModelLead,
+            CampaignsCreateConfigVariant2ModelHybrid,
+        ]
+    ]
+    funding: NotRequired[Union[CampaignsCreateConfigVariant2FundingEscrow, CampaignsCreateConfigVariant2FundingRolling]]
+    maxSpendPerDayCents: NotRequired[int]
+    attributionWindowDays: NotRequired[int]
+    holdDays: NotRequired[int]
+    product: NotRequired[CampaignsCreateConfigVariant2Product]
+
+
+class CampaignsCreateBrief(TypedDict):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: NotRequired[str]
+    messaging: NotRequired[str]
+    requiredMentions: NotRequired[List[str]]
+    hashtags: NotRequired[List[str]]
+    prohibitedClaims: NotRequired[List[str]]
+    angles: NotRequired[List[str]]
+    lengthGuidance: NotRequired[str]
+    editingRequirements: NotRequired[str]
+    platformNotes: NotRequired[Dict[str, str]]
+    disclosure: NotRequired[str]
+    publicationInstructions: NotRequired[str]
+    exampleUrls: NotRequired[List[str]]
+
+
+class CampaignsUpdateEligibility(TypedDict):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: NotRequired[List[str]]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    minFollowers: NotRequired[Optional[int]]
+    categories: NotRequired[List[str]]
+    requireVerifiedAccount: NotRequired[bool]
+    requireApproval: NotRequired[bool]
+    autoApprove: NotRequired[bool]
+
+
+class CampaignsUpdateConfigVariant1Approval(TypedDict):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: NotRequired[Literal["off", "audition", "first_post", "every_post"]]
+    maxRevisions: NotRequired[int]
+    slaHours: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant1FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsUpdateConfigVariant1FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+
+
+class CampaignsUpdateConfigVariant1TiersItem(TypedDict):
+    fromViews: int
+    cpmCents: int
+
+
+class CampaignsUpdateConfigVariant1MilestonesItem(TypedDict):
+    views: int
+    bonusCents: int
+
+
+class CampaignsUpdateConfigVariant1(TypedDict):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    approval: NotRequired[CampaignsUpdateConfigVariant1Approval]
+    funding: NotRequired[Union[CampaignsUpdateConfigVariant1FundingEscrow, CampaignsUpdateConfigVariant1FundingRolling]]
+    maxSpendPerDayCents: NotRequired[int]
+    cpmCents: NotRequired[int]
+    tiers: NotRequired[List[CampaignsUpdateConfigVariant1TiersItem]]
+    cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    viewWindowDays: NotRequired[int]
+    minQualifyingViews: NotRequired[int]
+    maxPayoutPerPublicationCents: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    publicationBonusCents: NotRequired[int]
+    milestones: NotRequired[List[CampaignsUpdateConfigVariant1MilestonesItem]]
+    holdDays: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant2ModelPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsUpdateConfigVariant2ModelFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsUpdateConfigVariant2ModelRecurring(TypedDict):
+    type: Literal["recurring"]
+    rateBps: int
+    durationMonths: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant2ModelTieredTiersItem(TypedDict):
+    fromConversions: int
+    amountCents: int
+
+
+class CampaignsUpdateConfigVariant2ModelTiered(TypedDict):
+    type: Literal["tiered"]
+    tiers: List[CampaignsUpdateConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignsUpdateConfigVariant2ModelLead(TypedDict):
+    type: Literal["lead"]
+    amountCents: int
+
+
+class CampaignsUpdateConfigVariant2ModelHybridCommissionPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsUpdateConfigVariant2ModelHybridCommissionFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsUpdateConfigVariant2ModelHybrid(TypedDict):
+    type: Literal["hybrid"]
+    activityAmountCents: int
+    commission: Union[CampaignsUpdateConfigVariant2ModelHybridCommissionPercent, CampaignsUpdateConfigVariant2ModelHybridCommissionFixed]
+
+
+class CampaignsUpdateConfigVariant2FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsUpdateConfigVariant2FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+
+
+class CampaignsUpdateConfigVariant2Product(TypedDict):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: NotRequired[str]
+    targetAudience: NotRequired[str]
+    url: NotRequired[str]
+
+
+class CampaignsUpdateConfigVariant2(TypedDict):
+    """An ambassador campaign: paid per referred conversion"""
+
+    destinationUrl: NotRequired[str]
+    conversionEvent: NotRequired[str]
+    model: NotRequired[
+        Union[
+            CampaignsUpdateConfigVariant2ModelPercent,
+            CampaignsUpdateConfigVariant2ModelFixed,
+            CampaignsUpdateConfigVariant2ModelRecurring,
+            CampaignsUpdateConfigVariant2ModelTiered,
+            CampaignsUpdateConfigVariant2ModelLead,
+            CampaignsUpdateConfigVariant2ModelHybrid,
+        ]
+    ]
+    funding: NotRequired[Union[CampaignsUpdateConfigVariant2FundingEscrow, CampaignsUpdateConfigVariant2FundingRolling]]
+    maxSpendPerDayCents: NotRequired[int]
+    attributionWindowDays: NotRequired[int]
+    holdDays: NotRequired[int]
+    product: NotRequired[CampaignsUpdateConfigVariant2Product]
+
+
+class CampaignsUpdateBrief(TypedDict):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: NotRequired[str]
+    messaging: NotRequired[str]
+    requiredMentions: NotRequired[List[str]]
+    hashtags: NotRequired[List[str]]
+    prohibitedClaims: NotRequired[List[str]]
+    angles: NotRequired[List[str]]
+    lengthGuidance: NotRequired[str]
+    editingRequirements: NotRequired[str]
+    platformNotes: NotRequired[Dict[str, str]]
+    disclosure: NotRequired[str]
+    publicationInstructions: NotRequired[str]
+    exampleUrls: NotRequired[List[str]]
 
 
 class ParticipationsTermsSetTermsVariant1TiersItem(TypedDict):
@@ -117,6 +439,21 @@ class InvitationsCreateTargetOpen(TypedDict):
     kind: Literal["open"]
 
 
+class DraftsApproveCommentsItem(TypedDict):
+    atSeconds: NotRequired[float]
+    text: str
+
+
+class DraftsRequestChangesCommentsItem(TypedDict):
+    atSeconds: NotRequired[float]
+    text: str
+
+
+class DraftsRejectCommentsItem(TypedDict):
+    atSeconds: NotRequired[float]
+    text: str
+
+
 class AutomationRuleConfigParam(TypedDict):
     thresholds: NotRequired[List[int]]
     minFollowers: NotRequired[int]
@@ -204,14 +541,59 @@ class CreatorNotificationPreferencesUpdatePreferencesValue(TypedDict):
 
 __all__ = [
     "AutomationRuleConfigParam",
+    "CampaignsCreateBrief",
+    "CampaignsCreateConfigVariant1",
+    "CampaignsCreateConfigVariant1Approval",
+    "CampaignsCreateConfigVariant1FundingEscrow",
+    "CampaignsCreateConfigVariant1FundingRolling",
+    "CampaignsCreateConfigVariant1MilestonesItem",
+    "CampaignsCreateConfigVariant1TiersItem",
+    "CampaignsCreateConfigVariant2",
+    "CampaignsCreateConfigVariant2FundingEscrow",
+    "CampaignsCreateConfigVariant2FundingRolling",
+    "CampaignsCreateConfigVariant2ModelFixed",
+    "CampaignsCreateConfigVariant2ModelHybrid",
+    "CampaignsCreateConfigVariant2ModelHybridCommissionFixed",
+    "CampaignsCreateConfigVariant2ModelHybridCommissionPercent",
+    "CampaignsCreateConfigVariant2ModelLead",
+    "CampaignsCreateConfigVariant2ModelPercent",
+    "CampaignsCreateConfigVariant2ModelRecurring",
+    "CampaignsCreateConfigVariant2ModelTiered",
+    "CampaignsCreateConfigVariant2ModelTieredTiersItem",
+    "CampaignsCreateConfigVariant2Product",
+    "CampaignsCreateEligibility",
     "CampaignsListingUpdateFaqItem",
     "CampaignsListingUpdateQuestionsItem",
     "CampaignsProgramConnectCredentialsApiKey",
     "CampaignsProgramConnectCredentialsProductLink",
+    "CampaignsUpdateBrief",
+    "CampaignsUpdateConfigVariant1",
+    "CampaignsUpdateConfigVariant1Approval",
+    "CampaignsUpdateConfigVariant1FundingEscrow",
+    "CampaignsUpdateConfigVariant1FundingRolling",
+    "CampaignsUpdateConfigVariant1MilestonesItem",
+    "CampaignsUpdateConfigVariant1TiersItem",
+    "CampaignsUpdateConfigVariant2",
+    "CampaignsUpdateConfigVariant2FundingEscrow",
+    "CampaignsUpdateConfigVariant2FundingRolling",
+    "CampaignsUpdateConfigVariant2ModelFixed",
+    "CampaignsUpdateConfigVariant2ModelHybrid",
+    "CampaignsUpdateConfigVariant2ModelHybridCommissionFixed",
+    "CampaignsUpdateConfigVariant2ModelHybridCommissionPercent",
+    "CampaignsUpdateConfigVariant2ModelLead",
+    "CampaignsUpdateConfigVariant2ModelPercent",
+    "CampaignsUpdateConfigVariant2ModelRecurring",
+    "CampaignsUpdateConfigVariant2ModelTiered",
+    "CampaignsUpdateConfigVariant2ModelTieredTiersItem",
+    "CampaignsUpdateConfigVariant2Product",
+    "CampaignsUpdateEligibility",
     "ConversationsStartSubjectDirect",
     "ConversationsStartSubjectVariant2",
     "CreatorMessagesSendAttachmentsItem",
     "CreatorNotificationPreferencesUpdatePreferencesValue",
+    "DraftsApproveCommentsItem",
+    "DraftsRejectCommentsItem",
+    "DraftsRequestChangesCommentsItem",
     "InvitationsCreateTargetCreators",
     "InvitationsCreateTargetEmail",
     "InvitationsCreateTargetOpen",

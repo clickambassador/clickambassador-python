@@ -15,6 +15,7 @@ from .models import (
     ApiToken,
     Asset,
     AssetsDeleteResponse,
+    AssetUpload,
     AutomationRule,
     Brand,
     BrandsDeleteResponse,
@@ -31,6 +32,7 @@ from .models import (
     CampaignsRefundResponse,
     CampaignSummary,
     ClippingCampaignAnalytics,
+    ContentDraft,
     Conversation,
     ConversationsBlockResponse,
     ConversationsListResponse,
@@ -52,6 +54,7 @@ from .models import (
     CreatorConversationThread,
     CreatorCreatedReview,
     CreatorDispute,
+    CreatorDraft,
     CreatorInvitationPreview,
     CreatorLedgerEntry,
     CreatorList,
@@ -92,6 +95,7 @@ from .models import (
     CreatorsSavedListResponse,
     CreatorsSaveResponse,
     CreatorTrustProfile,
+    CreatorUpload,
     Dispute,
     EarningsListPage,
     FavoritesAddResponse,
@@ -148,17 +152,31 @@ from .models import (
     TaxFormSubmitResponse,
     Thread,
     TokensCreateResponse,
+    WebhooksDeleteResponse,
+    WebhooksListResponseItem,
+    WebhookWithSecret,
 )
 from .params import (
     AutomationRuleConfigParam,
+    CampaignsCreateBrief,
+    CampaignsCreateConfigVariant1,
+    CampaignsCreateConfigVariant2,
+    CampaignsCreateEligibility,
     CampaignsListingUpdateFaqItem,
     CampaignsListingUpdateQuestionsItem,
     CampaignsProgramConnectCredentialsApiKey,
     CampaignsProgramConnectCredentialsProductLink,
+    CampaignsUpdateBrief,
+    CampaignsUpdateConfigVariant1,
+    CampaignsUpdateConfigVariant2,
+    CampaignsUpdateEligibility,
     ConversationsStartSubjectDirect,
     ConversationsStartSubjectVariant2,
     CreatorMessagesSendAttachmentsItem,
     CreatorNotificationPreferencesUpdatePreferencesValue,
+    DraftsApproveCommentsItem,
+    DraftsRejectCommentsItem,
+    DraftsRequestChangesCommentsItem,
     InvitationsCreateTargetCreators,
     InvitationsCreateTargetEmail,
     InvitationsCreateTargetOpen,
@@ -378,7 +396,7 @@ class CampaignsProgramResource(SyncResource):
     ) -> ProgramCheck:
         """Set where an ambassador campaign's referral program lives.
 
-        `managed`: Click Ambassador creates and runs the program. `referalli_connected`: a program the business already runs at Referalli; the credentials are tested with a live call first, stored encrypted and never returned. `external`: any other platform, described by its link template. A draft can take any source; after publication only the credentials of the same connected program can be replaced (send the same programId with new credentials). Free.
+        `managed`: Click Ambassador creates and runs the program. `referalli_connected`: a program the business already runs at Referalli; the credentials are tested with a live call first, stored encrypted and never returned. `external`: any other platform, described by its link template. A draft can take any source; after publication only the credentials of the same connected program can be replaced (send the same programId with new credentials). A Referalli API key needs the scopes programs:read, partners:write, links:write, referrals:read and commissions:read, plus referrals:write and billing:write unless `reportsOwnConversions` is true; payouts:read and webhooks:write are optional (payout status, and updates pushed instead of polled). A refusal names every missing scope at once. Free.
 
         Operation ``campaigns.program.connect`` (``PUT /api/v1/campaigns/{id}/program``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
@@ -654,25 +672,27 @@ class CampaignsResource(SyncResource):
         ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
         industry: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        eligibility: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
-        config: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
-        brief: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
+        eligibility: Union[CampaignsCreateEligibility, NotGiven] = NOT_GIVEN,
+        config: Union[Union[CampaignsCreateConfigVariant1, CampaignsCreateConfigVariant2], NotGiven] = NOT_GIVEN,
+        brief: Union[CampaignsCreateBrief, NotGiven] = NOT_GIVEN,
         currency: Union[str, NotGiven] = NOT_GIVEN,
         budget_cents: Union[int, NotGiven] = NOT_GIVEN,
         use_defaults: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Campaign:
         """Create a draft campaign.
 
-        Creates a draft clipping or ambassador campaign. Nothing is visible to creators and no money moves until the draft is funded and published with campaigns.publish. Fill the rest of the draft with campaigns.update.
+        Creates a draft clipping or ambassador campaign. Nothing is visible to creators and no money moves until the draft is funded and published with campaigns.publish. Fill the rest of the draft with campaigns.update. A draft may be incomplete, but a value that could never publish (a rate of zero, an unknown commission model) is refused here. Use dry_run to check the input without creating anything.
 
-        Operation ``campaigns.create`` (``POST /api/v1/campaigns``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.create`` (``POST /api/v1/campaigns``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
-            eligibility: Who may join: countries, platforms, minFollowers, categories, requireVerifiedAccount, requireApproval, autoApprove
-            config: Clipping: cpmCents, tiers, caps, bonuses, holdDays. Ambassador: destinationUrl, conversionEvent, model, product
-            brief: Creative brief: objective, messaging, requiredMentions, hashtags, prohibitedClaims, disclosure
+            industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
+            eligibility: Who may join. Every field is optional; an empty object lets anyone in
+            config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
+            brief: The creative brief creators work from. Publishing needs `objective`
             budget_cents: Integer cents
             use_defaults: Start the draft from the organization's campaign defaults (brief sections, eligibility preset, hold period); fields sent here win
         """
@@ -698,6 +718,7 @@ class CampaignsResource(SyncResource):
             },
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
@@ -725,9 +746,9 @@ class CampaignsResource(SyncResource):
         ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
         industry: Union[Optional[str], NotGiven] = NOT_GIVEN,
-        eligibility: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
-        config: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
-        brief: Union[Dict[str, Any], NotGiven] = NOT_GIVEN,
+        eligibility: Union[CampaignsUpdateEligibility, NotGiven] = NOT_GIVEN,
+        config: Union[Union[CampaignsUpdateConfigVariant1, CampaignsUpdateConfigVariant2], NotGiven] = NOT_GIVEN,
+        brief: Union[CampaignsUpdateBrief, NotGiven] = NOT_GIVEN,
         currency: Union[str, NotGiven] = NOT_GIVEN,
         budget_cents: Union[int, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
@@ -740,9 +761,10 @@ class CampaignsResource(SyncResource):
         Operation ``campaigns.update`` (``PATCH /api/v1/campaigns/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
-            eligibility: Who may join: countries, platforms, minFollowers, categories, requireVerifiedAccount, requireApproval, autoApprove
-            config: Clipping: cpmCents, tiers, caps, bonuses, holdDays. Ambassador: destinationUrl, conversionEvent, model, product
-            brief: Creative brief: objective, messaging, requiredMentions, hashtags, prohibitedClaims, disclosure
+            industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
+            eligibility: Who may join. Every field is optional; an empty object lets anyone in
+            config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
+            brief: The creative brief creators work from. Publishing needs `objective`
             budget_cents: Integer cents
         """
         return self._client._request(
@@ -915,7 +937,7 @@ class CampaignsResource(SyncResource):
     ) -> CampaignsRefundResponse:
         """Return a finished campaign's unspent budget to the business.
 
-        For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. Answers refundedCents 0 when nothing is left. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required.
+        For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. This also happens by itself once no earning of the campaign is still waiting out its hold, so calling it is only needed to get the money sooner. Answers refundedCents 0 when nothing is left. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required.
 
         Operation ``campaigns.refund`` (``POST /api/v1/campaigns/{id}/refund``). Audience: business. Scopes: finance:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
@@ -1265,6 +1287,133 @@ class InvitationsResource(SyncResource):
             idempotency_key=idempotency_key,
             options=request_options,
             cast_to=Invitation,
+        )
+
+
+class DraftsResource(SyncResource):
+    """``client.drafts``."""
+
+    def list(
+        self,
+        *,
+        campaign_id: str,
+        limit: Union[int, NotGiven] = NOT_GIVEN,
+        offset: Union[int, NotGiven] = NOT_GIVEN,
+        status: Union[Literal["pending", "changes_requested", "approved", "rejected"], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SyncPage[ContentDraft]:
+        """The drafts creators sent for review before posting.
+
+        For a clipping campaign whose `config.approval.content` is `first_post` or `every_post`: what creators plan to post (video link, caption, hashtags), every earlier version, and the brief checks. Filter `status=pending` for the review queue, oldest first. Reads only.
+
+        Operation ``drafts.list`` (``GET /api/v1/drafts``). Audience: business. Scopes: publications:read.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v1/drafts",
+            query={"limit": limit, "offset": offset, "campaignId": campaign_id, "status": status},
+            idempotent=True,
+            options=request_options,
+            cast_to=SyncPage[ContentDraft],
+            paged=True,
+        )
+
+    def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> ContentDraft:
+        """One draft with every version and answer.
+
+        The draft, its rounds and its brief checks. Reads only.
+
+        Operation ``drafts.get`` (``GET /api/v1/drafts/{id}``). Audience: business. Scopes: publications:read.
+        """
+        return self._client._request(
+            "GET", "/api/v1/drafts/{id}", path_params={"id": id}, idempotent=True, options=request_options, cast_to=ContentDraft
+        )
+
+    def approve(
+        self,
+        id: str,
+        *,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        comments: Union[List[DraftsApproveCommentsItem], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ContentDraft:
+        """Approve a draft for posting.
+
+        The creator may now post it and submit the publication with this draft's id; one approved draft backs one publication. Needs the member to review content; moves no money. A note is optional.
+
+        Operation ``drafts.approve`` (``POST /api/v1/drafts/{id}/approve``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            note: What the creator reads
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/drafts/{id}/approve",
+            path_params={"id": id},
+            body={"note": note, "comments": comments},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ContentDraft,
+        )
+
+    def request_changes(
+        self,
+        id: str,
+        *,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        comments: Union[List[DraftsRequestChangesCommentsItem], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ContentDraft:
+        """Ask the creator to change a draft.
+
+        Sends the draft back with a note or comments (optionally at a second of the video); the creator answers with a new version. Allowed `config.approval.maxRevisions` times per draft, then it must be approved or rejected (409).
+
+        Operation ``drafts.request_changes`` (``POST /api/v1/drafts/{id}/request-changes``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            note: What the creator reads
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/drafts/{id}/request-changes",
+            path_params={"id": id},
+            body={"note": note, "comments": comments},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ContentDraft,
+        )
+
+    def reject(
+        self,
+        id: str,
+        *,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        comments: Union[List[DraftsRejectCommentsItem], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ContentDraft:
+        """Reject a draft.
+
+        Ends this draft with a reason the creator reads. The creator can send a different draft.
+
+        Operation ``drafts.reject`` (``POST /api/v1/drafts/{id}/reject``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            note: What the creator reads
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/drafts/{id}/reject",
+            path_params={"id": id},
+            body={"note": note, "comments": comments},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ContentDraft,
         )
 
 
@@ -2251,6 +2400,110 @@ class RulesResource(SyncResource):
         )
 
 
+class WebhooksResource(SyncResource):
+    """``client.webhooks``."""
+
+    def list(self, *, request_options: Optional[RequestOptions] = None) -> List[WebhooksListResponseItem]:
+        """The addresses the organization's events are sent to.
+
+        Every webhook address with the event types it receives (an empty list means all). The signing secret is shown only when the address is created. Reads only.
+
+        Operation ``webhooks.list`` (``GET /api/v1/webhooks``). Audience: business. Scopes: organization:read.
+        """
+        return self._client._request(
+            "GET", "/api/v1/webhooks", idempotent=True, options=request_options, cast_to=List[WebhooksListResponseItem]
+        )
+
+    def create(
+        self,
+        *,
+        url: str,
+        events: Union[
+            List[
+                Literal[
+                    "campaign.created",
+                    "campaign.published",
+                    "campaign.status_changed",
+                    "campaign.budget_threshold",
+                    "creator.invited",
+                    "creator.applied",
+                    "creator.approved",
+                    "creator.rejected",
+                    "participation.activated",
+                    "participation.suspended",
+                    "draft.submitted",
+                    "draft.decided",
+                    "publication.submitted",
+                    "publication.verified",
+                    "publication.rejected",
+                    "publication.metrics.updated",
+                    "referral.link.created",
+                    "conversion.recorded",
+                    "commission.approved",
+                    "commission.reversed",
+                    "earning.created",
+                    "payout.requested",
+                    "payout.completed",
+                    "payout.failed",
+                    "order.requested",
+                    "order.accepted",
+                    "order.declined",
+                    "order.delivered",
+                    "order.revision_requested",
+                    "order.completed",
+                    "order.cancelled",
+                    "review.created",
+                    "fraud.alert_opened",
+                    "dispute.opened",
+                    "dispute.resolved",
+                ]
+            ],
+            NotGiven,
+        ] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> WebhookWithSecret:
+        """Send the organization's events to an address.
+
+        From now on every event of the organization's campaigns (or only the `events` listed) is sent as `POST` to the https address, as JSON `{id, type, data}`. Each request carries `Clickambassador-Signature: t=<unix seconds>,v1=<hex>`, where v1 is HMAC-SHA256 of `<t>.<raw body>` with the `secret` this call returns once: store it and check every request. Answer 2xx within 10 seconds; anything else is retried with growing delays up to 8 times, so the same `id` can arrive more than once. The address must be on the public internet. Ten addresses per organization.
+
+        Operation ``webhooks.create`` (``POST /api/v1/webhooks``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            url: An https address
+            events: Only these event types; all when absent
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/webhooks",
+            body={"url": url, "events": events},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=WebhookWithSecret,
+        )
+
+    def delete(
+        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> WebhooksDeleteResponse:
+        """Stop sending events to an address.
+
+        Removes the address; events already queued for it are dropped. 404 when it is not the organization's.
+
+        Operation ``webhooks.delete`` (``DELETE /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return self._client._request(
+            "DELETE",
+            "/api/v1/webhooks/{id}",
+            path_params={"id": id},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=WebhooksDeleteResponse,
+        )
+
+
 class AssetsResource(SyncResource):
     """``client.assets``."""
 
@@ -2296,12 +2549,12 @@ class AssetsResource(SyncResource):
     ) -> Asset:
         """Add an asset by its address.
 
-        Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given; creators with access see it at once. The asset is linked by URL. Free.
+        Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given; creators with access see it at once. The asset is linked by URL; to store the file here first, see assets.upload_url. Free.
 
         Operation ``assets.create`` (``POST /api/v1/assets``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
-            url: The file's address. Files are linked, not uploaded: host the file first (uploading through the dashboard is the only way to store one with Click Ambassador)
+            url: The file's address: one you host, or the `url` assets.upload_url returned after you sent the file there
             access: `downloadable`: anyone who may see the campaign, and they may download it; `view_only`: the same people, without download; `participants_only`: accepted creators only
             usage_notes: How creators may use the asset
             campaign_id: The campaign the asset belongs to; null keeps it in the organization's library
@@ -2314,6 +2567,29 @@ class AssetsResource(SyncResource):
             idempotency_key=idempotency_key,
             options=request_options,
             cast_to=Asset,
+        )
+
+    def upload_url(
+        self, *, file_name: str, content_type: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> AssetUpload:
+        """Get an address to upload a file to.
+
+        To store a file (a raw video, an image, a logo) with Click Ambassador: call this, send the file with `PUT uploadUrl` and exactly the returned `headers` within the hour, then call assets.create with the returned `url`. Nothing is listed for creators until assets.create. Answers `unsupported` on a server without file storage. Free.
+
+        Operation ``assets.upload_url`` (``POST /api/v1/assets/upload-url``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            file_name: Like raw-cut-01.mp4; kept at the end of the stored name
+            content_type: The file's media type, like video/mp4; the upload must send the same Content-Type
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/assets/upload-url",
+            body={"fileName": file_name, "contentType": content_type},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=AssetUpload,
         )
 
     def update(
@@ -2336,7 +2612,7 @@ class AssetsResource(SyncResource):
         Operation ``assets.update`` (``PATCH /api/v1/assets/{id}``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
-            url: The file's address. Files are linked, not uploaded: host the file first (uploading through the dashboard is the only way to store one with Click Ambassador)
+            url: The file's address: one you host, or the `url` assets.upload_url returned after you sent the file there
             access: `downloadable`: anyone who may see the campaign, and they may download it; `view_only`: the same people, without download; `participants_only`: accepted creators only
             usage_notes: How creators may use the asset
             campaign_id: The campaign the asset belongs to; null keeps it in the organization's library
@@ -4153,6 +4429,138 @@ class CreatorInvitationsResource(SyncResource):
         )
 
 
+class CreatorDraftsResource(SyncResource):
+    """``client.creator.drafts``."""
+
+    def list(
+        self,
+        *,
+        limit: Union[int, NotGiven] = NOT_GIVEN,
+        offset: Union[int, NotGiven] = NOT_GIVEN,
+        campaign_id: Union[str, NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> SyncPage[CreatorDraft]:
+        """The creator's drafts and what the business answered.
+
+        Drafts sent for approval before posting, newest first, with every version, the reviewer's notes and the brief checks. Filter by campaign. Reads only.
+
+        Operation ``creator.drafts.list`` (``GET /api/v1/creator/drafts``). Audience: creator. Scopes: content:read.
+        """
+        return self._client._request(
+            "GET",
+            "/api/v1/creator/drafts",
+            query={"limit": limit, "offset": offset, "campaignId": campaign_id},
+            idempotent=True,
+            options=request_options,
+            cast_to=SyncPage[CreatorDraft],
+            paged=True,
+        )
+
+    def submit(
+        self,
+        *,
+        url: str,
+        campaign_id: str,
+        platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"],
+        caption: Union[str, NotGiven] = NOT_GIVEN,
+        hashtags: Union[List[str], NotGiven] = NOT_GIVEN,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorDraft:
+        """Send a draft for approval before posting.
+
+        For a clipping campaign that approves content first (its config `approval.content` is `first_post` or `every_post`; 422 otherwise). The business approves it, asks for changes or rejects it; a campaign with a review deadline approves it by itself when the business does not answer in time. Once `status` is `approved`, post the clip and call creator.publications.submit with `draftId`.
+
+        Operation ``creator.drafts.submit`` (``POST /api/v1/creator/drafts``). Audience: creator. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            url: The video to review: an unlisted or private link, or the `url` creator.uploads.create returned
+            caption: The caption planned for the post
+            note: Anything the reviewer should know
+            platform: Where it will be posted
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/creator/drafts",
+            body={"url": url, "caption": caption, "hashtags": hashtags, "note": note, "campaignId": campaign_id, "platform": platform},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=CreatorDraft,
+        )
+
+    def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> CreatorDraft:
+        """One draft with every version and answer.
+
+        The draft, its rounds and its brief checks. Reads only.
+
+        Operation ``creator.drafts.get`` (``GET /api/v1/creator/drafts/{id}``). Audience: creator. Scopes: content:read.
+        """
+        return self._client._request(
+            "GET", "/api/v1/creator/drafts/{id}", path_params={"id": id}, idempotent=True, options=request_options, cast_to=CreatorDraft
+        )
+
+    def revise(
+        self,
+        id: str,
+        *,
+        url: str,
+        caption: Union[str, NotGiven] = NOT_GIVEN,
+        hashtags: Union[List[str], NotGiven] = NOT_GIVEN,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorDraft:
+        """Answer a change request with a new version.
+
+        Only for a draft whose `status` is `changes_requested` (409 otherwise): stores the new version next to the earlier ones and puts the draft back in the review queue.
+
+        Operation ``creator.drafts.revise`` (``POST /api/v1/creator/drafts/{id}/revise``). Audience: creator. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            url: The video to review: an unlisted or private link, or the `url` creator.uploads.create returned
+            caption: The caption planned for the post
+            note: Anything the reviewer should know
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/creator/drafts/{id}/revise",
+            path_params={"id": id},
+            body={"url": url, "caption": caption, "hashtags": hashtags, "note": note},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=CreatorDraft,
+        )
+
+
+class CreatorUploadsResource(SyncResource):
+    """``client.creator.uploads``."""
+
+    def create(
+        self, *, file_name: str, content_type: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> CreatorUpload:
+        """Get an address to upload a file to.
+
+        For a draft video or an application sample: call this, send the file with `PUT uploadUrl` and exactly the returned `headers` within the hour, then use the returned `url` in creator.drafts.submit or as the answer to a file question. Answers `unsupported` on a server without file storage; use an unlisted link then.
+
+        Operation ``creator.uploads.create`` (``POST /api/v1/creator/uploads``). Audience: creator. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            content_type: Like video/mp4; the upload must send the same Content-Type
+        """
+        return self._client._request(
+            "POST",
+            "/api/v1/creator/uploads",
+            body={"fileName": file_name, "contentType": content_type},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=CreatorUpload,
+        )
+
+
 class CreatorPublicationsResource(SyncResource):
     """``client.creator.publications``."""
 
@@ -4191,6 +4599,7 @@ class CreatorPublicationsResource(SyncResource):
         url: str,
         description: Union[str, NotGiven] = NOT_GIVEN,
         evidence_url: Union[str, NotGiven] = NOT_GIVEN,
+        draft_id: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
@@ -4205,6 +4614,7 @@ class CreatorPublicationsResource(SyncResource):
             social_account_id: The creator's account the clip was published from (social_accounts.list)
             url: The full link to the published clip
             evidence_url: A link that supports the submission, such as an analytics screenshot
+            draft_id: The approved draft this clip was made from. Required when the campaign approves every publication first, or the creator's first one (422 says so)
         """
         return self._client._request(
             "POST",
@@ -4215,6 +4625,7 @@ class CreatorPublicationsResource(SyncResource):
                 "url": url,
                 "description": description,
                 "evidenceUrl": evidence_url,
+                "draftId": draft_id,
             },
             mutates=True,
             idempotency_key=idempotency_key,
@@ -5015,6 +5426,8 @@ class CreatorResource(SyncResource):
     campaigns: CreatorCampaignsResource
     participations: CreatorParticipationsResource
     invitations: CreatorInvitationsResource
+    drafts: CreatorDraftsResource
+    uploads: CreatorUploadsResource
     publications: CreatorPublicationsResource
     analytics: CreatorAnalyticsResource
     balance: CreatorBalanceResource
@@ -5034,6 +5447,8 @@ class CreatorResource(SyncResource):
         self.campaigns = CreatorCampaignsResource(client)
         self.participations = CreatorParticipationsResource(client)
         self.invitations = CreatorInvitationsResource(client)
+        self.drafts = CreatorDraftsResource(client)
+        self.uploads = CreatorUploadsResource(client)
         self.publications = CreatorPublicationsResource(client)
         self.analytics = CreatorAnalyticsResource(client)
         self.balance = CreatorBalanceResource(client)
@@ -5505,6 +5920,7 @@ class RootResource(SyncResource):
     campaigns: CampaignsResource
     participations: ParticipationsResource
     invitations: InvitationsResource
+    drafts: DraftsResource
     publications: PublicationsResource
     conversions: ConversionsResource
     earnings: EarningsResource
@@ -5516,6 +5932,7 @@ class RootResource(SyncResource):
     creator_lists: CreatorListsResource
     saved_searches: SavedSearchesResource
     rules: RulesResource
+    webhooks: WebhooksResource
     assets: AssetsResource
     conversations: ConversationsResource
     messages: MessagesResource
@@ -5550,6 +5967,7 @@ class RootResource(SyncResource):
         self.campaigns = CampaignsResource(client)
         self.participations = ParticipationsResource(client)
         self.invitations = InvitationsResource(client)
+        self.drafts = DraftsResource(client)
         self.publications = PublicationsResource(client)
         self.conversions = ConversionsResource(client)
         self.earnings = EarningsResource(client)
@@ -5561,6 +5979,7 @@ class RootResource(SyncResource):
         self.creator_lists = CreatorListsResource(client)
         self.saved_searches = SavedSearchesResource(client)
         self.rules = RulesResource(client)
+        self.webhooks = WebhooksResource(client)
         self.assets = AssetsResource(client)
         self.conversations = ConversationsResource(client)
         self.messages = MessagesResource(client)
