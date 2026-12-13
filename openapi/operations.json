@@ -150,7 +150,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -654,6 +654,91 @@
       "method": "POST",
       "path": "/api/v1/invitations/{id}/resend",
       "summary": "Send an invitation again",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "drafts.list",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/drafts",
+      "summary": "The drafts creators sent for review before posting",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "drafts.get",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/drafts/{id}",
+      "summary": "One draft with every version and answer",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "drafts.approve",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/drafts/{id}/approve",
+      "summary": "Approve a draft for posting",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "drafts.request_changes",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/drafts/{id}/request-changes",
+      "summary": "Ask the creator to change a draft",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "drafts.reject",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/drafts/{id}/reject",
+      "summary": "Reject a draft",
       "flags": {
         "mutates": true,
         "idempotent": false,
@@ -1327,6 +1412,57 @@
       "public": false
     },
     {
+      "id": "webhooks.list",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/webhooks",
+      "summary": "The addresses the organization's events are sent to",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "webhooks.create",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/webhooks",
+      "summary": "Send the organization's events to an address",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "webhooks.delete",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/webhooks/{id}",
+      "summary": "Stop sending events to an address",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "assets.list",
       "audience": "business",
       "area": "assets",
@@ -1351,6 +1487,23 @@
       "method": "POST",
       "path": "/api/v1/assets",
       "summary": "Add an asset by its address",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "assets.upload_url",
+      "audience": "business",
+      "area": "assets",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/assets/upload-url",
+      "summary": "Get an address to upload a file to",
       "flags": {
         "mutates": true,
         "idempotent": false,
@@ -2612,6 +2765,91 @@
       "flags": {
         "mutates": false,
         "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.drafts.list",
+      "audience": "creator",
+      "area": "drafts",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/creator/drafts",
+      "summary": "The creator's drafts and what the business answered",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.drafts.get",
+      "audience": "creator",
+      "area": "drafts",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/creator/drafts/{id}",
+      "summary": "One draft with every version and answer",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.drafts.submit",
+      "audience": "creator",
+      "area": "drafts",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/creator/drafts",
+      "summary": "Send a draft for approval before posting",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.drafts.revise",
+      "audience": "creator",
+      "area": "drafts",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/creator/drafts/{id}/revise",
+      "summary": "Answer a change request with a new version",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.uploads.create",
+      "audience": "creator",
+      "area": "uploads",
+      "scope": "content:write",
+      "method": "POST",
+      "path": "/api/v1/creator/uploads",
+      "summary": "Get an address to upload a file to",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
         "destructive": false,
         "moneyMovement": false
       },
