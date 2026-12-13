@@ -78,7 +78,9 @@ from .models import (
     CreatorPerformance,
     CreatorProfile,
     CreatorPublication,
-    CreatorPublicationRow,
+    CreatorPublicationsAdCodeSetResponse,
+    CreatorPublicationsSubmitResponse,
+    CreatorPublicationsUpdateResponse,
     CreatorRecommendedCampaign,
     CreatorRecord,
     CreatorReferralLink,
@@ -117,6 +119,8 @@ from .models import (
     OrdersPayResponse,
     OrdersPlaceResponse,
     Organization,
+    OrganizationAiKeyRemoveResponse,
+    OrganizationAiKeySetResponse,
     Package,
     PackagesDeleteResponse,
     Participation,
@@ -128,9 +132,9 @@ from .models import (
     PortfolioItem,
     ProgramCheck,
     ProgramConnection,
-    Publication,
     PublicationDetail,
     PublicationsMetricsRecordResponse,
+    PublicationsReviewResponse,
     PublicationWithCreator,
     PublicCampaign,
     PublicCampaignCard,
@@ -144,6 +148,8 @@ from .models import (
     ReviewsListResponse,
     ReviewsReportResponse,
     RulesDeleteResponse,
+    SandboxPublicationsSetViewsResponse,
+    SandboxPublicationsSubmitResponse,
     SavedReply,
     SavedSearch,
     SavedSearchesDeleteResponse,
@@ -188,6 +194,7 @@ from .params import (
     InvitationsCreateTargetCreators,
     InvitationsCreateTargetEmail,
     InvitationsCreateTargetEmails,
+    InvitationsCreateTargetHandles,
     InvitationsCreateTargetList,
     InvitationsCreateTargetOpen,
     MessagesSendAttachmentsItem,
@@ -1217,7 +1224,7 @@ class InvitationsResource(SyncResource):
     ) -> SyncPage[Invitation]:
         """List a campaign's invitations.
 
-        Invitations sent for one campaign: to creators, to email addresses, and open links, with their status. `token` is the secret part of the invitation link. Reads only.
+        Invitations sent for one campaign: to creators, to email addresses, to social handles (`platform` and `handle`), and open links, with their status. `token` is the secret part of the invitation link (https://clickambassador.com/invite/{token}). Reads only.
 
         Operation ``invitations.list`` (``GET /api/v1/invitations``). Audience: business. Scopes: invitations:read.
         """
@@ -1241,6 +1248,7 @@ class InvitationsResource(SyncResource):
             InvitationsCreateTargetEmails,
             InvitationsCreateTargetList,
             InvitationsCreateTargetCampaign,
+            InvitationsCreateTargetHandles,
             InvitationsCreateTargetOpen,
         ],
         message: Union[str, NotGiven] = NOT_GIVEN,
@@ -1516,6 +1524,8 @@ class PublicationsResource(SyncResource):
             Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], NotGiven
         ] = NOT_GIVEN,
         platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], NotGiven] = NOT_GIVEN,
+        creator_id: Union[str, NotGiven] = NOT_GIVEN,
+        angle: Union[str, NotGiven] = NOT_GIVEN,
         min_views: Union[int, NotGiven] = NOT_GIVEN,
         sort: Union[Literal["newest", "views"], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
@@ -1528,6 +1538,8 @@ class PublicationsResource(SyncResource):
 
         Args:
             campaign_id: One campaign; the whole organization when absent
+            creator_id: Library only: one creator's clips
+            angle: Library only: clips that take this one of the brief's angles
             sort: Library only; newest when absent
         """
         return self._client._request(
@@ -1539,6 +1551,8 @@ class PublicationsResource(SyncResource):
                 "campaignId": campaign_id,
                 "status": status,
                 "platform": platform,
+                "creatorId": creator_id,
+                "angle": angle,
                 "minViews": min_views,
                 "sort": sort,
             },
@@ -1556,7 +1570,7 @@ class PublicationsResource(SyncResource):
         note: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Publication:
+    ) -> PublicationsReviewResponse:
         """Approve, reject, flag or send back a publication.
 
         Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call.
@@ -1571,7 +1585,7 @@ class PublicationsResource(SyncResource):
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
-            cast_to=Publication,
+            cast_to=PublicationsReviewResponse,
         )
 
     def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> PublicationDetail:
@@ -2846,7 +2860,7 @@ class SandboxPublicationsResource(SyncResource):
         draft_id: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Publication:
+    ) -> SandboxPublicationsSubmitResponse:
         """A test creator posts a clip with a number of views.
 
         Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.publications.submit does for a real creator, with a made-up address on the platform, followed by a view count as the platform would report it: the clip is verified and its earnings are computed from the campaign's terms (rates, thresholds, caps, limits, budget), in test money. Where the campaign asks for an approved draft, pass its `draftId`. Change the views later with sandbox.publications.set_views.
@@ -2864,7 +2878,7 @@ class SandboxPublicationsResource(SyncResource):
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
-            cast_to=Publication,
+            cast_to=SandboxPublicationsSubmitResponse,
         )
 
     def set_views(
@@ -2875,7 +2889,7 @@ class SandboxPublicationsResource(SyncResource):
         removed: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> Publication:
+    ) -> SandboxPublicationsSetViewsResponse:
         """Set what the platform reports for a sandbox clip.
 
         Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. The clip's total views as of now, settled as a real metrics sync is: more views earn more, within the campaign's terms. `removed: true` takes the post down, which withdraws its earnings when the campaign's `keepUpDays` has not passed.
@@ -2890,7 +2904,7 @@ class SandboxPublicationsResource(SyncResource):
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
-            cast_to=Publication,
+            cast_to=SandboxPublicationsSetViewsResponse,
         )
 
 
@@ -3803,16 +3817,64 @@ class OrganizationCampaignDefaultsResource(SyncResource):
         )
 
 
+class OrganizationAiKeyResource(SyncResource):
+    """``client.organization.ai_key``."""
+
+    def set(
+        self, *, api_key: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> OrganizationAiKeySetResponse:
+        """Save the organization's own Anthropic API key.
+
+        AI features run on the organization's own Anthropic key, never on one of ours: with a key saved, a creator's draft is also read for prohibited claims made in other words, and Anthropic bills the key's owner for those few calls. Without a key the drafts are still checked word for word. The key is checked with Anthropic first (a wrong one is refused with `invalid`), stored encrypted, replaces any earlier key and is never returned: organization.get only says `aiKeySet`. Needs a member who manages the organization.
+
+        Operation ``organization.ai_key.set`` (``PUT /api/v1/organization/ai-key``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            api_key: An Anthropic API key (sk-ant-...), from console.anthropic.com
+        """
+        return self._client._request(
+            "PUT",
+            "/api/v1/organization/ai-key",
+            body={"apiKey": api_key},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=OrganizationAiKeySetResponse,
+        )
+
+    def remove(
+        self, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> OrganizationAiKeyRemoveResponse:
+        """Remove the organization's Anthropic API key.
+
+        Deletes the stored key. From then on drafts are checked for prohibited claims word for word only, and nothing more is billed to the key. Checks already made stay on their drafts.
+
+        Operation ``organization.ai_key.remove`` (``DELETE /api/v1/organization/ai-key``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return self._client._request(
+            "DELETE",
+            "/api/v1/organization/ai-key",
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=OrganizationAiKeyRemoveResponse,
+        )
+
+
 class OrganizationResource(SyncResource):
     """``client.organization``."""
 
     page: OrganizationPageResource
     campaign_defaults: OrganizationCampaignDefaultsResource
+    ai_key: OrganizationAiKeyResource
 
     def __init__(self, client: "ClickAmbassador") -> None:
         super().__init__(client)
         self.page = OrganizationPageResource(client)
         self.campaign_defaults = OrganizationCampaignDefaultsResource(client)
+        self.ai_key = OrganizationAiKeyResource(client)
 
     def get(self, *, request_options: Optional[RequestOptions] = None) -> Organization:
         """The token's organization.
@@ -5026,8 +5088,42 @@ class CreatorUploadsResource(SyncResource):
         )
 
 
+class CreatorPublicationsAdCodeResource(SyncResource):
+    """``client.creator.publications.ad_code``."""
+
+    def set(
+        self, id: str, *, code: Optional[str], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> CreatorPublicationsAdCodeSetResponse:
+        """Give the brand the ad code of a clip, or withdraw it.
+
+        In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422) where the campaign does not run ads. Moves no money.
+
+        Operation ``creator.publications.ad_code.set`` (``PUT /api/v1/creator/publications/{id}/ad-code``). Audience: creator. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            code: The code exactly as the platform shows it; null withdraws it
+        """
+        return self._client._request(
+            "PUT",
+            "/api/v1/creator/publications/{id}/ad-code",
+            path_params={"id": id},
+            body={"code": code},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=CreatorPublicationsAdCodeSetResponse,
+        )
+
+
 class CreatorPublicationsResource(SyncResource):
     """``client.creator.publications``."""
+
+    ad_code: CreatorPublicationsAdCodeResource
+
+    def __init__(self, client: "ClickAmbassador") -> None:
+        super().__init__(client)
+        self.ad_code = CreatorPublicationsAdCodeResource(client)
 
     def list(
         self,
@@ -5064,11 +5160,12 @@ class CreatorPublicationsResource(SyncResource):
         url: str,
         description: Union[str, NotGiven] = NOT_GIVEN,
         evidence_url: Union[str, NotGiven] = NOT_GIVEN,
+        angle: Union[str, NotGiven] = NOT_GIVEN,
         draft_id: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
-    ) -> CreatorPublicationRow:
+    ) -> CreatorPublicationsSubmitResponse:
         """Submit a published clip to a clipping campaign.
 
         Registers a clip the creator has already published, so its views start earning. The creator must be an active participant of the campaign, the link must be on one of the campaign's platforms and belong to the chosen account, and a link can be submitted only once by anyone (409 otherwise). Verification against the platform starts right after; the business may review it. Use dry_run=true to check the link without submitting. Costs nothing.
@@ -5079,6 +5176,7 @@ class CreatorPublicationsResource(SyncResource):
             social_account_id: The creator's account the clip was published from (social_accounts.list)
             url: The full link to the published clip
             evidence_url: A link that supports the submission, such as an analytics screenshot
+            angle: Which of the brief's `angles` the clip takes; must be one of them when the brief lists any
             draft_id: The approved draft this clip was made from. Required when the campaign approves every publication first, or the creator's first one (422 says so)
         """
         return self._client._request(
@@ -5090,13 +5188,14 @@ class CreatorPublicationsResource(SyncResource):
                 "url": url,
                 "description": description,
                 "evidenceUrl": evidence_url,
+                "angle": angle,
                 "draftId": draft_id,
             },
             mutates=True,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
             options=request_options,
-            cast_to=CreatorPublicationRow,
+            cast_to=CreatorPublicationsSubmitResponse,
         )
 
     def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> CreatorPublication:
@@ -5123,7 +5222,7 @@ class CreatorPublicationsResource(SyncResource):
         evidence_url: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
-    ) -> CreatorPublicationRow:
+    ) -> CreatorPublicationsUpdateResponse:
         """Answer a change request with new evidence.
 
         Replaces the description or evidence link of a submission that is still under review and puts it back in the business's review queue. A publication that was verified or rejected can no longer be changed (409); open a dispute instead.
@@ -5139,7 +5238,7 @@ class CreatorPublicationsResource(SyncResource):
             idempotent=True,
             idempotency_key=idempotency_key,
             options=request_options,
-            cast_to=CreatorPublicationRow,
+            cast_to=CreatorPublicationsUpdateResponse,
         )
 
 

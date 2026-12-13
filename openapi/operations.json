@@ -2245,6 +2245,40 @@
       "public": false
     },
     {
+      "id": "organization.ai_key.set",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/organization/ai-key",
+      "summary": "Save the organization's own Anthropic API key",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.ai_key.remove",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/organization/ai-key",
+      "summary": "Remove the organization's Anthropic API key",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "brands.list",
       "audience": "business",
       "area": "brands",
@@ -3119,6 +3153,23 @@
       "method": "PATCH",
       "path": "/api/v1/creator/publications/{id}",
       "summary": "Answer a change request with new evidence",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.publications.ad_code.set",
+      "audience": "creator",
+      "area": "publications",
+      "scope": "content:write",
+      "method": "PUT",
+      "path": "/api/v1/creator/publications/{id}/ad-code",
+      "summary": "Give the brand the ad code of a clip, or withdraw it",
       "flags": {
         "mutates": true,
         "idempotent": true,

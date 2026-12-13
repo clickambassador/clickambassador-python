@@ -77,6 +77,14 @@ class CampaignsCreateConfigVariant1TiersItem(TypedDict):
     cpmCents: int
 
 
+class CampaignsCreateConfigVariant1Rights(TypedDict):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organicRepost: NotRequired[bool]
+    paidAds: NotRequired[bool]
+    durationDays: NotRequired[int]
+
+
 class CampaignsCreateConfigVariant1MilestonesItem(TypedDict):
     views: int
     bonusCents: int
@@ -101,6 +109,7 @@ class CampaignsCreateConfigVariant1(TypedDict):
     cpmCentsByCountry: NotRequired[Dict[str, int]]
     budgetShareByPlatform: NotRequired[Dict[str, int]]
     referralCampaignId: NotRequired[str]
+    rights: NotRequired[CampaignsCreateConfigVariant1Rights]
     keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
     minQualifyingViews: NotRequired[int]
@@ -284,6 +293,14 @@ class CampaignsUpdateConfigVariant1TiersItem(TypedDict):
     cpmCents: int
 
 
+class CampaignsUpdateConfigVariant1Rights(TypedDict):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organicRepost: NotRequired[bool]
+    paidAds: NotRequired[bool]
+    durationDays: NotRequired[int]
+
+
 class CampaignsUpdateConfigVariant1MilestonesItem(TypedDict):
     views: int
     bonusCents: int
@@ -308,6 +325,7 @@ class CampaignsUpdateConfigVariant1(TypedDict):
     cpmCentsByCountry: NotRequired[Dict[str, int]]
     budgetShareByPlatform: NotRequired[Dict[str, int]]
     referralCampaignId: NotRequired[str]
+    rights: NotRequired[CampaignsUpdateConfigVariant1Rights]
     keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
     minQualifyingViews: NotRequired[int]
@@ -550,6 +568,18 @@ class InvitationsCreateTargetCampaign(TypedDict):
     limit: NotRequired[int]
 
 
+class InvitationsCreateTargetHandlesHandlesItem(TypedDict):
+    platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"]
+    handle: str
+
+
+class InvitationsCreateTargetHandles(TypedDict):
+    """People you know only by a social account. An account already verified here is invited as its creator. Every other handle gets its own invitation with a `token`: send the link yourself (no platform lets us message an account for you). Whoever signs up and verifies that account lands in the campaign, with or without opening the link"""
+
+    kind: Literal["handles"]
+    handles: List[InvitationsCreateTargetHandlesHandlesItem]
+
+
 class InvitationsCreateTargetOpen(TypedDict):
     kind: Literal["open"]
 
@@ -680,6 +710,7 @@ __all__ = [
     "CampaignsCreateConfigVariant1FundingRolling",
     "CampaignsCreateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsCreateConfigVariant1MilestonesItem",
+    "CampaignsCreateConfigVariant1Rights",
     "CampaignsCreateConfigVariant1TiersItem",
     "CampaignsCreateConfigVariant2",
     "CampaignsCreateConfigVariant2FundingEscrow",
@@ -709,6 +740,7 @@ __all__ = [
     "CampaignsUpdateConfigVariant1FundingRolling",
     "CampaignsUpdateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsUpdateConfigVariant1MilestonesItem",
+    "CampaignsUpdateConfigVariant1Rights",
     "CampaignsUpdateConfigVariant1TiersItem",
     "CampaignsUpdateConfigVariant2",
     "CampaignsUpdateConfigVariant2FundingEscrow",
@@ -738,6 +770,8 @@ __all__ = [
     "InvitationsCreateTargetCreators",
     "InvitationsCreateTargetEmail",
     "InvitationsCreateTargetEmails",
+    "InvitationsCreateTargetHandles",
+    "InvitationsCreateTargetHandlesHandlesItem",
     "InvitationsCreateTargetList",
     "InvitationsCreateTargetOpen",
     "MessagesSendAttachmentsItem",
