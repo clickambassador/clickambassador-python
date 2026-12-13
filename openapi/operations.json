@@ -18,6 +18,40 @@
       "public": false
     },
     {
+      "id": "organizations.list",
+      "audience": "any",
+      "area": "organizations",
+      "scope": null,
+      "method": "GET",
+      "path": "/api/v1/organizations",
+      "summary": "The organizations an account token can act in",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organizations.create",
+      "audience": "any",
+      "area": "organizations",
+      "scope": "organizations:write",
+      "method": "POST",
+      "path": "/api/v1/organizations",
+      "summary": "Create an organization with its first brand",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "tokens.list",
       "audience": "any",
       "area": "tokens",
@@ -539,7 +573,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -658,7 +692,7 @@
         "mutates": true,
         "idempotent": false,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -692,7 +726,7 @@
         "mutates": true,
         "idempotent": false,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -726,7 +760,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false
@@ -2817,7 +2851,7 @@
         "mutates": true,
         "idempotent": true,
         "destructive": false,
-        "moneyMovement": false
+        "moneyMovement": true
       },
       "dryRun": false,
       "public": false

@@ -32,7 +32,7 @@ class MeCreator(Model):
 class ApiToken(Model):
     id: str
     user_id: str = Field(alias="userId")
-    kind: Union[Literal["organization", "creator"], str]
+    kind: Union[Literal["organization", "creator", "account"], str]
     org_id: Optional[str] = Field(alias="orgId")
     creator_id: Optional[str] = Field(alias="creatorId")
     name: str
@@ -62,6 +62,28 @@ class Me(Model):
     token: Optional[ApiToken]
     scopes: List[str]
     limits: MeLimits
+
+
+class AccountOrganization(Model):
+    id: str
+    kind: Union[Literal["business", "agency"], str]
+    name: str
+    slug: str
+    website: Optional[str]
+    industry: Optional[str]
+    description: Optional[str]
+    logo_url: Optional[str] = Field(alias="logoUrl")
+    cover_url: Optional[str] = Field(alias="coverUrl")
+    tagline: Optional[str]
+    accent_color: Optional[str] = Field(alias="accentColor")
+    featured_campaign_id: Optional[str] = Field(alias="featuredCampaignId")
+    country: Optional[str]
+    contact_email: Optional[str] = Field(alias="contactEmail")
+    platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    suspended_at: Optional[datetime] = Field(alias="suspendedAt")
+    created_at: datetime = Field(alias="createdAt")
+    role: Union[Literal["owner", "admin", "campaign_manager", "recruiter", "analyst", "finance", "viewer"], str]
 
 
 class OperationSummaryFlags(Model):
@@ -2224,6 +2246,7 @@ class CreatorNotification(Model):
     title: str
     body: Optional[str]
     href: Optional[str]
+    org_id: Optional[str] = Field(alias="orgId")
     read_at: Optional[datetime] = Field(alias="readAt")
     created_at: datetime = Field(alias="createdAt")
 
@@ -2987,6 +3010,7 @@ class AsyncCreatorNotificationsListPage(AsyncPage[CreatorNotification]):
 
 
 __all__ = [
+    "AccountOrganization",
     "AmbassadorCampaignAnalytics",
     "AmbassadorCampaignAnalyticsByAmbassadorItem",
     "AmbassadorCampaignAnalyticsConversionsByStatus",
