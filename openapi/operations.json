@@ -749,13 +749,30 @@
       "public": false
     },
     {
+      "id": "drafts.bulk_review",
+      "audience": "business",
+      "area": "drafts",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/drafts/bulk-review",
+      "summary": "Give several drafts the same answer",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "publications.list",
       "audience": "business",
       "area": "publications",
       "scope": "publications:read",
       "method": "GET",
       "path": "/api/v1/publications",
-      "summary": "List the publications submitted to a clipping campaign",
+      "summary": "List the clips creators posted: one campaign's, or the organization's whole library",
       "flags": {
         "mutates": false,
         "idempotent": true,
@@ -948,6 +965,23 @@
         "idempotent": false,
         "destructive": false,
         "moneyMovement": true
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "invoices.list",
+      "audience": "business",
+      "area": "invoices",
+      "scope": "finance:read",
+      "method": "GET",
+      "path": "/api/v1/invoices",
+      "summary": "The organization's invoices and its credit",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
       },
       "dryRun": false,
       "public": false
@@ -1446,6 +1480,74 @@
       "public": false
     },
     {
+      "id": "webhooks.update",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:write",
+      "method": "PATCH",
+      "path": "/api/v1/webhooks/{id}",
+      "summary": "Change, pause or resume a webhook address",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "webhooks.rotate_secret",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/webhooks/{id}/rotate-secret",
+      "summary": "Replace a webhook address's signing secret",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "webhooks.test",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/webhooks/{id}/test",
+      "summary": "Send a test event to a webhook address",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "webhooks.deliveries.list",
+      "audience": "business",
+      "area": "webhooks",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/webhooks/{id}/deliveries",
+      "summary": "What was sent to a webhook address and what came back",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
       "id": "webhooks.delete",
       "audience": "business",
       "area": "webhooks",
@@ -1457,6 +1559,108 @@
         "mutates": true,
         "idempotent": true,
         "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.creators.list",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/sandbox/creators",
+      "summary": "The sandbox organization's test creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.creators.create",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/sandbox/creators",
+      "summary": "Make a test creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.join",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/sandbox/join",
+      "summary": "A test creator joins a campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.drafts.submit",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/sandbox/drafts",
+      "summary": "A test creator sends a draft for approval",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.publications.submit",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/sandbox/publications",
+      "summary": "A test creator posts a clip with a number of views",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "sandbox.publications.set_views",
+      "audience": "business",
+      "area": "sandbox",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/sandbox/publications/{id}/views",
+      "summary": "Set what the platform reports for a sandbox clip",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
         "moneyMovement": false
       },
       "dryRun": false,

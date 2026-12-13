@@ -80,6 +80,8 @@ class AccountOrganization(Model):
     country: Optional[str]
     contact_email: Optional[str] = Field(alias="contactEmail")
     platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
+    credit_limit_cents: int = Field(alias="creditLimitCents")
+    sandbox: bool
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     suspended_at: Optional[datetime] = Field(alias="suspendedAt")
     created_at: datetime = Field(alias="createdAt")
@@ -146,6 +148,7 @@ class Campaign(Model):
     status: Union[
         Literal["draft", "pending_review", "scheduled", "active", "paused", "budget_exhausted", "completed", "cancelled", "archived"], str
     ]
+    sandbox: bool
     access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
@@ -269,6 +272,8 @@ class Invitation(Model):
     creator_id: Optional[str] = Field(alias="creatorId")
     email: Optional[str]
     message: Optional[str]
+    follow_up_days: List[int] = Field(alias="followUpDays")
+    follow_ups_sent: int = Field(alias="followUpsSent")
     status: Union[Literal["pending", "accepted", "revoked", "expired"], str]
     expires_at: Optional[datetime] = Field(alias="expiresAt")
     created_by: Optional[str] = Field(alias="createdBy")
@@ -288,6 +293,10 @@ class ContentDraftRoundsItem(Model):
     hashtags: List[str]
     note: Optional[str]
     submitted_at: datetime = Field(alias="submittedAt")
+    duration_seconds: Optional[float] = Field(default=None, alias="durationSeconds")
+    """Length of the video, as the upload stated it"""
+    width: Optional[int] = None
+    height: Optional[int] = None
     decision: Optional[Union[Literal["approve", "request_changes", "reject"], str]] = None
     feedback: Optional[str] = None
     comments: Optional[List[ContentDraftRoundsItemCommentsItem]] = None
@@ -301,6 +310,12 @@ class ContentDraftChecksItem(Model):
     ok: bool
 
 
+class ContentDraftPostMatch(Model):
+    checked_at: datetime = Field(alias="checkedAt")
+    ok: bool
+    problems: List[str]
+
+
 class ContentDraft(Model):
     id: str
     participation_id: str = Field(alias="participationId")
@@ -311,8 +326,10 @@ class ContentDraft(Model):
     rounds: List[ContentDraftRoundsItem]
     """Every version the creator sent with the answer it got, oldest first; the last is the current one"""
     checks: List[ContentDraftChecksItem]
-    """The current caption and hashtags against the brief: mentions, hashtags, disclosure, prohibited claims"""
+    """The current version against the brief: mentions, hashtags, disclosure, prohibited claims (word for word, and by meaning where a reader is configured), length and frame"""
     publication_id: Optional[str] = Field(alias="publicationId")
+    post_match: Optional[ContentDraftPostMatch] = Field(alias="postMatch")
+    """The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"""
     submitted_at: datetime = Field(alias="submittedAt")
     decided_at: Optional[datetime] = Field(alias="decidedAt")
     created_at: datetime = Field(alias="createdAt")
@@ -343,6 +360,8 @@ class PublicationWithCreator(Model):
     creator_name: str = Field(alias="creatorName")
     creator_username: str = Field(alias="creatorUsername")
     account_handle: Optional[str] = Field(alias="accountHandle")
+    campaign_name: Optional[str] = Field(default=None, alias="campaignName")
+    """In the library listing"""
 
 
 class Publication(Model):
@@ -529,6 +548,44 @@ class CampaignBudget(Model):
     needs_budget: bool = Field(alias="needsBudget")
 
 
+class InvoicesCredit(Model):
+    limit_cents: int = Field(alias="limitCents")
+    """Integer cents"""
+    used_cents: int = Field(alias="usedCents")
+    """Integer cents"""
+    available_cents: int = Field(alias="availableCents")
+    """Integer cents"""
+    overdue: bool
+
+
+class InvoiceLinesItem(Model):
+    campaign_id: str = Field(alias="campaignId")
+    name: str
+    cents: int
+    """Negative when reversed earnings are credited back"""
+
+
+class Invoice(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    period: str
+    amount_cents: int = Field(alias="amountCents")
+    currency: str
+    lines: List[InvoiceLinesItem]
+    status: Union[Literal["open", "paid", "void"], str]
+    provider: str
+    external_id: Optional[str] = Field(alias="externalId")
+    pay_url: Optional[str] = Field(alias="payUrl")
+    due_at: datetime = Field(alias="dueAt")
+    paid_at: Optional[datetime] = Field(alias="paidAt")
+    created_at: datetime = Field(alias="createdAt")
+
+
+class Invoices(Model):
+    credit: InvoicesCredit
+    invoices: List[Invoice]
+
+
 class Dispute(Model):
     id: str
     raised_by: str = Field(alias="raisedBy")
@@ -632,6 +689,14 @@ class AmbassadorCampaignAnalytics(Model):
     by_ambassador: List[AmbassadorCampaignAnalyticsByAmbassadorItem] = Field(alias="byAmbassador")
 
 
+class CreatorSearchResultAudience(Model):
+    countries: Optional[Dict[str, int]] = None
+    """Percent of the audience per country, five at most"""
+    age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
+    """The largest age group"""
+    female_percent: Optional[int] = Field(default=None, alias="femalePercent")
+
+
 class SocialAccount(Model):
     id: str
     platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
@@ -652,6 +717,8 @@ class CreatorSearchResult(Model):
     languages: List[str]
     categories: List[str]
     creator_types: List[str] = Field(alias="creatorTypes")
+    audience: Optional[CreatorSearchResultAudience]
+    """Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it"""
     social_accounts: List[SocialAccount] = Field(alias="socialAccounts")
     verified_views: int = Field(alias="verifiedViews")
     pipeline_status: Optional[
@@ -940,9 +1007,42 @@ class WebhookWithSecret(Model):
     org_id: str = Field(alias="orgId")
     url: str
     events: List[str]
+    failures: int
+    """Failed attempts in a row; 25 pause the address"""
+    disabled_at: Optional[datetime] = Field(alias="disabledAt")
+    disabled_reason: Optional[str] = Field(alias="disabledReason")
     created_at: datetime = Field(alias="createdAt")
     secret: str
     """Signs every delivery. Shown only here"""
+
+
+class WebhookDelivery(Model):
+    id: str
+    endpoint_id: str = Field(alias="endpointId")
+    event_id: str = Field(alias="eventId")
+    event_type: str = Field(alias="eventType")
+    attempts: int
+    status: Optional[int]
+    error: Optional[str]
+    delivered_at: Optional[datetime] = Field(alias="deliveredAt")
+    created_at: datetime = Field(alias="createdAt")
+
+
+class TestCreatorAccountsItem(Model):
+    id: str
+    """The socialAccountId of this creator on the platform"""
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    handle: str
+    followers: Optional[int]
+
+
+class TestCreator(Model):
+    id: str
+    username: str
+    display_name: str = Field(alias="displayName")
+    country: Optional[str]
+    created_at: datetime = Field(alias="createdAt")
+    accounts: List[TestCreatorAccountsItem]
 
 
 class Asset(Model):
@@ -1251,6 +1351,8 @@ class Organization(Model):
     country: Optional[str]
     contact_email: Optional[str] = Field(alias="contactEmail")
     platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
+    credit_limit_cents: int = Field(alias="creditLimitCents")
+    sandbox: bool
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     suspended_at: Optional[datetime] = Field(alias="suspendedAt")
     created_at: datetime = Field(alias="createdAt")
@@ -1283,6 +1385,14 @@ class Member(Model):
     avatar_url: Optional[str] = Field(alias="avatarUrl")
     role: Union[Literal["owner", "admin", "campaign_manager", "recruiter", "analyst", "finance", "viewer"], str]
     joined_at: datetime = Field(alias="joinedAt")
+
+
+class CreatorProfileAudience(Model):
+    countries: Optional[Dict[str, int]] = None
+    """Percent of the audience per country, five at most"""
+    age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
+    """The largest age group"""
+    female_percent: Optional[int] = Field(default=None, alias="femalePercent")
 
 
 class CreatorProfileLinksItem(Model):
@@ -1328,6 +1438,8 @@ class CreatorProfile(Model):
     preferred_platforms: List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]] = Field(alias="preferredPlatforms")
     creator_types: List[str] = Field(alias="creatorTypes")
     audience_notes: Optional[str] = Field(alias="audienceNotes")
+    audience: Optional[CreatorProfileAudience]
+    """Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it"""
     availability: Union[Literal["open", "limited", "unavailable"], str]
     links: List[CreatorProfileLinksItem]
     sections: CreatorProfileSections
@@ -1664,6 +1776,12 @@ class CreatorCampaignOfferBrief(Model):
     """Content angles creators can pick from, like "before and after" or "day in the life" """
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
     editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
     """Captions, format, watermark and similar rules"""
     platform_notes: Dict[str, str] = Field(alias="platformNotes")
@@ -1692,6 +1810,8 @@ class CreatorCampaignOfferTermsClippingApproval(Model):
     """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
     max_revisions: int = Field(alias="maxRevisions")
     """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
     sla_hours: Optional[int] = Field(default=None, alias="slaHours")
     """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
 
@@ -1700,10 +1820,25 @@ class CreatorCampaignOfferTermsClippingFundingEscrow(Model):
     mode: Literal["escrow"]
 
 
+class CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+
+
 class CreatorCampaignOfferTermsClippingFundingRolling(Model):
     mode: Literal["rolling"]
     min_float_cents: int = Field(alias="minFloatCents")
     """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CreatorCampaignOfferTermsClippingFundingPostpaid(Model):
+    mode: Literal["postpaid"]
 
 
 class CreatorCampaignOfferTermsClippingTiersItem(Model):
@@ -1719,16 +1854,30 @@ class CreatorCampaignOfferTermsClippingMilestonesItem(Model):
 class CreatorCampaignOfferTermsClipping(Model):
     approval: CreatorCampaignOfferTermsClippingApproval
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
-    funding: Union[CreatorCampaignOfferTermsClippingFundingEscrow, CreatorCampaignOfferTermsClippingFundingRolling]
-    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives. Creators see the mode and the money available"""
+    funding: Union[
+        CreatorCampaignOfferTermsClippingFundingEscrow,
+        CreatorCampaignOfferTermsClippingFundingRolling,
+        CreatorCampaignOfferTermsClippingFundingPostpaid,
+    ]
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
     max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
     """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
     cpm_cents: int = Field(alias="cpmCents")
     """Required to publish. Cents paid per 1,000 verified views"""
     tiers: Optional[List[CreatorCampaignOfferTermsClippingTiersItem]] = None
     """A different rate from a view count upward, ascending by fromViews"""
     cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
     """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
     """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
     min_qualifying_views: int = Field(alias="minQualifyingViews")
@@ -1850,6 +1999,12 @@ class CreatorInvitationPreviewCampaignBrief(Model):
     """Content angles creators can pick from, like "before and after" or "day in the life" """
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
     editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
     """Captions, format, watermark and similar rules"""
     platform_notes: Dict[str, str] = Field(alias="platformNotes")
@@ -2002,6 +2157,10 @@ class CreatorDraftRoundsItem(Model):
     hashtags: List[str]
     note: Optional[str]
     submitted_at: datetime = Field(alias="submittedAt")
+    duration_seconds: Optional[float] = Field(default=None, alias="durationSeconds")
+    """Length of the video, as the upload stated it"""
+    width: Optional[int] = None
+    height: Optional[int] = None
     decision: Optional[Union[Literal["approve", "request_changes", "reject"], str]] = None
     feedback: Optional[str] = None
     """The reviewer's note"""
@@ -2016,6 +2175,12 @@ class CreatorDraftChecksItem(Model):
     ok: bool
 
 
+class CreatorDraftPostMatch(Model):
+    checked_at: datetime = Field(alias="checkedAt")
+    ok: bool
+    problems: List[str]
+
+
 class CreatorDraft(Model):
     id: str
     participation_id: str = Field(alias="participationId")
@@ -2026,8 +2191,10 @@ class CreatorDraft(Model):
     rounds: List[CreatorDraftRoundsItem]
     """Every version sent with the answer it got, oldest first; the last is the current one"""
     checks: List[CreatorDraftChecksItem]
-    """The current caption and hashtags against the brief; fix what is not ok before the reviewer has to ask"""
+    """The current version against the brief; fix what is not ok before the reviewer has to ask"""
     publication_id: Optional[str] = Field(alias="publicationId")
+    post_match: Optional[CreatorDraftPostMatch] = Field(alias="postMatch")
+    """The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"""
     submitted_at: datetime = Field(alias="submittedAt")
     decided_at: Optional[datetime] = Field(alias="decidedAt")
     created_at: datetime = Field(alias="createdAt")
@@ -2482,6 +2649,12 @@ class PublicCampaignBrief(Model):
     """Content angles creators can pick from, like "before and after" or "day in the life" """
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
     editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
     """Captions, format, watermark and similar rules"""
     platform_notes: Dict[str, str] = Field(alias="platformNotes")
@@ -2510,6 +2683,8 @@ class PublicCampaignTermsClippingApproval(Model):
     """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
     max_revisions: int = Field(alias="maxRevisions")
     """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
     sla_hours: Optional[int] = Field(default=None, alias="slaHours")
     """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
 
@@ -2518,10 +2693,25 @@ class PublicCampaignTermsClippingFundingEscrow(Model):
     mode: Literal["escrow"]
 
 
+class PublicCampaignTermsClippingFundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+
+
 class PublicCampaignTermsClippingFundingRolling(Model):
     mode: Literal["rolling"]
     min_float_cents: int = Field(alias="minFloatCents")
     """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[PublicCampaignTermsClippingFundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class PublicCampaignTermsClippingFundingPostpaid(Model):
+    mode: Literal["postpaid"]
 
 
 class PublicCampaignTermsClippingTiersItem(Model):
@@ -2537,16 +2727,28 @@ class PublicCampaignTermsClippingMilestonesItem(Model):
 class PublicCampaignTermsClipping(Model):
     approval: PublicCampaignTermsClippingApproval
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
-    funding: Union[PublicCampaignTermsClippingFundingEscrow, PublicCampaignTermsClippingFundingRolling]
-    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives. Creators see the mode and the money available"""
+    funding: Union[
+        PublicCampaignTermsClippingFundingEscrow, PublicCampaignTermsClippingFundingRolling, PublicCampaignTermsClippingFundingPostpaid
+    ]
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
     max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
     """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
     cpm_cents: int = Field(alias="cpmCents")
     """Required to publish. Cents paid per 1,000 verified views"""
     tiers: Optional[List[PublicCampaignTermsClippingTiersItem]] = None
     """A different rate from a view count upward, ascending by fromViews"""
     cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
     """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
     """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
     min_qualifying_views: int = Field(alias="minQualifyingViews")
@@ -2735,6 +2937,14 @@ class PublicCreatorTrackRecord(Model):
     """Percent of reviewed publications that were approved"""
 
 
+class PublicCreatorAudience(Model):
+    countries: Optional[Dict[str, int]] = None
+    """Percent of the audience per country, five at most"""
+    age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
+    """The largest age group"""
+    female_percent: Optional[int] = Field(default=None, alias="femalePercent")
+
+
 class PublicCreatorLinksItem(Model):
     label: str
     url: str
@@ -2790,6 +3000,8 @@ class PublicCreator(Model):
     sections: List[Union[Literal["about", "packages", "portfolio", "accounts", "audience", "reviews", "links"], str]]
     """The sections the creator shows, in their order; a hidden section's data is empty"""
     audience_notes: Optional[str] = Field(alias="audienceNotes")
+    audience: Optional[PublicCreatorAudience]
+    """Who watches, as the creator states it from their own platform analytics. Self-reported: Click Ambassador has not checked it"""
     links: List[PublicCreatorLinksItem]
     portfolio: List[PublicCreatorPortfolioItem]
     packages: List[PublicPackageSummary]
@@ -2923,6 +3135,16 @@ class InvitationsCreateResponse(Model):
     skipped_creator_ids: List[str] = Field(alias="skippedCreatorIds")
 
 
+class DraftsBulkReviewResponseResultsItem(Model):
+    id: str
+    ok: bool
+    error: Optional[str] = None
+
+
+class DraftsBulkReviewResponse(Model):
+    results: List[DraftsBulkReviewResponseResultsItem]
+
+
 class PublicationsMetricsRecordResponse(Model):
     granted_cents: int = Field(alias="grantedCents")
     """Credited to the creator by this call"""
@@ -2944,6 +3166,14 @@ class ConversionsListPageTotals(Model):
     """Integer cents"""
     cost_per_acquisition_cents: Optional[int] = Field(alias="costPerAcquisitionCents")
     revenue_per_ambassador_cents: Optional[int] = Field(alias="revenuePerAmbassadorCents")
+    signups: int
+    """Conversions that are a lead or a sign-up"""
+    purchases: int
+    """Conversions that are a first payment; renewals are not counted"""
+    cost_per_signup_cents: Optional[int] = Field(alias="costPerSignupCents")
+    """All commissions of the campaign divided by its sign-ups; null without one"""
+    cost_per_customer_cents: Optional[int] = Field(alias="costPerCustomerCents")
+    """All commissions of the campaign divided by its purchases; null without one"""
 
 
 class ConversionsReportResponse(Model):
@@ -3047,11 +3277,33 @@ class WebhooksListResponseItem(Model):
     org_id: str = Field(alias="orgId")
     url: str
     events: List[str]
+    failures: int
+    """Failed attempts in a row; 25 pause the address"""
+    disabled_at: Optional[datetime] = Field(alias="disabledAt")
+    disabled_reason: Optional[str] = Field(alias="disabledReason")
+    created_at: datetime = Field(alias="createdAt")
+
+
+class WebhooksUpdateResponse(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    url: str
+    events: List[str]
+    failures: int
+    """Failed attempts in a row; 25 pause the address"""
+    disabled_at: Optional[datetime] = Field(alias="disabledAt")
+    disabled_reason: Optional[str] = Field(alias="disabledReason")
     created_at: datetime = Field(alias="createdAt")
 
 
 class WebhooksDeleteResponse(Model):
     deleted: Literal[True]
+
+
+class WebhooksTestResponse(Model):
+    ok: bool
+    status: Optional[int]
+    error: Optional[str]
 
 
 class AssetsDeleteResponse(Model):
@@ -3307,6 +3559,7 @@ __all__ = [
     "ClippingCampaignAnalyticsByCreatorItem",
     "ContentDraft",
     "ContentDraftChecksItem",
+    "ContentDraftPostMatch",
     "ContentDraftRoundsItem",
     "ContentDraftRoundsItemCommentsItem",
     "Conversation",
@@ -3340,7 +3593,9 @@ __all__ = [
     "CreatorCampaignOfferTermsClipping",
     "CreatorCampaignOfferTermsClippingApproval",
     "CreatorCampaignOfferTermsClippingFundingEscrow",
+    "CreatorCampaignOfferTermsClippingFundingPostpaid",
     "CreatorCampaignOfferTermsClippingFundingRolling",
+    "CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp",
     "CreatorCampaignOfferTermsClippingMilestonesItem",
     "CreatorCampaignOfferTermsClippingTiersItem",
     "CreatorCategory",
@@ -3361,6 +3616,7 @@ __all__ = [
     "CreatorDispute",
     "CreatorDraft",
     "CreatorDraftChecksItem",
+    "CreatorDraftPostMatch",
     "CreatorDraftRoundsItem",
     "CreatorDraftRoundsItemCommentsItem",
     "CreatorInvitationPreview",
@@ -3401,6 +3657,7 @@ __all__ = [
     "CreatorPerformanceByPlatformItem",
     "CreatorPerformanceTopPublicationsItem",
     "CreatorProfile",
+    "CreatorProfileAudience",
     "CreatorProfileLinksItem",
     "CreatorProfileSections",
     "CreatorPublication",
@@ -3433,6 +3690,7 @@ __all__ = [
     "CreatorSavedAnswer",
     "CreatorSavedSearch",
     "CreatorSearchResult",
+    "CreatorSearchResultAudience",
     "CreatorSentMessage",
     "CreatorSentMessageAttachmentsItem",
     "CreatorSocialAccount",
@@ -3446,6 +3704,8 @@ __all__ = [
     "CreatorsSaveResponse",
     "CreatorsSavedListResponse",
     "Dispute",
+    "DraftsBulkReviewResponse",
+    "DraftsBulkReviewResponseResultsItem",
     "EarningsListPage",
     "EarningsListPageTotals",
     "Error",
@@ -3456,6 +3716,10 @@ __all__ = [
     "FavoritesRemoveResponse",
     "Invitation",
     "InvitationsCreateResponse",
+    "Invoice",
+    "InvoiceLinesItem",
+    "Invoices",
+    "InvoicesCredit",
     "LedgerEntry",
     "Me",
     "MeCreator",
@@ -3514,7 +3778,9 @@ __all__ = [
     "PublicCampaignTermsClipping",
     "PublicCampaignTermsClippingApproval",
     "PublicCampaignTermsClippingFundingEscrow",
+    "PublicCampaignTermsClippingFundingPostpaid",
     "PublicCampaignTermsClippingFundingRolling",
+    "PublicCampaignTermsClippingFundingRollingAutoTopUp",
     "PublicCampaignTermsClippingMilestonesItem",
     "PublicCampaignTermsClippingTiersItem",
     "PublicCompany",
@@ -3523,6 +3789,7 @@ __all__ = [
     "PublicCompanyCard",
     "PublicCompanySocialLinksItem",
     "PublicCreator",
+    "PublicCreatorAudience",
     "PublicCreatorCard",
     "PublicCreatorCardPlatformsItem",
     "PublicCreatorLinksItem",
@@ -3557,13 +3824,18 @@ __all__ = [
     "SocialAccountsVerificationCheckResponse",
     "SocialAccountsVerificationStartResponse",
     "TaxFormSubmitResponse",
+    "TestCreator",
+    "TestCreatorAccountsItem",
     "Thread",
     "ThreadBlocked",
     "ThreadConversation",
     "ThreadMessage",
     "ThreadMessageAttachmentsItem",
     "TokensCreateResponse",
+    "WebhookDelivery",
     "WebhookWithSecret",
     "WebhooksDeleteResponse",
     "WebhooksListResponseItem",
+    "WebhooksTestResponse",
+    "WebhooksUpdateResponse",
 ]

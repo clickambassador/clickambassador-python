@@ -99,11 +99,13 @@ from .models import (
     CreatorTrustProfile,
     CreatorUpload,
     Dispute,
+    DraftsBulkReviewResponse,
     FavoritesAddResponse,
     FavoritesListResponse,
     FavoritesRemoveResponse,
     Invitation,
     InvitationsCreateResponse,
+    Invoices,
     Me,
     Member,
     MembersInviteResponse,
@@ -150,10 +152,14 @@ from .models import (
     SocialAccountsVerificationCheckResponse,
     SocialAccountsVerificationStartResponse,
     TaxFormSubmitResponse,
+    TestCreator,
     Thread,
     TokensCreateResponse,
+    WebhookDelivery,
     WebhooksDeleteResponse,
     WebhooksListResponseItem,
+    WebhooksTestResponse,
+    WebhooksUpdateResponse,
     WebhookWithSecret,
 )
 from .params import (
@@ -175,10 +181,14 @@ from .params import (
     CreatorMessagesSendAttachmentsItem,
     CreatorNotificationPreferencesUpdatePreferencesValue,
     DraftsApproveCommentsItem,
+    DraftsBulkReviewCommentsItem,
     DraftsRejectCommentsItem,
     DraftsRequestChangesCommentsItem,
+    InvitationsCreateTargetCampaign,
     InvitationsCreateTargetCreators,
     InvitationsCreateTargetEmail,
+    InvitationsCreateTargetEmails,
+    InvitationsCreateTargetList,
     InvitationsCreateTargetOpen,
     MessagesSendAttachmentsItem,
     OrganizationCampaignDefaultsUpdateEligibility,
@@ -188,9 +198,11 @@ from .params import (
     ParticipationsTermsSetTermsVariant1,
     ParticipationsTermsSetTermsVariant2,
     ProfilePortfolioReplaceItemsItem,
+    ProfileUpdateAudience,
     ProfileUpdateLinksItem,
     ProfileUpdateSections,
     ReviewsCreateSubject,
+    SandboxCreatorsCreateAccountsItem,
 )
 
 if TYPE_CHECKING:
@@ -235,6 +247,7 @@ class AsyncOrganizationsResource(AsyncResource):
         country: Union[str, NotGiven] = NOT_GIVEN,
         contact_email: Union[str, NotGiven] = NOT_GIVEN,
         brand_name: Union[str, NotGiven] = NOT_GIVEN,
+        sandbox: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> AccountOrganization:
@@ -247,6 +260,7 @@ class AsyncOrganizationsResource(AsyncResource):
         Args:
             country: ISO 3166-1 alpha-2
             brand_name: The first brand; the organization's name when absent
+            sandbox: Make it a sandbox, for good: it funds campaigns with test money, its campaigns never reach the marketplace or real creators, and the sandbox.* operations act for test creators (join, send drafts, post clips with any number of views). Nothing in it is ever charged or paid out
         """
         return await self._client._request(
             "POST",
@@ -260,6 +274,7 @@ class AsyncOrganizationsResource(AsyncResource):
                 "country": country,
                 "contactEmail": contact_email,
                 "brandName": brand_name,
+                "sandbox": sandbox,
             },
             mutates=True,
             idempotency_key=idempotency_key,
@@ -1226,22 +1241,34 @@ class AsyncInvitationsResource(AsyncResource):
         self,
         *,
         campaign_id: str,
-        target: Union[InvitationsCreateTargetCreators, InvitationsCreateTargetEmail, InvitationsCreateTargetOpen],
+        target: Union[
+            InvitationsCreateTargetCreators,
+            InvitationsCreateTargetEmail,
+            InvitationsCreateTargetEmails,
+            InvitationsCreateTargetList,
+            InvitationsCreateTargetCampaign,
+            InvitationsCreateTargetOpen,
+        ],
         message: Union[str, NotGiven] = NOT_GIVEN,
+        follow_up_days: Union[List[int], NotGiven] = NOT_GIVEN,
         expires_at: Union[Union[str, datetime], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> InvitationsCreateResponse:
         """Invite creators, an email address, or create an open link.
 
-        Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns.
+        Also in bulk: a list of email addresses, one of the organization's creator lists, or the creators of another of its campaigns (`target.kind` emails, list, campaign). With `followUpDays` an unanswered invitation is sent again by itself. Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns.
 
         Operation ``invitations.create`` (``POST /api/v1/invitations``). Audience: business. Scopes: invitations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            message: A personal note in the invitation. {name}, {username}, {campaign} and {brand} are filled in for each creator
+            follow_up_days: Send the invitation again this many days after it was created while it is unanswered, like [3, 7]; ascending, three at most
         """
         return await self._client._request(
             "POST",
             "/api/v1/invitations",
-            body={"campaignId": campaign_id, "target": target, "message": message, "expiresAt": expires_at},
+            body={"campaignId": campaign_id, "target": target, "message": message, "followUpDays": follow_up_days, "expiresAt": expires_at},
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
@@ -1424,6 +1451,35 @@ class AsyncDraftsResource(AsyncResource):
             cast_to=ContentDraft,
         )
 
+    async def bulk_review(
+        self,
+        *,
+        draft_ids: List[str],
+        decision: Literal["approve", "request_changes", "reject"],
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        comments: Union[List[DraftsBulkReviewCommentsItem], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> DraftsBulkReviewResponse:
+        """Give several drafts the same answer.
+
+        Approves, sends back or rejects up to 100 pending drafts of the organization in one call, with one note for all (required unless approving). Each draft is answered by itself: `results` says which went through and why another did not (already answered, the revision limit); an id that is not one of the organization's drafts fails the whole call with 404. Approving pays a campaign's sample fee where one is set.
+
+        Operation ``drafts.bulk_review`` (``POST /api/v1/drafts/bulk-review``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            note: What the creator reads
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/drafts/bulk-review",
+            body={"note": note, "comments": comments, "draftIds": draft_ids, "decision": decision},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=DraftsBulkReviewResponse,
+        )
+
 
 class AsyncPublicationsMetricsResource(AsyncResource):
     """``client.publications.metrics``."""
@@ -1461,24 +1517,39 @@ class AsyncPublicationsResource(AsyncResource):
     async def list(
         self,
         *,
-        campaign_id: str,
         limit: Union[int, NotGiven] = NOT_GIVEN,
         offset: Union[int, NotGiven] = NOT_GIVEN,
+        campaign_id: Union[str, NotGiven] = NOT_GIVEN,
         status: Union[
             Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], NotGiven
         ] = NOT_GIVEN,
+        platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], NotGiven] = NOT_GIVEN,
+        min_views: Union[int, NotGiven] = NOT_GIVEN,
+        sort: Union[Literal["newest", "views"], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> AsyncPage[PublicationWithCreator]:
-        """List the publications submitted to a clipping campaign.
+        """List the clips creators posted: one campaign's, or the organization's whole library.
 
-        Every clip creators submitted to one clipping campaign, with its views, what it has earned and who posted it. Filter by status: `submitted` and `pending_verification` are waiting for review. Reads only.
+        With `campaignId`: every clip submitted to that clipping campaign, oldest first, with its views, what it has earned and who posted it. Without it: the organization's clip library across all campaigns, newest first, or most viewed first with `sort=views`. Filter by status (`submitted` and `pending_verification` are waiting for review), platform and `minViews`. Reads only.
 
         Operation ``publications.list`` (``GET /api/v1/publications``). Audience: business. Scopes: publications:read.
+
+        Args:
+            campaign_id: One campaign; the whole organization when absent
+            sort: Library only; newest when absent
         """
         return await self._client._request(
             "GET",
             "/api/v1/publications",
-            query={"limit": limit, "offset": offset, "campaignId": campaign_id, "status": status},
+            query={
+                "limit": limit,
+                "offset": offset,
+                "campaignId": campaign_id,
+                "status": status,
+                "platform": platform,
+                "minViews": min_views,
+                "sort": sort,
+            },
             idempotent=True,
             options=request_options,
             cast_to=AsyncPage[PublicationWithCreator],
@@ -1570,7 +1641,7 @@ class AsyncConversionsResource(AsyncResource):
     ) -> AsyncConversionsListPage:
         """Referral results of an ambassador campaign, per ambassador.
 
-        Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only.
+        Clicks, conversions, revenue and commission for one ambassador campaign: campaign totals (with what a sign-up and a paying customer cost in commission) plus one row per ambassador with their referral link and code. A null count means the program's platform does not report it. Reads only.
 
         Operation ``conversions.list`` (``GET /api/v1/conversions``). Audience: business. Scopes: conversions:read.
         """
@@ -1691,6 +1762,19 @@ class AsyncPayoutsResource(AsyncResource):
             cast_to=AsyncPayoutsListPage,
             paged=True,
         )
+
+
+class AsyncInvoicesResource(AsyncResource):
+    """``client.invoices``."""
+
+    async def list(self, *, request_options: Optional[RequestOptions] = None) -> Invoices:
+        """The organization's invoices and its credit.
+
+        For campaigns on invoiced funding (`config.funding.mode` postpaid): `credit` is the limit Click Ambassador gave the organization, what its invoiced campaigns use of it and what is free for a new budget; `overdue` true blocks publishing and budget raises. `invoices` are the monthly bills, newest first, each with its spend per campaign (`lines`), due date and, when it can be paid online, `payUrl`. An invoice past its due date pauses the running invoiced campaigns. Reads only.
+
+        Operation ``invoices.list`` (``GET /api/v1/invoices``). Audience: business. Scopes: finance:read.
+        """
+        return await self._client._request("GET", "/api/v1/invoices", idempotent=True, options=request_options, cast_to=Invoices)
 
 
 class AsyncDisputesResource(AsyncResource):
@@ -2000,6 +2084,8 @@ class AsyncCreatorsResource(AsyncResource):
         max_followers: Union[int, NotGiven] = NOT_GIVEN,
         verified_followers_only: Union[bool, NotGiven] = NOT_GIVEN,
         country: Union[str, NotGiven] = NOT_GIVEN,
+        audience_country: Union[str, NotGiven] = NOT_GIVEN,
+        min_audience_percent: Union[int, NotGiven] = NOT_GIVEN,
         language: Union[str, NotGiven] = NOT_GIVEN,
         verified: Union[bool, NotGiven] = NOT_GIVEN,
         min_verified_views: Union[int, NotGiven] = NOT_GIVEN,
@@ -2013,6 +2099,10 @@ class AsyncCreatorsResource(AsyncResource):
         Finds creators in the directory by platform, audience size, category, country, language and verified track record, with their social accounts and where each stands in this organization's recruiting pipeline. Pages with `page` and `pageSize`. Reads only; use invitations.create to invite the ones found.
 
         Operation ``creators.search`` (``GET /api/v1/creators``). Audience: business. Scopes: creators:read.
+
+        Args:
+            audience_country: Creators who say part of their audience is in this country (self-reported)
+            min_audience_percent: With audienceCountry: at least this percent there; 1 when absent
         """
         return await self._client._request(
             "GET",
@@ -2025,6 +2115,8 @@ class AsyncCreatorsResource(AsyncResource):
                 "maxFollowers": max_followers,
                 "verifiedFollowersOnly": verified_followers_only,
                 "country": country,
+                "audienceCountry": audience_country,
+                "minAudiencePercent": min_audience_percent,
                 "language": language,
                 "verified": verified,
                 "minVerifiedViews": min_verified_views,
@@ -2412,8 +2504,40 @@ class AsyncRulesResource(AsyncResource):
         )
 
 
+class AsyncWebhooksDeliveriesResource(AsyncResource):
+    """``client.webhooks.deliveries``."""
+
+    async def list(
+        self, id: str, *, limit: Union[int, NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None
+    ) -> List[WebhookDelivery]:
+        """What was sent to a webhook address and what came back.
+
+        The last deliveries to the address, newest first: the event, how many attempts it took, the last HTTP status or error, and when it was delivered (null: not yet, it is being retried or was given up). Kept 30 days. Reads only.
+
+        Operation ``webhooks.deliveries.list`` (``GET /api/v1/webhooks/{id}/deliveries``). Audience: business. Scopes: organization:read.
+
+        Args:
+            limit: 50 when absent
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/webhooks/{id}/deliveries",
+            path_params={"id": id},
+            query={"limit": limit},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[WebhookDelivery],
+        )
+
+
 class AsyncWebhooksResource(AsyncResource):
     """``client.webhooks``."""
+
+    deliveries: AsyncWebhooksDeliveriesResource
+
+    def __init__(self, client: "AsyncClickAmbassador") -> None:
+        super().__init__(client)
+        self.deliveries = AsyncWebhooksDeliveriesResource(client)
 
     async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[WebhooksListResponseItem]:
         """The addresses the organization's events are sent to.
@@ -2437,6 +2561,10 @@ class AsyncWebhooksResource(AsyncResource):
                     "campaign.published",
                     "campaign.status_changed",
                     "campaign.budget_threshold",
+                    "campaign.topup_failed",
+                    "invoice.issued",
+                    "invoice.paid",
+                    "invoice.overdue",
                     "creator.invited",
                     "creator.applied",
                     "creator.approved",
@@ -2495,6 +2623,78 @@ class AsyncWebhooksResource(AsyncResource):
             cast_to=WebhookWithSecret,
         )
 
+    async def update(
+        self,
+        id: str,
+        *,
+        url: Union[str, NotGiven] = NOT_GIVEN,
+        events: Union[
+            List[
+                Literal[
+                    "campaign.created",
+                    "campaign.published",
+                    "campaign.status_changed",
+                    "campaign.budget_threshold",
+                    "campaign.topup_failed",
+                    "invoice.issued",
+                    "invoice.paid",
+                    "invoice.overdue",
+                    "creator.invited",
+                    "creator.applied",
+                    "creator.approved",
+                    "creator.rejected",
+                    "participation.activated",
+                    "participation.suspended",
+                    "draft.submitted",
+                    "draft.decided",
+                    "publication.submitted",
+                    "publication.verified",
+                    "publication.rejected",
+                    "publication.metrics.updated",
+                    "referral.link.created",
+                    "conversion.recorded",
+                    "commission.approved",
+                    "commission.reversed",
+                    "earning.created",
+                    "payout.requested",
+                    "payout.completed",
+                    "payout.failed",
+                    "order.requested",
+                    "order.accepted",
+                    "order.declined",
+                    "order.delivered",
+                    "order.revision_requested",
+                    "order.completed",
+                    "order.cancelled",
+                    "review.created",
+                    "fraud.alert_opened",
+                    "dispute.opened",
+                    "dispute.resolved",
+                ]
+            ],
+            NotGiven,
+        ] = NOT_GIVEN,
+        enabled: Union[bool, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> WebhooksUpdateResponse:
+        """Change, pause or resume a webhook address.
+
+        Another https address, other event types (an empty list means all), or `enabled`: false pauses the address, true resumes it and starts its failure count again. An address is paused by itself after 25 failed attempts in a row (`disabledAt`, `disabledReason`); events that happened while it was paused are not sent later.
+
+        Operation ``webhooks.update`` (``PATCH /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "PATCH",
+            "/api/v1/webhooks/{id}",
+            path_params={"id": id},
+            body={"url": url, "events": events, "enabled": enabled},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=WebhooksUpdateResponse,
+        )
+
     async def delete(
         self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
     ) -> WebhooksDeleteResponse:
@@ -2513,6 +2713,242 @@ class AsyncWebhooksResource(AsyncResource):
             idempotency_key=idempotency_key,
             options=request_options,
             cast_to=WebhooksDeleteResponse,
+        )
+
+    async def rotate_secret(
+        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> WebhookWithSecret:
+        """Replace a webhook address's signing secret.
+
+        The answer carries the new secret, once. The old one stops verifying immediately, so update the receiver straight away.
+
+        Operation ``webhooks.rotate_secret`` (``POST /api/v1/webhooks/{id}/rotate-secret``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/webhooks/{id}/rotate-secret",
+            path_params={"id": id},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=WebhookWithSecret,
+        )
+
+    async def test(
+        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> WebhooksTestResponse:
+        """Send a test event to a webhook address.
+
+        Posts `{id, type: "webhook.test", data}` to the address now, signed like every delivery, and answers with what came back: `ok` (a 2xx status), `status`, or `error` when the address did not answer. Works on a paused address too; it is not counted as a delivery or a failure.
+
+        Operation ``webhooks.test`` (``POST /api/v1/webhooks/{id}/test``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/webhooks/{id}/test",
+            path_params={"id": id},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=WebhooksTestResponse,
+        )
+
+
+class AsyncSandboxCreatorsResource(AsyncResource):
+    """``client.sandbox.creators``."""
+
+    async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[TestCreator]:
+        """The sandbox organization's test creators.
+
+        Test creators with their account on each platform. Empty outside a sandbox organization. Reads only.
+
+        Operation ``sandbox.creators.list`` (``GET /api/v1/sandbox/creators``). Audience: business. Scopes: campaigns:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/sandbox/creators", idempotent=True, options=request_options, cast_to=List[TestCreator]
+        )
+
+    async def create(
+        self,
+        *,
+        display_name: Union[str, NotGiven] = NOT_GIVEN,
+        country: Union[str, NotGiven] = NOT_GIVEN,
+        accounts: Union[List[SandboxCreatorsCreateAccountsItem], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> TestCreator:
+        """Make a test creator.
+
+        Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. A creator that exists only in this sandbox: no login, hidden from every directory and search, never paid. It has a verified account on each platform asked for (all five when `accounts` is absent), so eligibility rules about platforms, followers and country can be tried from both sides. 50 at most.
+
+        Operation ``sandbox.creators.create`` (``POST /api/v1/sandbox/creators``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            country: ISO 3166-1 alpha-2, US when absent; decides cpmCentsByCountry and country eligibility
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/sandbox/creators",
+            body={"displayName": display_name, "country": country, "accounts": accounts},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=TestCreator,
+        )
+
+
+class AsyncSandboxDraftsResource(AsyncResource):
+    """``client.sandbox.drafts``."""
+
+    async def submit(
+        self,
+        *,
+        campaign_id: str,
+        creator_id: str,
+        platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"],
+        url: str,
+        caption: Union[str, NotGiven] = NOT_GIVEN,
+        hashtags: Union[List[str], NotGiven] = NOT_GIVEN,
+        note: Union[str, NotGiven] = NOT_GIVEN,
+        duration_seconds: Union[float, NotGiven] = NOT_GIVEN,
+        width: Union[int, NotGiven] = NOT_GIVEN,
+        height: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ContentDraft:
+        """A test creator sends a draft for approval.
+
+        Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.drafts.submit does for a real creator, in a campaign whose `approval.content` is first_post or every_post. The draft is checked against the brief and waits in drafts.list for drafts.approve, drafts.request_changes or drafts.reject.
+
+        Operation ``sandbox.drafts.submit`` (``POST /api/v1/sandbox/drafts``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            url: Any address: nothing is fetched
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/sandbox/drafts",
+            body={
+                "campaignId": campaign_id,
+                "creatorId": creator_id,
+                "platform": platform,
+                "url": url,
+                "caption": caption,
+                "hashtags": hashtags,
+                "note": note,
+                "durationSeconds": duration_seconds,
+                "width": width,
+                "height": height,
+            },
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ContentDraft,
+        )
+
+
+class AsyncSandboxPublicationsResource(AsyncResource):
+    """``client.sandbox.publications``."""
+
+    async def submit(
+        self,
+        *,
+        campaign_id: str,
+        creator_id: str,
+        platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"],
+        views: Union[int, NotGiven] = NOT_GIVEN,
+        draft_id: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Publication:
+        """A test creator posts a clip with a number of views.
+
+        Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.publications.submit does for a real creator, with a made-up address on the platform, followed by a view count as the platform would report it: the clip is verified and its earnings are computed from the campaign's terms (rates, thresholds, caps, limits, budget), in test money. Where the campaign asks for an approved draft, pass its `draftId`. Change the views later with sandbox.publications.set_views.
+
+        Operation ``sandbox.publications.submit`` (``POST /api/v1/sandbox/publications``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            views: 0 when absent
+            draft_id: The approved draft this clip was made from; when absent, the creator's newest approved draft without a post is used
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/sandbox/publications",
+            body={"campaignId": campaign_id, "creatorId": creator_id, "platform": platform, "views": views, "draftId": draft_id},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=Publication,
+        )
+
+    async def set_views(
+        self,
+        id: str,
+        *,
+        views: int,
+        removed: Union[bool, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Publication:
+        """Set what the platform reports for a sandbox clip.
+
+        Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. The clip's total views as of now, settled as a real metrics sync is: more views earn more, within the campaign's terms. `removed: true` takes the post down, which withdraws its earnings when the campaign's `keepUpDays` has not passed.
+
+        Operation ``sandbox.publications.set_views`` (``POST /api/v1/sandbox/publications/{id}/views``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/sandbox/publications/{id}/views",
+            path_params={"id": id},
+            body={"views": views, "removed": removed},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=Publication,
+        )
+
+
+class AsyncSandboxResource(AsyncResource):
+    """``client.sandbox``."""
+
+    creators: AsyncSandboxCreatorsResource
+    drafts: AsyncSandboxDraftsResource
+    publications: AsyncSandboxPublicationsResource
+
+    def __init__(self, client: "AsyncClickAmbassador") -> None:
+        super().__init__(client)
+        self.creators = AsyncSandboxCreatorsResource(client)
+        self.drafts = AsyncSandboxDraftsResource(client)
+        self.publications = AsyncSandboxPublicationsResource(client)
+
+    async def join(
+        self,
+        *,
+        campaign_id: str,
+        creator_id: str,
+        application_note: Union[str, NotGiven] = NOT_GIVEN,
+        answers: Union[Dict[str, str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Participation:
+        """A test creator joins a campaign.
+
+        Sandbox organizations only (organizations.create with `sandbox: true`); 403 elsewhere. What creator.campaigns.join does for a real creator: joins an open campaign, applies to one that takes applications (answer it with participations.approve), or accepts the invitation you sent it (invitations.create with its id) on an invite-only one. Eligibility is enforced. In an ambassador campaign the participation carries the creator's `referralCode` and `referralUrl`: report customers for it with conversions.report.
+
+        Operation ``sandbox.join`` (``POST /api/v1/sandbox/join``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            creator_id: A test creator (sandbox.creators.list)
+            answers: Answers to the campaign's application questions, by question id
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/sandbox/join",
+            body={"campaignId": campaign_id, "creatorId": creator_id, "applicationNote": application_note, "answers": answers},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=Participation,
         )
 
 
@@ -3705,6 +4141,7 @@ class AsyncProfileResource(AsyncResource):
         headline: Union[Optional[str], NotGiven] = NOT_GIVEN,
         location: Union[Optional[str], NotGiven] = NOT_GIVEN,
         audience_notes: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        audience: Union[Optional[ProfileUpdateAudience], NotGiven] = NOT_GIVEN,
         availability: Union[Literal["open", "limited", "unavailable"], NotGiven] = NOT_GIVEN,
         links: Union[List[ProfileUpdateLinksItem], NotGiven] = NOT_GIVEN,
         sections: Union[ProfileUpdateSections, NotGiven] = NOT_GIVEN,
@@ -3726,6 +4163,7 @@ class AsyncProfileResource(AsyncResource):
 
         Args:
             username: 3 to 30 characters: lowercase letters, numbers and underscores
+            audience: Figures from your own platform analytics. Shown as self-reported, in the Audience section of your profile, and businesses can search by audience country
             country: ISO 3166-1 alpha-2
             categories: Niches; a tag naming a category from public.categories.list is stored as its slug
         """
@@ -3741,6 +4179,7 @@ class AsyncProfileResource(AsyncResource):
                 "headline": headline,
                 "location": location,
                 "audienceNotes": audience_notes,
+                "audience": audience,
                 "availability": availability,
                 "links": links,
                 "sections": sections,
@@ -4479,6 +4918,9 @@ class AsyncCreatorDraftsResource(AsyncResource):
         caption: Union[str, NotGiven] = NOT_GIVEN,
         hashtags: Union[List[str], NotGiven] = NOT_GIVEN,
         note: Union[str, NotGiven] = NOT_GIVEN,
+        duration_seconds: Union[float, NotGiven] = NOT_GIVEN,
+        width: Union[int, NotGiven] = NOT_GIVEN,
+        height: Union[int, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorDraft:
@@ -4492,12 +4934,24 @@ class AsyncCreatorDraftsResource(AsyncResource):
             url: The video to review: an unlisted or private link, or the `url` creator.uploads.create returned
             caption: The caption planned for the post
             note: Anything the reviewer should know
+            duration_seconds: Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds
+            width: Frame width in pixels; with height, needed when the brief sets aspectRatio
             platform: Where it will be posted
         """
         return await self._client._request(
             "POST",
             "/api/v1/creator/drafts",
-            body={"url": url, "caption": caption, "hashtags": hashtags, "note": note, "campaignId": campaign_id, "platform": platform},
+            body={
+                "url": url,
+                "caption": caption,
+                "hashtags": hashtags,
+                "note": note,
+                "durationSeconds": duration_seconds,
+                "width": width,
+                "height": height,
+                "campaignId": campaign_id,
+                "platform": platform,
+            },
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
@@ -4523,6 +4977,9 @@ class AsyncCreatorDraftsResource(AsyncResource):
         caption: Union[str, NotGiven] = NOT_GIVEN,
         hashtags: Union[List[str], NotGiven] = NOT_GIVEN,
         note: Union[str, NotGiven] = NOT_GIVEN,
+        duration_seconds: Union[float, NotGiven] = NOT_GIVEN,
+        width: Union[int, NotGiven] = NOT_GIVEN,
+        height: Union[int, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorDraft:
@@ -4536,12 +4993,22 @@ class AsyncCreatorDraftsResource(AsyncResource):
             url: The video to review: an unlisted or private link, or the `url` creator.uploads.create returned
             caption: The caption planned for the post
             note: Anything the reviewer should know
+            duration_seconds: Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds
+            width: Frame width in pixels; with height, needed when the brief sets aspectRatio
         """
         return await self._client._request(
             "POST",
             "/api/v1/creator/drafts/{id}/revise",
             path_params={"id": id},
-            body={"url": url, "caption": caption, "hashtags": hashtags, "note": note},
+            body={
+                "url": url,
+                "caption": caption,
+                "hashtags": hashtags,
+                "note": note,
+                "durationSeconds": duration_seconds,
+                "width": width,
+                "height": height,
+            },
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
@@ -5949,6 +6416,7 @@ class AsyncRootResource(AsyncResource):
     conversions: AsyncConversionsResource
     earnings: AsyncEarningsResource
     payouts: AsyncPayoutsResource
+    invoices: AsyncInvoicesResource
     disputes: AsyncDisputesResource
     analytics: AsyncAnalyticsResource
     creators: AsyncCreatorsResource
@@ -5957,6 +6425,7 @@ class AsyncRootResource(AsyncResource):
     saved_searches: AsyncSavedSearchesResource
     rules: AsyncRulesResource
     webhooks: AsyncWebhooksResource
+    sandbox: AsyncSandboxResource
     assets: AsyncAssetsResource
     conversations: AsyncConversationsResource
     messages: AsyncMessagesResource
@@ -5996,6 +6465,7 @@ class AsyncRootResource(AsyncResource):
         self.conversions = AsyncConversionsResource(client)
         self.earnings = AsyncEarningsResource(client)
         self.payouts = AsyncPayoutsResource(client)
+        self.invoices = AsyncInvoicesResource(client)
         self.disputes = AsyncDisputesResource(client)
         self.analytics = AsyncAnalyticsResource(client)
         self.creators = AsyncCreatorsResource(client)
@@ -6004,6 +6474,7 @@ class AsyncRootResource(AsyncResource):
         self.saved_searches = AsyncSavedSearchesResource(client)
         self.rules = AsyncRulesResource(client)
         self.webhooks = AsyncWebhooksResource(client)
+        self.sandbox = AsyncSandboxResource(client)
         self.assets = AsyncAssetsResource(client)
         self.conversations = AsyncConversationsResource(client)
         self.messages = AsyncMessagesResource(client)

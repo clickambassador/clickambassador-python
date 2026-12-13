@@ -47,6 +47,7 @@ class CampaignsCreateConfigVariant1Approval(TypedDict):
 
     content: NotRequired[Literal["off", "audition", "first_post", "every_post"]]
     maxRevisions: NotRequired[int]
+    sampleFeeCents: NotRequired[int]
     slaHours: NotRequired[int]
 
 
@@ -54,9 +55,21 @@ class CampaignsCreateConfigVariant1FundingEscrow(TypedDict):
     mode: Literal["escrow"]
 
 
+class CampaignsCreateConfigVariant1FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+
+
 class CampaignsCreateConfigVariant1FundingRolling(TypedDict):
     mode: Literal["rolling"]
     minFloatCents: int
+    autoTopUp: NotRequired[CampaignsCreateConfigVariant1FundingRollingAutoTopUp]
+
+
+class CampaignsCreateConfigVariant1FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
 
 
 class CampaignsCreateConfigVariant1TiersItem(TypedDict):
@@ -73,11 +86,22 @@ class CampaignsCreateConfigVariant1(TypedDict):
     """A clipping campaign: paid per 1,000 verified views"""
 
     approval: NotRequired[CampaignsCreateConfigVariant1Approval]
-    funding: NotRequired[Union[CampaignsCreateConfigVariant1FundingEscrow, CampaignsCreateConfigVariant1FundingRolling]]
+    funding: NotRequired[
+        Union[
+            CampaignsCreateConfigVariant1FundingEscrow,
+            CampaignsCreateConfigVariant1FundingRolling,
+            CampaignsCreateConfigVariant1FundingPostpaid,
+        ]
+    ]
     maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
     cpmCents: NotRequired[int]
     tiers: NotRequired[List[CampaignsCreateConfigVariant1TiersItem]]
     cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    cpmCentsByCountry: NotRequired[Dict[str, int]]
+    budgetShareByPlatform: NotRequired[Dict[str, int]]
+    referralCampaignId: NotRequired[str]
+    keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
     minQualifyingViews: NotRequired[int]
     maxPayoutPerPublicationCents: NotRequired[int]
@@ -138,9 +162,21 @@ class CampaignsCreateConfigVariant2FundingEscrow(TypedDict):
     mode: Literal["escrow"]
 
 
+class CampaignsCreateConfigVariant2FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+
+
 class CampaignsCreateConfigVariant2FundingRolling(TypedDict):
     mode: Literal["rolling"]
     minFloatCents: int
+    autoTopUp: NotRequired[CampaignsCreateConfigVariant2FundingRollingAutoTopUp]
+
+
+class CampaignsCreateConfigVariant2FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
 
 
 class CampaignsCreateConfigVariant2Product(TypedDict):
@@ -167,8 +203,15 @@ class CampaignsCreateConfigVariant2(TypedDict):
             CampaignsCreateConfigVariant2ModelHybrid,
         ]
     ]
-    funding: NotRequired[Union[CampaignsCreateConfigVariant2FundingEscrow, CampaignsCreateConfigVariant2FundingRolling]]
+    funding: NotRequired[
+        Union[
+            CampaignsCreateConfigVariant2FundingEscrow,
+            CampaignsCreateConfigVariant2FundingRolling,
+            CampaignsCreateConfigVariant2FundingPostpaid,
+        ]
+    ]
     maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
     attributionWindowDays: NotRequired[int]
     holdDays: NotRequired[int]
     product: NotRequired[CampaignsCreateConfigVariant2Product]
@@ -184,6 +227,9 @@ class CampaignsCreateBrief(TypedDict):
     prohibitedClaims: NotRequired[List[str]]
     angles: NotRequired[List[str]]
     lengthGuidance: NotRequired[str]
+    minSeconds: NotRequired[int]
+    maxSeconds: NotRequired[int]
+    aspectRatio: NotRequired[Literal["9:16", "16:9", "1:1", "4:5"]]
     editingRequirements: NotRequired[str]
     platformNotes: NotRequired[Dict[str, str]]
     disclosure: NotRequired[str]
@@ -208,6 +254,7 @@ class CampaignsUpdateConfigVariant1Approval(TypedDict):
 
     content: NotRequired[Literal["off", "audition", "first_post", "every_post"]]
     maxRevisions: NotRequired[int]
+    sampleFeeCents: NotRequired[int]
     slaHours: NotRequired[int]
 
 
@@ -215,9 +262,21 @@ class CampaignsUpdateConfigVariant1FundingEscrow(TypedDict):
     mode: Literal["escrow"]
 
 
+class CampaignsUpdateConfigVariant1FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+
+
 class CampaignsUpdateConfigVariant1FundingRolling(TypedDict):
     mode: Literal["rolling"]
     minFloatCents: int
+    autoTopUp: NotRequired[CampaignsUpdateConfigVariant1FundingRollingAutoTopUp]
+
+
+class CampaignsUpdateConfigVariant1FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
 
 
 class CampaignsUpdateConfigVariant1TiersItem(TypedDict):
@@ -234,11 +293,22 @@ class CampaignsUpdateConfigVariant1(TypedDict):
     """A clipping campaign: paid per 1,000 verified views"""
 
     approval: NotRequired[CampaignsUpdateConfigVariant1Approval]
-    funding: NotRequired[Union[CampaignsUpdateConfigVariant1FundingEscrow, CampaignsUpdateConfigVariant1FundingRolling]]
+    funding: NotRequired[
+        Union[
+            CampaignsUpdateConfigVariant1FundingEscrow,
+            CampaignsUpdateConfigVariant1FundingRolling,
+            CampaignsUpdateConfigVariant1FundingPostpaid,
+        ]
+    ]
     maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
     cpmCents: NotRequired[int]
     tiers: NotRequired[List[CampaignsUpdateConfigVariant1TiersItem]]
     cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    cpmCentsByCountry: NotRequired[Dict[str, int]]
+    budgetShareByPlatform: NotRequired[Dict[str, int]]
+    referralCampaignId: NotRequired[str]
+    keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
     minQualifyingViews: NotRequired[int]
     maxPayoutPerPublicationCents: NotRequired[int]
@@ -299,9 +369,21 @@ class CampaignsUpdateConfigVariant2FundingEscrow(TypedDict):
     mode: Literal["escrow"]
 
 
+class CampaignsUpdateConfigVariant2FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+
+
 class CampaignsUpdateConfigVariant2FundingRolling(TypedDict):
     mode: Literal["rolling"]
     minFloatCents: int
+    autoTopUp: NotRequired[CampaignsUpdateConfigVariant2FundingRollingAutoTopUp]
+
+
+class CampaignsUpdateConfigVariant2FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
 
 
 class CampaignsUpdateConfigVariant2Product(TypedDict):
@@ -328,8 +410,15 @@ class CampaignsUpdateConfigVariant2(TypedDict):
             CampaignsUpdateConfigVariant2ModelHybrid,
         ]
     ]
-    funding: NotRequired[Union[CampaignsUpdateConfigVariant2FundingEscrow, CampaignsUpdateConfigVariant2FundingRolling]]
+    funding: NotRequired[
+        Union[
+            CampaignsUpdateConfigVariant2FundingEscrow,
+            CampaignsUpdateConfigVariant2FundingRolling,
+            CampaignsUpdateConfigVariant2FundingPostpaid,
+        ]
+    ]
     maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
     attributionWindowDays: NotRequired[int]
     holdDays: NotRequired[int]
     product: NotRequired[CampaignsUpdateConfigVariant2Product]
@@ -345,6 +434,9 @@ class CampaignsUpdateBrief(TypedDict):
     prohibitedClaims: NotRequired[List[str]]
     angles: NotRequired[List[str]]
     lengthGuidance: NotRequired[str]
+    minSeconds: NotRequired[int]
+    maxSeconds: NotRequired[int]
+    aspectRatio: NotRequired[Literal["9:16", "16:9", "1:1", "4:5"]]
     editingRequirements: NotRequired[str]
     platformNotes: NotRequired[Dict[str, str]]
     disclosure: NotRequired[str]
@@ -435,6 +527,29 @@ class InvitationsCreateTargetEmail(TypedDict):
     email: str
 
 
+class InvitationsCreateTargetEmails(TypedDict):
+    """People who are not on the platform yet: each gets an email with their own link"""
+
+    kind: Literal["emails"]
+    emails: List[str]
+
+
+class InvitationsCreateTargetList(TypedDict):
+    """Everyone on one of the organization's creator lists (creator_lists.list)"""
+
+    kind: Literal["list"]
+    listId: str
+
+
+class InvitationsCreateTargetCampaign(TypedDict):
+    """The active and completed creators of another campaign, best first: invite a clipping campaign's top clippers into a referral program"""
+
+    kind: Literal["campaign"]
+    campaignId: str
+    minViews: NotRequired[int]
+    limit: NotRequired[int]
+
+
 class InvitationsCreateTargetOpen(TypedDict):
     kind: Literal["open"]
 
@@ -454,6 +569,11 @@ class DraftsRejectCommentsItem(TypedDict):
     text: str
 
 
+class DraftsBulkReviewCommentsItem(TypedDict):
+    atSeconds: NotRequired[float]
+    text: str
+
+
 class AutomationRuleConfigParam(TypedDict):
     thresholds: NotRequired[List[int]]
     minFollowers: NotRequired[int]
@@ -462,6 +582,11 @@ class AutomationRuleConfigParam(TypedDict):
     bonusCents: NotRequired[int]
     dropPct: NotRequired[int]
     windowDays: NotRequired[int]
+
+
+class SandboxCreatorsCreateAccountsItem(TypedDict):
+    platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"]
+    followers: NotRequired[int]
 
 
 class ConversationsStartSubjectDirect(TypedDict):
@@ -519,6 +644,12 @@ class ProfilePortfolioReplaceItemsItem(TypedDict):
     note: NotRequired[Optional[str]]
 
 
+class ProfileUpdateAudience(TypedDict):
+    countries: NotRequired[Dict[str, int]]
+    ageGroup: NotRequired[Literal["13-17", "18-24", "25-34", "35-44", "45+"]]
+    femalePercent: NotRequired[int]
+
+
 class ProfileUpdateLinksItem(TypedDict):
     label: str
     url: str
@@ -545,12 +676,16 @@ __all__ = [
     "CampaignsCreateConfigVariant1",
     "CampaignsCreateConfigVariant1Approval",
     "CampaignsCreateConfigVariant1FundingEscrow",
+    "CampaignsCreateConfigVariant1FundingPostpaid",
     "CampaignsCreateConfigVariant1FundingRolling",
+    "CampaignsCreateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsCreateConfigVariant1MilestonesItem",
     "CampaignsCreateConfigVariant1TiersItem",
     "CampaignsCreateConfigVariant2",
     "CampaignsCreateConfigVariant2FundingEscrow",
+    "CampaignsCreateConfigVariant2FundingPostpaid",
     "CampaignsCreateConfigVariant2FundingRolling",
+    "CampaignsCreateConfigVariant2FundingRollingAutoTopUp",
     "CampaignsCreateConfigVariant2ModelFixed",
     "CampaignsCreateConfigVariant2ModelHybrid",
     "CampaignsCreateConfigVariant2ModelHybridCommissionFixed",
@@ -570,12 +705,16 @@ __all__ = [
     "CampaignsUpdateConfigVariant1",
     "CampaignsUpdateConfigVariant1Approval",
     "CampaignsUpdateConfigVariant1FundingEscrow",
+    "CampaignsUpdateConfigVariant1FundingPostpaid",
     "CampaignsUpdateConfigVariant1FundingRolling",
+    "CampaignsUpdateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsUpdateConfigVariant1MilestonesItem",
     "CampaignsUpdateConfigVariant1TiersItem",
     "CampaignsUpdateConfigVariant2",
     "CampaignsUpdateConfigVariant2FundingEscrow",
+    "CampaignsUpdateConfigVariant2FundingPostpaid",
     "CampaignsUpdateConfigVariant2FundingRolling",
+    "CampaignsUpdateConfigVariant2FundingRollingAutoTopUp",
     "CampaignsUpdateConfigVariant2ModelFixed",
     "CampaignsUpdateConfigVariant2ModelHybrid",
     "CampaignsUpdateConfigVariant2ModelHybridCommissionFixed",
@@ -592,10 +731,14 @@ __all__ = [
     "CreatorMessagesSendAttachmentsItem",
     "CreatorNotificationPreferencesUpdatePreferencesValue",
     "DraftsApproveCommentsItem",
+    "DraftsBulkReviewCommentsItem",
     "DraftsRejectCommentsItem",
     "DraftsRequestChangesCommentsItem",
+    "InvitationsCreateTargetCampaign",
     "InvitationsCreateTargetCreators",
     "InvitationsCreateTargetEmail",
+    "InvitationsCreateTargetEmails",
+    "InvitationsCreateTargetList",
     "InvitationsCreateTargetOpen",
     "MessagesSendAttachmentsItem",
     "OrganizationCampaignDefaultsUpdateEligibility",
@@ -615,7 +758,9 @@ __all__ = [
     "ParticipationsTermsSetTermsVariant2ModelTiered",
     "ParticipationsTermsSetTermsVariant2ModelTieredTiersItem",
     "ProfilePortfolioReplaceItemsItem",
+    "ProfileUpdateAudience",
     "ProfileUpdateLinksItem",
     "ProfileUpdateSections",
     "ReviewsCreateSubject",
+    "SandboxCreatorsCreateAccountsItem",
 ]
