@@ -69,6 +69,7 @@ class AccountOrganization(Model):
     kind: Union[Literal["business", "agency"], str]
     name: str
     slug: str
+    previous_slugs: List[str] = Field(alias="previousSlugs")
     website: Optional[str]
     industry: Optional[str]
     description: Optional[str]
@@ -77,6 +78,8 @@ class AccountOrganization(Model):
     tagline: Optional[str]
     accent_color: Optional[str] = Field(alias="accentColor")
     featured_campaign_id: Optional[str] = Field(alias="featuredCampaignId")
+    page: Any
+    verification: Any
     country: Optional[str]
     contact_email: Optional[str] = Field(alias="contactEmail")
     platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
@@ -164,8 +167,13 @@ class Campaign(Model):
     earned_cents: int = Field(alias="earnedCents")
     paid_cents: int = Field(alias="paidCents")
     moderation_note: Optional[str] = Field(alias="moderationNote")
+    paused_reason: Optional[Union[Literal["manual", "moderation", "payment_failed"], str]] = Field(alias="pausedReason")
+    """Why a `paused` campaign is paused: `manual` (a member paused it), `moderation` (Click Ambassador did; `moderationNote` says why), `payment_failed` (an invoice of the organization is overdue). Null in every other status; a campaign out of money is `budget_exhausted`, not paused"""
+    paused_by: Optional[str] = Field(alias="pausedBy")
+    """The user who paused it; null when it was paused automatically"""
     created_by: Optional[str] = Field(alias="createdBy")
     published_at: Optional[datetime] = Field(alias="publishedAt")
+    terms_version: int = Field(alias="termsVersion")
     created_at: datetime = Field(alias="createdAt")
 
 
@@ -177,6 +185,28 @@ class Brand(Model):
     description: Optional[str]
     logo_url: Optional[str] = Field(alias="logoUrl")
     created_at: datetime = Field(alias="createdAt")
+
+
+class CampaignDiffChangesItem(Model):
+    path: str
+    """`name`, or `config.cpmCents` for a field of an object"""
+    from_: Optional[Union[float, str, bool, Dict[str, Any], List[Union[float, str, bool, Dict[str, Any]]]]] = Field(alias="from")
+    """On the campaign now; null when absent"""
+    to: Optional[Union[float, str, bool, Dict[str, Any], List[Union[float, str, bool, Dict[str, Any]]]]]
+    """In the document; null when absent"""
+    via: Union[
+        Literal["campaigns.update", "campaigns.terms.update", "campaigns.listing.update", "campaigns.fund", "campaigns.budget.lower"], str
+    ]
+
+
+class CampaignDiff(Model):
+    campaign_id: str = Field(alias="campaignId")
+    status: Union[
+        Literal["draft", "pending_review", "scheduled", "active", "paused", "budget_exhausted", "completed", "cancelled", "archived"], str
+    ]
+    same: bool
+    """True when the document changes nothing"""
+    changes: List[CampaignDiffChangesItem]
 
 
 class ProgramConnectionCapabilities(Model):
@@ -206,6 +236,92 @@ class ProgramCheck(Model):
     missing_scopes: List[str] = Field(alias="missingScopes")
 
 
+class CampaignTermsVersionChangesValue(Model):
+    from_: Optional[Union[float, str, bool, Dict[str, Any], List[Dict[str, Any]]]] = Field(alias="from")
+    to: Optional[Union[float, str, bool, Dict[str, Any], List[Dict[str, Any]]]]
+
+
+class CampaignTermsVersion(Model):
+    id: str
+    campaign_id: str = Field(alias="campaignId")
+    version: int
+    config: Dict[str, Any]
+    """The whole campaign config as of this version"""
+    kind: Union[Literal["initial", "edit", "raise", "cut"], str]
+    """`initial`: the terms the campaign was published with. `edit`: changed while nobody had joined. `raise`: better for creators, in force at once. `cut`: in force after its notice period"""
+    changes: Dict[str, CampaignTermsVersionChangesValue]
+    """Each changed field, before and after"""
+    effective_at: datetime = Field(alias="effectiveAt")
+    applied_at: Optional[datetime] = Field(alias="appliedAt")
+    created_by: Optional[str] = Field(alias="createdBy")
+    created_at: datetime = Field(alias="createdAt")
+
+
+class CampaignListingSections(Model):
+    order: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class CampaignListingTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignListingTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignListingTranslationsValueFaqItem]] = None
+
+
+class CampaignListingGalleryItemVariant2(Model):
+    url: str
+    type: Union[Literal["image", "video"], str]
+    caption: Optional[str] = None
+
+
 class CampaignListingFaqItem(Model):
     question: str
     answer: str
@@ -220,8 +336,16 @@ class CampaignListingQuestionsItem(Model):
 
 
 class CampaignListing(Model):
+    sections: CampaignListingSections
+    language: str
+    """The language the listing's own text is written in"""
+    translations: Dict[str, CampaignListingTranslationsValue]
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
-    gallery: List[str]
+    gallery: List[Union[str, CampaignListingGalleryItemVariant2]]
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: List[Union[Literal["creators", "clips", "paid"], str]] = Field(alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
     highlights: List[str]
     faq: List[CampaignListingFaqItem]
     questions: List[CampaignListingQuestionsItem]
@@ -249,20 +373,34 @@ class Participation(Model):
     campaign_id: str = Field(alias="campaignId")
     creator_id: str = Field(alias="creatorId")
     status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ]
     application_note: Optional[str] = Field(alias="applicationNote")
     application_answers: List[ParticipationApplicationAnswersItem] = Field(alias="applicationAnswers")
     tags: List[str]
+    shortlisted: bool
     invitation_id: Optional[str] = Field(alias="invitationId")
     social_account_ids: List[str] = Field(alias="socialAccountIds")
+    source: Optional[str]
     compensation_override: Optional[Dict[str, Any]] = Field(alias="compensationOverride")
     """Per-creator compensation terms that replace the campaign's, or null"""
     referral_participant_id: Optional[str] = Field(alias="referralParticipantId")
     referral_code: Optional[str] = Field(alias="referralCode")
     referral_url: Optional[str] = Field(alias="referralUrl")
     accepted_at: Optional[datetime] = Field(alias="acceptedAt")
+    waitlisted_at: Optional[datetime] = Field(alias="waitlistedAt")
     created_at: datetime = Field(alias="createdAt")
+
+
+class RateCard(Model):
+    id: str
+    title: str
+    campaign_type: Union[Literal["clipping", "ambassador"], str] = Field(alias="campaignType")
+    terms: Dict[str, Any]
+    """A creator's own pay, the shape participations.terms.set takes for that campaign type"""
 
 
 class Invitation(Model):
@@ -276,10 +414,38 @@ class Invitation(Model):
     message: Optional[str]
     follow_up_days: List[int] = Field(alias="followUpDays")
     follow_ups_sent: int = Field(alias="followUpsSent")
+    follow_up_messages: List[str] = Field(alias="followUpMessages")
+    subject: Optional[str]
+    variant: Optional[Union[Literal["a", "b"], str]]
+    batch_id: Optional[str] = Field(alias="batchId")
+    opened_at: Optional[datetime] = Field(alias="openedAt")
+    opened_step: Optional[int] = Field(alias="openedStep")
     status: Union[Literal["pending", "accepted", "revoked", "expired"], str]
     expires_at: Optional[datetime] = Field(alias="expiresAt")
     created_by: Optional[str] = Field(alias="createdBy")
     created_at: datetime = Field(alias="createdAt")
+
+
+class InvitationSendStatsVariantsItemStepsItem(Model):
+    step: int
+    after_days: int = Field(alias="afterDays")
+    sent: int
+    opened: int
+    accepted: int
+
+
+class InvitationSendStatsVariantsItem(Model):
+    variant: Optional[Union[Literal["a", "b"], str]]
+    """null: the send was not split"""
+    subject: Optional[str]
+    steps: List[InvitationSendStatsVariantsItemStepsItem]
+
+
+class InvitationSendStats(Model):
+    batch_id: str = Field(alias="batchId")
+    created_at: datetime = Field(alias="createdAt")
+    invitations: int
+    variants: List[InvitationSendStatsVariantsItem]
 
 
 class ContentDraftRoundsItemCommentsItem(Model):
@@ -310,14 +476,87 @@ class ContentDraftRoundsItem(Model):
 class ContentDraftChecksItem(Model):
     rule: str
     ok: bool
+    kind: Optional[Union[Literal["mention", "spoken", "hashtag", "disclosure", "claim", "length", "frame"], str]] = None
+    value: Optional[str] = None
+    """The mention, hashtag, disclosure or claim the rule is about"""
+    caption: Optional[bool] = None
+    """Whether it is written in the caption or hashtags"""
+    transcript: Optional[bool] = None
+    """Whether it is said in the video; null when the video could not be heard (the draft is not a video file, or it has no sound)"""
+    at_seconds: Optional[float] = Field(default=None, alias="atSeconds")
+    """Where in the video it is said"""
+
+
+class ContentDraftTranscriptSegmentsItem(Model):
+    start: float
+    end: float
+    text: str
+
+
+class ContentDraftTranscript(Model):
+    language: str
+    text: str
+    segments: List[ContentDraftTranscriptSegmentsItem]
+
+
+class ContentDraftPostMatchChecksHashtags(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class ContentDraftPostMatchChecksLength(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class ContentDraftPostMatchChecksVideo(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class ContentDraftPostMatchChecksAudio(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class ContentDraftPostMatchChecks(Model):
+    """Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"""
+
+    hashtags: ContentDraftPostMatchChecksHashtags
+    length: ContentDraftPostMatchChecksLength
+    video: ContentDraftPostMatchChecksVideo
+    audio: ContentDraftPostMatchChecksAudio
 
 
 class ContentDraftPostMatch(Model):
     checked_at: datetime = Field(alias="checkedAt")
-    ok: bool
+    ok: Optional[bool]
+    """False when a check failed, true when every check that ran passed, null when none could run"""
     problems: List[str]
     frames: Optional[Union[Literal["match", "differ", "unread"], str]] = None
-    """The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"""
+    """The `video` check in one word; `unread`: the draft is a link to a page and not a video file"""
+    checks: Optional[ContentDraftPostMatchChecks] = None
+    """Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"""
 
 
 class ContentDraft(Model):
@@ -326,15 +565,20 @@ class ContentDraft(Model):
     campaign_id: str = Field(alias="campaignId")
     creator_id: str = Field(alias="creatorId")
     platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    angle: Optional[str]
+    hook: Optional[str]
     status: Union[Literal["pending", "changes_requested", "approved", "rejected"], str]
     rounds: List[ContentDraftRoundsItem]
     """Every version the creator sent with the answer it got, oldest first; the last is the current one"""
     checks: List[ContentDraftChecksItem]
-    """The current version against the brief: mentions, hashtags, disclosure, prohibited claims (word for word, and by meaning where a reader is configured), length and frame"""
+    """The current version against the brief: mentions (written or said), `spokenMentions` (must be said), hashtags, disclosure, prohibited claims (in the caption and in what is said, word for word, and by meaning where the organization saved an AI key), length and frame"""
+    transcript: Optional[ContentDraftTranscript]
+    """What is said in the current version's video, heard by our own speech-to-text; `text` is empty when nobody speaks. Null when the draft is not a video file at a public https address (a page that plays it cannot be heard)"""
     publication_id: Optional[str] = Field(alias="publicationId")
     post_match: Optional[ContentDraftPostMatch] = Field(alias="postMatch")
-    """The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"""
+    """The published post compared with this draft, once; null until then. `ok: false`: the publication waits for a reviewer and earns nothing meanwhile (fraud alert `draft_mismatch`)"""
     submitted_at: datetime = Field(alias="submittedAt")
+    sla_warned_at: Optional[datetime] = Field(alias="slaWarnedAt")
     decided_at: Optional[datetime] = Field(alias="decidedAt")
     created_at: datetime = Field(alias="createdAt")
     creator_name: str = Field(alias="creatorName")
@@ -372,12 +616,23 @@ class PublicationWithCreator(Model):
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
     angle: Optional[str]
-    """Which of the brief's angles the clip takes, when the creator said"""
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
     ad_code: Optional[str] = Field(alias="adCode")
     """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
     creator_name: str = Field(alias="creatorName")
     creator_username: str = Field(alias="creatorUsername")
     account_handle: Optional[str] = Field(alias="accountHandle")
@@ -389,6 +644,61 @@ class PublicationWithCreator(Model):
     """In the library listing: the file of the approved draft the clip was made from, the clean copy to download; null when the campaign did not review drafts"""
     rights: Optional[PublicationWithCreatorRights] = None
     """In the library listing: what the organization may do with the clip under the campaign's `config.rights`; null when the campaign asks for nothing"""
+
+
+class AngleTotalsHooksItem(Model):
+    hook: str
+    publications: int
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    """Integer cents"""
+
+
+class AngleTotals(Model):
+    angle: Optional[str]
+    """The angle's id; null: clips that named none"""
+    name: Optional[str]
+    cpm_percent: Optional[int] = Field(alias="cpmPercent")
+    """The angle's own rate, when it has one"""
+    publications: int
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    """The sum of these clips' `settledCents`"""
+    hooks: List[AngleTotalsHooksItem]
+    """The angle's clips that named the hook they open with, per hook, most viewed first"""
+
+
+class AdCodeBoardCounts(Model):
+    missing: int
+    received: int
+    expiring: int
+    expired: int
+    used: int
+
+
+class AdCodeRow(Model):
+    id: str
+    campaign_id: str = Field(alias="campaignId")
+    campaign_name: str = Field(alias="campaignName")
+    creator_id: str = Field(alias="creatorId")
+    creator_name: str = Field(alias="creatorName")
+    creator_username: str = Field(alias="creatorUsername")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    views: int
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    status: Union[Literal["missing", "received", "expiring", "expired", "used"], str]
+    """`missing`: verified, no code yet. `received`: a code, not used. `expiring`: its end date is within 7 days. `expired`: past it. `used`: marked as put into an ad"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+
+
+class AdCodeBoard(Model):
+    counts: AdCodeBoardCounts
+    clips: List[AdCodeRow]
 
 
 class PublicationDetailHistoryItem(Model):
@@ -424,12 +734,23 @@ class PublicationDetail(Model):
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
     angle: Optional[str]
-    """Which of the brief's angles the clip takes, when the creator said"""
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
     ad_code: Optional[str] = Field(alias="adCode")
     """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
     campaign_name: str = Field(alias="campaignName")
     currency: str
     history: List[PublicationDetailHistoryItem]
@@ -439,7 +760,10 @@ class PublicationDetail(Model):
 class AmbassadorPerformance(Model):
     participation_id: str = Field(alias="participationId")
     participation_status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ] = Field(alias="participationStatus")
     campaign_id: str = Field(alias="campaignId")
     campaign_name: str = Field(alias="campaignName")
@@ -541,6 +865,7 @@ class Payment(Model):
     status: Union[Literal["pending", "succeeded", "failed", "refunded"], str]
     provider: str
     external_id: Optional[str] = Field(alias="externalId")
+    auto_top_up: bool = Field(alias="autoTopUp")
     created_at: datetime = Field(alias="createdAt")
 
 
@@ -559,6 +884,10 @@ class CampaignBudget(Model):
     funded_cents: int = Field(alias="fundedCents")
     """Money paid in and not refunded"""
     needs_budget: bool = Field(alias="needsBudget")
+    daily_spend_cents: Optional[int] = Field(alias="dailySpendCents")
+    """Average charged to the budget per day over the last 7 days; null without enough history"""
+    forecast_exhausted_at: Optional[datetime] = Field(alias="forecastExhaustedAt")
+    """When the remaining budget runs out at dailySpendCents; null when unknown or not active"""
 
 
 class InvoicesCredit(Model):
@@ -615,6 +944,85 @@ class Dispute(Model):
     resolved_by: Optional[str] = Field(alias="resolvedBy")
     created_at: datetime = Field(alias="createdAt")
     resolved_at: Optional[datetime] = Field(alias="resolvedAt")
+
+
+class FunnelGroup(Model):
+    key: Optional[str]
+    """The creator's id, the angle or the platform; null for clips without an angle, and for the totals"""
+    label: str
+    """The creator's name, the angle or the platform"""
+    clips: int
+    views: int
+    view_earnings_cents: int = Field(alias="viewEarningsCents")
+    """What the clips earned for their views, gross"""
+    clicks: Optional[int]
+    """Clicks on the clips' own referral links. Null when it is not known, never a zero"""
+    signups: Optional[int]
+    """Customers who came through them. Null when it is not known, never a zero"""
+    paid_customers: Optional[int] = Field(alias="paidCustomers")
+    """Of those, the ones who have paid. Null when it is not known, never a zero"""
+    revenue_cents: Optional[int] = Field(alias="revenueCents")
+    """Their attributed order value. Null when it is not known, never a zero"""
+    commission_cents: Optional[int] = Field(alias="commissionCents")
+    """The creators' commissions on it. Null when it is not known, never a zero"""
+    spend_cents: int = Field(alias="spendCents")
+    """viewEarningsCents plus the commissions that are known"""
+    cac_cents: Optional[int] = Field(alias="cacCents")
+    """Cost per paying customer: spendCents / paidCustomers; null without a known paying customer"""
+    roas: Optional[float]
+    """Return on spend: revenueCents / spendCents (2 = two dollars of revenue per dollar spent); null while revenue is not known or nothing was spent"""
+
+
+class CampaignFunnel(Model):
+    campaign_id: str = Field(alias="campaignId")
+    currency: str
+    referral_campaign_id: Optional[str] = Field(alias="referralCampaignId")
+    """The linked referral program (`config.referralCampaignId`); null without one, and then no clip has a referral link"""
+    customers_by_clip: bool = Field(alias="customersByClip")
+    """Whether sign-ups, paying customers and revenue are known per clip. True where Click Ambassador attributes the customers itself (a program on another platform, reported with the click id). For a Referalli program, which attributes customers itself: true once its first referred customer has been read back with the clip they came through (the clip id travels as the link's sub-ID and is read from the referral's attribution journey, within the hour); until then only views and clicks are per clip"""
+    totals: FunnelGroup
+    by_creator: List[FunnelGroup] = Field(alias="byCreator")
+    by_angle: List[FunnelGroup] = Field(alias="byAngle")
+    by_platform: List[FunnelGroup] = Field(alias="byPlatform")
+
+
+class ClipFunnelClipsItem(Model):
+    publication_id: str = Field(alias="publicationId")
+    url: str
+    platform: str
+    angle: Optional[str]
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    submitted_at: datetime = Field(alias="submittedAt")
+    creator_id: str = Field(alias="creatorId")
+    username: str
+    display_name: str = Field(alias="displayName")
+    views: int
+    view_earnings_cents: int = Field(alias="viewEarningsCents")
+    """What the clip has earned for its views, gross"""
+    referral_url: Optional[str] = Field(alias="referralUrl")
+    """The clip's own referral link, for its caption or the creator's bio: it leads where the creator's referral link leads and counts the click for this clip. Null until the creator has a referral link in the linked program"""
+    clicks: Optional[int]
+    """Counted clicks on the clip's link (no bots, not the creator). Null when it is not known, never a zero"""
+    signups: Optional[int]
+    """Customers who came through the clip's link. Null when it is not known, never a zero"""
+    paid_customers: Optional[int] = Field(alias="paidCustomers")
+    """Of those, the ones who have paid. Null when it is not known, never a zero"""
+    revenue_cents: Optional[int] = Field(alias="revenueCents")
+    """Their attributed order value. Null when it is not known, never a zero"""
+    commission_cents: Optional[int] = Field(alias="commissionCents")
+    """The creator's commission on it. Null when it is not known, never a zero"""
+    cost_per_paid_customer_cents: Optional[int] = Field(alias="costPerPaidCustomerCents")
+    """(viewEarningsCents + commissionCents) / paidCustomers; null without a paying customer"""
+
+
+class ClipFunnel(Model):
+    campaign_id: str = Field(alias="campaignId")
+    currency: str
+    referral_campaign_id: Optional[str] = Field(alias="referralCampaignId")
+    """The linked referral program (`config.referralCampaignId`); null without one, and then no clip has a referral link"""
+    customers_by_clip: bool = Field(alias="customersByClip")
+    """Whether sign-ups, paying customers and revenue are known per clip. True where Click Ambassador attributes the customers itself (a program on another platform, reported with the click id). For a Referalli program, which attributes customers itself: true once its first referred customer has been read back with the clip they came through (the clip id travels as the link's sub-ID and is read from the referral's attribution journey, within the hour); until then only views and clicks are per clip"""
+    clips: List[ClipFunnelClipsItem]
 
 
 class ClippingCampaignAnalyticsByCreatorItem(Model):
@@ -702,11 +1110,99 @@ class AmbassadorCampaignAnalytics(Model):
     by_ambassador: List[AmbassadorCampaignAnalyticsByAmbassadorItem] = Field(alias="byAmbassador")
 
 
+class CampaignReportRow(Model):
+    campaign_id: str = Field(alias="campaignId")
+    name: str
+    type: Union[Literal["clipping", "ambassador"], str]
+    status: str
+    currency: str
+    spend_cents: int = Field(alias="spendCents")
+    """Charged to the budget in the range"""
+    views: int
+    """Gained in the range, on verified clips"""
+    clips: int
+    creators: int
+    clicks: Optional[int]
+    """Referral clicks; null when none were recorded in the range"""
+    conversions: int
+    """Pending and approved"""
+    revenue_cents: int = Field(alias="revenueCents")
+    """Integer cents"""
+    commission_cents: int = Field(alias="commissionCents")
+    """Integer cents"""
+
+
+class ReportingSettingsReport(Model):
+    weekday: int
+    """0 = Sunday to 6 = Saturday, UTC"""
+    recipients: List[str]
+    """User ids of members"""
+
+
+class ReportingSettingsDigest(Model):
+    service: Union[Literal["slack", "discord"], str]
+    hour_utc: int = Field(alias="hourUtc")
+    last_sent_day: Optional[date] = Field(alias="lastSentDay")
+    last_error: Optional[str] = Field(alias="lastError")
+    """Why the last digest was not delivered; null after a delivery"""
+
+
+class ReportingSettingsExportBucket(Model):
+    endpoint: str
+    bucket: str
+    region: str
+    access_key_id: str = Field(alias="accessKeyId")
+    prefix: str
+    last_pushed_week: Optional[date] = Field(alias="lastPushedWeek")
+    """The Monday of the last week pushed"""
+    last_error: Optional[str] = Field(alias="lastError")
+    """Why the last push failed; null after a success"""
+
+
+class ReportingSettings(Model):
+    report: Optional[ReportingSettingsReport]
+    """The weekly report by email; null when off"""
+    digest: Optional[ReportingSettingsDigest]
+    """The daily digest; null when off. The webhook address is never returned"""
+    export_bucket: Optional[ReportingSettingsExportBucket] = Field(alias="exportBucket")
+    """The organization's own bucket for the weekly data push; null when none. The secret key is never returned"""
+
+
+class DatasetExport(Model):
+    dataset: Union[Literal["publications", "earnings", "participations", "conversions"], str]
+    csv: str
+    """The file's content, RFC 4180"""
+
+
+class ExportResultFilesItem(Model):
+    dataset: Union[Literal["publications", "earnings", "participations", "conversions"], str]
+    url: str
+    """GET it before `expiresAt`"""
+    expires_at: datetime = Field(alias="expiresAt")
+
+
+class ExportResultPushed(Model):
+    """For `bucket`"""
+
+    bucket: str
+    keys: List[str]
+    """The objects written"""
+
+
+class ExportResult(Model):
+    files: Optional[List[ExportResultFilesItem]] = None
+    """For `link`"""
+    pushed: Optional[ExportResultPushed] = None
+    """For `bucket`"""
+
+
 class CreatorSearchResultAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
     verified: Optional[Literal["youtube"]] = None
     """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    as_of: Optional[str] = Field(default=None, alias="asOf")
+    """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -822,7 +1318,10 @@ class CreatorRecordCampaignsItem(Model):
         Literal["draft", "pending_review", "scheduled", "active", "paused", "budget_exhausted", "completed", "cancelled", "archived"], str
     ] = Field(alias="campaignStatus")
     participation_status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ] = Field(alias="participationStatus")
     joined_at: datetime = Field(alias="joinedAt")
     accepted_at: Optional[datetime] = Field(alias="acceptedAt")
@@ -872,6 +1371,10 @@ class CreatorRecord(Model):
     tags: List[str]
     source: Optional[str]
     preferred_compensation: Optional[str] = Field(alias="preferredCompensation")
+    owner_user_id: Optional[str] = Field(alias="ownerUserId")
+    """The member who looks after this creator"""
+    custom_fields: Dict[str, str] = Field(alias="customFields")
+    """Values of the organization's custom fields (creator_fields.list), by field id"""
     tracked_since: Optional[datetime] = Field(alias="trackedSince")
     lists: List[CreatorRecordListsItem]
     campaigns: List[CreatorRecordCampaignsItem]
@@ -894,6 +1397,9 @@ class CreatorRelationship(Model):
     tags: List[str]
     source: Optional[str]
     preferred_compensation: Optional[str] = Field(alias="preferredCompensation")
+    owner_user_id: Optional[str] = Field(alias="ownerUserId")
+    custom_fields: Dict[str, str] = Field(alias="customFields")
+    """Values of the organization's custom fields (creator_fields.list), by field id"""
     created_at: datetime = Field(alias="createdAt")
 
 
@@ -964,6 +1470,78 @@ class SavedSearch(Model):
     params: Dict[str, str]
     notify: bool
     last_checked_at: datetime = Field(alias="lastCheckedAt")
+    created_at: datetime = Field(alias="createdAt")
+
+
+class SimilarCreatorPartsValue(Model):
+    points: int
+    max: int
+    """0 when the part could not be compared"""
+
+
+class SimilarCreator(Model):
+    creator_id: str = Field(alias="creatorId")
+    username: str
+    display_name: str = Field(alias="displayName")
+    avatar_url: Optional[str] = Field(alias="avatarUrl")
+    country: Optional[str]
+    categories: List[str]
+    social_accounts: List[SocialAccount] = Field(alias="socialAccounts")
+    pipeline_status: Optional[
+        Union[
+            Literal[
+                "prospect",
+                "contacted",
+                "interested",
+                "invitation_sent",
+                "registered",
+                "application_received",
+                "approved",
+                "active",
+                "inactive",
+            ],
+            str,
+        ]
+    ] = Field(alias="pipelineStatus")
+    similarity: int
+    parts: Dict[str, SimilarCreatorPartsValue]
+
+
+class CreatorField(Model):
+    id: str
+    label: str
+    type: Union[Literal["text", "number", "date"], str]
+
+
+class CreatorTaskWithCreatorCreator(Model):
+    username: str
+    display_name: str = Field(alias="displayName")
+
+
+class CreatorTaskWithCreator(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    creator_id: str = Field(alias="creatorId")
+    title: str
+    due_at: Optional[datetime] = Field(alias="dueAt")
+    assignee_user_id: Optional[str] = Field(alias="assigneeUserId")
+    done_at: Optional[datetime] = Field(alias="doneAt")
+    reminded_at: Optional[datetime] = Field(alias="remindedAt")
+    created_by: Optional[str] = Field(alias="createdBy")
+    created_at: datetime = Field(alias="createdAt")
+    creator: CreatorTaskWithCreatorCreator
+
+
+class CreatorTask(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    creator_id: str = Field(alias="creatorId")
+    title: str
+    due_at: Optional[datetime] = Field(alias="dueAt")
+    assignee_user_id: Optional[str] = Field(alias="assigneeUserId")
+    done_at: Optional[datetime] = Field(alias="doneAt")
+    reminded_at: Optional[datetime] = Field(alias="remindedAt")
+    created_by: Optional[str] = Field(alias="createdBy")
     created_at: datetime = Field(alias="createdAt")
 
 
@@ -1069,6 +1647,8 @@ class Asset(Model):
     url: str
     access: Union[Literal["downloadable", "view_only", "participants_only"], str]
     usage_notes: Optional[str] = Field(alias="usageNotes")
+    angle_id: Optional[str] = Field(alias="angleId")
+    platform: Optional[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]
     uploaded_by: Optional[str] = Field(alias="uploadedBy")
     created_at: datetime = Field(alias="createdAt")
 
@@ -1344,6 +1924,121 @@ class OrganizationSocialLinksItem(Model):
     """http or https"""
 
 
+class OrganizationPageSections(Model):
+    order: List[
+        Union[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"], str]
+    ]
+    """Sections in the order the page shows them; ones left out follow in the usual order"""
+    hidden: List[
+        Union[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"], str]
+    ]
+    """Sections the page leaves out. `campaigns` is always shown"""
+
+
+class OrganizationPageValuesItem(Model):
+    icon: Union[Literal["dollar", "bolt", "clock", "shield", "heart", "star", "users", "chart", "message", "globe"], str]
+    title: str
+    text: str
+
+
+class OrganizationPageFaqItem(Model):
+    question: str
+    answer: str
+
+
+class OrganizationPageGalleryItem(Model):
+    type: Union[Literal["image", "video"], str]
+    url: str
+    """An address you host, or the `url` assets.upload_url returned. A video: an uploaded file, or a YouTube or TikTok link"""
+    caption: Optional[str] = None
+
+
+class OrganizationPagePressItem(Model):
+    name: str
+    url: str
+    logo_url: Optional[str] = Field(default=None, alias="logoUrl")
+
+
+class OrganizationPageContactItem(Model):
+    label: str
+    """Like Email or Discord"""
+    value: str
+    """An email address or a link"""
+
+
+class OrganizationPageCoverFocus(Model):
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+
+    x: int
+    y: int
+
+
+class OrganizationPageTheme(Model):
+    buttons: Union[Literal["rounded", "pill", "square"], str]
+    """Corners of the page's buttons: rounded, pill or square"""
+    headings: Union[Literal["heavy", "medium", "caps"], str]
+    """How the page's headings are set in the one font the site ships: heavy (extra bold), medium (semibold) or caps (capitals)"""
+
+
+class OrganizationPageSeo(Model):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = Field(default=None, alias="imageUrl")
+    """The picture a shared link shows; the cover otherwise"""
+    noindex: bool
+    """Asks search engines not to list the company page"""
+
+
+class OrganizationPageGuidelines(Model):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: List[str]
+    donts: List[str]
+    approved_claims: List[str] = Field(alias="approvedClaims")
+    banned_claims: List[str] = Field(alias="bannedClaims")
+
+
+class OrganizationPage(Model):
+    """The company page's sections, media, theme, sharing settings and brand guidelines (organization.page.update)"""
+
+    sections: OrganizationPageSections
+    about: Optional[str] = None
+    """Plain text. A blank line starts a paragraph; a line starting with `## ` is a heading"""
+    values: List[OrganizationPageValuesItem]
+    """Why creators work with the company: none, or 3 to 6 cards"""
+    faq: List[OrganizationPageFaqItem]
+    gallery: List[OrganizationPageGalleryItem]
+    press: List[OrganizationPagePressItem]
+    """"As seen on": where the company was written about"""
+    contact: List[OrganizationPageContactItem]
+    featured_campaign_ids: List[str] = Field(alias="featuredCampaignIds")
+    """Campaigns of this organization pinned to the top of the page, in this order, while they are listed"""
+    stats: List[Union[Literal["totalPaid", "clipsVerified", "averageCpm", "payoutDays", "draftSla"], str]]
+    """Which computed figures the page shows. Each appears only once there are enough records behind it"""
+    video_url: Optional[str] = Field(default=None, alias="videoUrl")
+    """A video in place of the cover: an uploaded MP4 (assets.upload_url), or a YouTube or TikTok link"""
+    secondary_color: Optional[str] = Field(default=None, alias="secondaryColor")
+    """With the accent colour, shades the band behind the page header"""
+    logo_dark_url: Optional[str] = Field(default=None, alias="logoDarkUrl")
+    """The logo shown to visitors whose device uses a dark theme"""
+    cover_focus: Optional[OrganizationPageCoverFocus] = Field(default=None, alias="coverFocus")
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+    cover_mobile_url: Optional[str] = Field(default=None, alias="coverMobileUrl")
+    """A cover cropped for phones, shown in place of the cover on screens narrower than 640 px"""
+    theme: OrganizationPageTheme
+    seo: OrganizationPageSeo
+    guidelines: OrganizationPageGuidelines
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+
+class OrganizationVerification(Model):
+    status: Union[Literal["verified", "pending", "unverified"], str]
+    """`pending`: a domain check was started (organization.verification.start) and has not passed yet"""
+    method: Optional[Union[Literal["dns", "manual"], str]]
+    """`dns`: the organization proved it controls its website's domain; `manual`: checked by Click Ambassador; null while unverified"""
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+
+
 class OrganizationRating(Model):
     average: float
     count: int
@@ -1354,6 +2049,7 @@ class Organization(Model):
     kind: Union[Literal["business", "agency"], str]
     name: str
     slug: str
+    previous_slugs: List[str] = Field(alias="previousSlugs")
     website: Optional[str]
     industry: Optional[str]
     description: Optional[str]
@@ -1363,6 +2059,8 @@ class Organization(Model):
     accent_color: Optional[str] = Field(alias="accentColor")
     social_links: List[OrganizationSocialLinksItem] = Field(alias="socialLinks")
     featured_campaign_id: Optional[str] = Field(alias="featuredCampaignId")
+    page: OrganizationPage
+    """The company page's sections, media, theme, sharing settings and brand guidelines (organization.page.update)"""
     country: Optional[str]
     contact_email: Optional[str] = Field(alias="contactEmail")
     platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
@@ -1371,11 +2069,44 @@ class Organization(Model):
     verified_at: Optional[datetime] = Field(alias="verifiedAt")
     suspended_at: Optional[datetime] = Field(alias="suspendedAt")
     created_at: datetime = Field(alias="createdAt")
+    verification: OrganizationVerification
     ai_key_set: bool = Field(alias="aiKeySet")
     """Whether the organization has saved its own Anthropic API key (organization.ai_key.set); the key itself is never returned"""
     role: Union[Literal["owner", "admin", "campaign_manager", "recruiter", "analyst", "finance", "viewer"], str]
     rating: Optional[OrganizationRating]
     """From public reviews by creators; null without any"""
+
+
+class PageSource(Model):
+    source: Optional[str]
+    visits: int
+    unique_visitors: int = Field(alias="uniqueVisitors")
+    applications_started: int = Field(alias="applicationsStarted")
+    applications: int
+
+
+class PageAnalyticsSectionsItem(Model):
+    section: str
+    """A section of the company page, or `reviews`"""
+    views: int
+
+
+class PageAnalytics(Model):
+    views: int
+    unique_visitors: int = Field(alias="uniqueVisitors")
+    applications_started: int = Field(alias="applicationsStarted")
+    applications_finished: int = Field(alias="applicationsFinished")
+    sections: List[PageAnalyticsSectionsItem]
+    sources: List[PageSource]
+
+
+class VerificationRecord(Model):
+    domain: str
+    record_type: Literal["TXT"] = Field(alias="recordType")
+    record_name: str = Field(alias="recordName")
+    """The name of the record, like _clickambassador.example.com"""
+    record_value: str = Field(alias="recordValue")
+    """Its exact value"""
 
 
 class CampaignDefaultsEligibility(Model):
@@ -1409,6 +2140,8 @@ class CreatorProfileAudience(Model):
     """Percent of the audience per country, five at most"""
     verified: Optional[Literal["youtube"]] = None
     """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    as_of: Optional[str] = Field(default=None, alias="asOf")
+    """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -1433,9 +2166,13 @@ class CreatorSocialAccount(Model):
     followers_verified: bool = Field(alias="followersVerified")
     """False: the number was typed by the creator and is not checked"""
     ownership_verified: bool = Field(alias="ownershipVerified")
-    ownership_proof: Union[Literal["none", "oauth", "bio_code", "manual"], str] = Field(alias="ownershipProof")
+    ownership_proof: Union[Literal["none", "oauth", "bio_code", "manual", "dm_code"], str] = Field(alias="ownershipProof")
     verification_code: Optional[str] = Field(alias="verificationCode")
     """The code to paste into the account's public bio, once verification was started"""
+    verify_again_by: Optional[datetime] = Field(alias="verifyAgainBy")
+    """A proof by code lasts 90 days: after this the account is unverified until proven again. Null for sign-in and unverified accounts"""
+    message_code_sent_at: Optional[datetime] = Field(alias="messageCodeSentAt")
+    """When a code was last sent to the account by direct message; null when none is waiting"""
     created_at: datetime = Field(alias="createdAt")
     oauth_connected: bool = Field(alias="oauthConnected")
     """The creator signed in with the platform, so its own numbers can be read"""
@@ -1465,12 +2202,26 @@ class CreatorProfile(Model):
     featured_account_ids: List[str] = Field(alias="featuredAccountIds")
     listed_publicly: bool = Field(alias="listedPublicly")
     """Whether the creator appears in the public directory"""
+    showcase_clips: bool = Field(alias="showcaseClips")
+    """Whether companies' public pages and campaign listings may show this creator's verified clips, with their name, the clip's views and a band of what they earned there (never the exact amount). Off unless the creator turns it on"""
     payouts_enabled: bool = Field(alias="payoutsEnabled")
     """Whether the Stripe payout account, if any, can receive money"""
     suspended_at: Optional[datetime] = Field(alias="suspendedAt")
     """Set while the platform has suspended this creator: joining, messaging and payouts are refused"""
     created_at: datetime = Field(alias="createdAt")
     social_accounts: List[CreatorSocialAccount] = Field(alias="socialAccounts")
+
+
+class CreatorReferralsBonusesItem(Model):
+    currency: str
+    bonuses: int
+    net_cents: int = Field(alias="netCents")
+
+
+class CreatorReferrals(Model):
+    url: str
+    invited: int
+    bonuses: List[CreatorReferralsBonusesItem]
 
 
 class CreatorTrustProfilePlatformVerified(Model):
@@ -1546,6 +2297,15 @@ class CreatorMarketplaceCampaignBrand(Model):
     logo_url: Optional[str] = Field(alias="logoUrl")
 
 
+class CreatorCompensationHeadlineClippingReferral(Model):
+    campaign_id: str = Field(alias="campaignId")
+    name: str
+    label: str
+    """What a referral pays, e.g. `20% recurring for 12 months`; already part of the headline's `label`"""
+    summary: str
+    """The same with who pays it"""
+
+
 class CreatorCompensationHeadlineClipping(Model):
     type: Literal["clipping"]
     label: str
@@ -1556,6 +2316,13 @@ class CreatorCompensationHeadlineClipping(Model):
     currency: str
     funding_label: Optional[str] = Field(alias="fundingLabel")
     """`Fully funded`: the whole budget was paid in before the campaign opened. `Funded as it runs`: the business tops it up, and the campaign stops while the money is out. Null when the program pays creators itself"""
+    referral: Optional[CreatorCompensationHeadlineClippingReferral]
+    """The referral program a creator is entered in by joining this campaign (the campaign's `config.referralCampaignId`): one application, pay per view and per referred customer. Null without one"""
+
+
+class CreatorCompensationHeadlineAmbassadorPartOf(Model):
+    campaign_id: str = Field(alias="campaignId")
+    name: str
 
 
 class CreatorCompensationHeadlineAmbassador(Model):
@@ -1568,6 +2335,8 @@ class CreatorCompensationHeadlineAmbassador(Model):
     conversion_event: str = Field(alias="conversionEvent")
     funding_label: Optional[str] = Field(alias="fundingLabel")
     """`Fully funded`: the whole budget was paid in before the campaign opened. `Funded as it runs`: the business tops it up, and the campaign stops while the money is out. Null when the program pays creators itself"""
+    part_of: Optional[CreatorCompensationHeadlineAmbassadorPartOf] = Field(alias="partOf")
+    """A listed clipping campaign that enters its creators in this program too: joining that one gives both the pay per view and this commission"""
 
 
 CreatorCompensationHeadline = Union[CreatorCompensationHeadlineClipping, CreatorCompensationHeadlineAmbassador]
@@ -1587,6 +2356,8 @@ class CreatorMarketplaceCampaign(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[CreatorMarketplaceCampaignBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -1594,7 +2365,19 @@ class CreatorMarketplaceCampaign(Model):
     cover_url: Optional[str] = Field(alias="coverUrl")
     participation_status: Optional[
         Union[
-            Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+            Literal[
+                "invited",
+                "applied",
+                "pending_approval",
+                "waitlisted",
+                "approved",
+                "active",
+                "suspended",
+                "rejected",
+                "completed",
+                "withdrawn",
+            ],
+            str,
         ]
     ] = Field(alias="participationStatus")
     """This creator's participation, if any"""
@@ -1628,6 +2411,8 @@ class CreatorRecommendedCampaign(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[CreatorRecommendedCampaignBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -1635,7 +2420,19 @@ class CreatorRecommendedCampaign(Model):
     cover_url: Optional[str] = Field(alias="coverUrl")
     participation_status: Optional[
         Union[
-            Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+            Literal[
+                "invited",
+                "applied",
+                "pending_approval",
+                "waitlisted",
+                "approved",
+                "active",
+                "suspended",
+                "rejected",
+                "completed",
+                "withdrawn",
+            ],
+            str,
         ]
     ] = Field(alias="participationStatus")
     """This creator's participation, if any"""
@@ -1663,6 +2460,8 @@ class PublicCampaignCard(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[PublicCampaignCardBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -1714,18 +2513,23 @@ class CreatorParticipation(Model):
     campaign_id: str = Field(alias="campaignId")
     creator_id: str = Field(alias="creatorId")
     status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ]
     application_note: Optional[str] = Field(alias="applicationNote")
     application_answers: List[CreatorParticipationApplicationAnswersItem] = Field(alias="applicationAnswers")
     invitation_id: Optional[str] = Field(alias="invitationId")
     social_account_ids: List[str] = Field(alias="socialAccountIds")
+    source: Optional[str]
     compensation_override: Any = Field(alias="compensationOverride")
     """Terms agreed with this creator that replace the campaign's, when the business set any"""
     referral_participant_id: Optional[str] = Field(alias="referralParticipantId")
     referral_code: Optional[str] = Field(alias="referralCode")
     referral_url: Optional[str] = Field(alias="referralUrl")
     accepted_at: Optional[datetime] = Field(alias="acceptedAt")
+    waitlisted_at: Optional[datetime] = Field(alias="waitlistedAt")
     created_at: datetime = Field(alias="createdAt")
 
 
@@ -1749,6 +2553,8 @@ class CreatorCampaignCard(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[CreatorCampaignCardBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -1756,7 +2562,19 @@ class CreatorCampaignCard(Model):
     cover_url: Optional[str] = Field(alias="coverUrl")
     participation_status: Optional[
         Union[
-            Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+            Literal[
+                "invited",
+                "applied",
+                "pending_approval",
+                "waitlisted",
+                "approved",
+                "active",
+                "suspended",
+                "rejected",
+                "completed",
+                "withdrawn",
+            ],
+            str,
         ]
     ] = Field(alias="participationStatus")
     """This creator's participation, if any"""
@@ -1774,10 +2592,35 @@ class CreatorCampaignOfferBrand(Model):
     logo_url: Optional[str] = Field(alias="logoUrl")
 
 
+class CreatorCampaignOfferCompanyGuidelines(Model):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: List[str]
+    donts: List[str]
+    approved_claims: List[str] = Field(alias="approvedClaims")
+    banned_claims: List[str] = Field(alias="bannedClaims")
+
+
 class CreatorCampaignOfferCompany(Model):
     slug: str
     name: str
     verified: bool
+    guidelines: Optional[CreatorCampaignOfferCompanyGuidelines]
+    """The company's brand guidelines (do's, don'ts, approved and banned claims) every brief is read with; null when it wrote none"""
+
+
+class CreatorCampaignOfferBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: List[str]
+    """Approved opening lines creators can use"""
+    beats: List[str]
+    """What the clip must show or say, in order"""
+    example_urls: List[str] = Field(alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
 
 
 class CreatorCampaignOfferBrief(Model):
@@ -1787,12 +2630,14 @@ class CreatorCampaignOfferBrief(Model):
     """Key points to get across"""
     required_mentions: List[str] = Field(alias="requiredMentions")
     """Accounts or names every publication must mention"""
+    spoken_mentions: List[str] = Field(alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
     hashtags: List[str]
     """Hashtags every publication must carry"""
     prohibited_claims: List[str] = Field(alias="prohibitedClaims")
     """Things creators must not say"""
-    angles: List[str]
-    """Content angles creators can pick from, like "before and after" or "day in the life" """
+    angles: List[Union[CreatorCampaignOfferBriefAnglesItemVariant1, str]]
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
     min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
@@ -1822,6 +2667,70 @@ class CreatorCampaignOfferEligibility(Model):
     require_verified_account: bool = Field(alias="requireVerifiedAccount")
 
 
+class CreatorCampaignOfferTermsClippingControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class CreatorCampaignOfferTermsClippingControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class CreatorCampaignOfferTermsClippingControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: CreatorCampaignOfferTermsClippingControlsItemWhen
+    """Every condition given must hold; none given: everyone"""
+    then: CreatorCampaignOfferTermsClippingControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
 class CreatorCampaignOfferTermsClippingApproval(Model):
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
 
@@ -1846,6 +2755,8 @@ class CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp(Model):
     """Charge when less than this is left in the budget"""
     amount_cents: int = Field(alias="amountCents")
     """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
 
 
 class CreatorCampaignOfferTermsClippingFundingRolling(Model):
@@ -1881,7 +2792,46 @@ class CreatorCampaignOfferTermsClippingMilestonesItem(Model):
     bonus_cents: int = Field(alias="bonusCents")
 
 
+class CreatorCampaignOfferTermsClippingBoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class CreatorCampaignOfferTermsClippingPoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CreatorCampaignOfferTermsClippingCpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: int = Field(alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class CreatorCampaignOfferTermsClippingPayout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
 class CreatorCampaignOfferTermsClipping(Model):
+    controls: List[CreatorCampaignOfferTermsClippingControlsItem]
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
     approval: CreatorCampaignOfferTermsClippingApproval
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
     funding: Union[
@@ -1894,6 +2844,8 @@ class CreatorCampaignOfferTermsClipping(Model):
     """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
     max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
     """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
     cpm_cents: int = Field(alias="cpmCents")
     """Required to publish. Cents paid per 1,000 verified views"""
     tiers: Optional[List[CreatorCampaignOfferTermsClippingTiersItem]] = None
@@ -1902,6 +2854,8 @@ class CreatorCampaignOfferTermsClipping(Model):
     """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
     cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
     """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
     budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
@@ -1912,6 +2866,10 @@ class CreatorCampaignOfferTermsClipping(Model):
     """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
     """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
     min_qualifying_views: int = Field(alias="minQualifyingViews")
     """A publication earns nothing below this many views"""
     max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
@@ -1920,8 +2878,18 @@ class CreatorCampaignOfferTermsClipping(Model):
     """The most one creator can earn in the campaign, in cents"""
     publication_bonus_cents: int = Field(alias="publicationBonusCents")
     """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
     milestones: List[CreatorCampaignOfferTermsClippingMilestonesItem]
     """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[CreatorCampaignOfferTermsClippingBoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[CreatorCampaignOfferTermsClippingPoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[CreatorCampaignOfferTermsClippingCpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[CreatorCampaignOfferTermsClippingPayout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
     hold_days: int = Field(alias="holdDays")
     """Days earnings wait before they can be paid out (0 to 365)"""
     type: Literal["clipping"]
@@ -1944,6 +2912,81 @@ class CreatorCampaignOfferTermsAmbassador(Model):
     product: CreatorCampaignOfferTermsAmbassadorProduct
 
 
+class CreatorCampaignOfferUpcomingTermsChangesValue(Model):
+    from_: Any = Field(alias="from")
+    to: Any
+
+
+class CreatorCampaignOfferUpcomingTerms(Model):
+    effective_at: datetime = Field(alias="effectiveAt")
+    changes: Dict[str, CreatorCampaignOfferUpcomingTermsChangesValue]
+
+
+class CreatorCampaignOfferPresentationSections(Model):
+    order: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class CreatorCampaignOfferPresentationTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CreatorCampaignOfferPresentationTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CreatorCampaignOfferPresentationTranslationsValueFaqItem]] = None
+
+
+class CreatorCampaignOfferPresentationGalleryItemVariant2(Model):
+    url: str
+    type: Union[Literal["image", "video"], str]
+    caption: Optional[str] = None
+
+
 class CreatorCampaignOfferPresentationFaqItem(Model):
     question: str
     answer: str
@@ -1960,12 +3003,54 @@ class CreatorCampaignOfferPresentationQuestionsItem(Model):
 class CreatorCampaignOfferPresentation(Model):
     """Cover, gallery, highlights, FAQ, application questions and perks"""
 
+    sections: CreatorCampaignOfferPresentationSections
+    language: str
+    """The language the listing's own text is written in"""
+    translations: Dict[str, CreatorCampaignOfferPresentationTranslationsValue]
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
-    gallery: List[str]
+    gallery: List[Union[str, CreatorCampaignOfferPresentationGalleryItemVariant2]]
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: List[Union[Literal["creators", "clips", "paid"], str]] = Field(alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
     highlights: List[str]
     faq: List[CreatorCampaignOfferPresentationFaqItem]
     questions: List[CreatorCampaignOfferPresentationQuestionsItem]
     perks: List[str]
+
+
+class CreatorCampaignOfferStats(Model):
+    """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+
+    creators: Optional[int]
+    clips: Optional[int]
+    paid_cents: Optional[int] = Field(alias="paidCents")
+
+
+class CreatorCampaignOfferExampleClipsItemCreator(Model):
+    display_name: str = Field(alias="displayName")
+    username: Optional[str]
+    """Null when the creator is not in the public directory"""
+    avatar_url: Optional[str] = Field(alias="avatarUrl")
+
+
+class EarningsBand2(Model):
+    min_cents: int = Field(alias="minCents")
+    """Integer cents"""
+    max_cents: Optional[int] = Field(alias="maxCents")
+    """Null: no upper end"""
+
+
+EarningsBand = Optional[EarningsBand2]
+
+
+class CreatorCampaignOfferExampleClipsItem(Model):
+    url: str
+    platform: str
+    views: int
+    creator: CreatorCampaignOfferExampleClipsItemCreator
+    earnings: EarningsBand
+    currency: str
 
 
 class CreatorCampaignOfferEligibilityCheck(Model):
@@ -1988,6 +3073,8 @@ class CreatorCampaignOffer(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[CreatorCampaignOfferBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -2000,8 +3087,16 @@ class CreatorCampaignOffer(Model):
     eligibility: CreatorCampaignOfferEligibility
     terms: Optional[Union[CreatorCampaignOfferTermsClipping, CreatorCampaignOfferTermsAmbassador]]
     """What a creator earns. Program credentials and link templates are never included"""
+    upcoming_terms: Optional[CreatorCampaignOfferUpcomingTerms] = Field(default=None, alias="upcomingTerms")
+    """A change of terms that creators were given notice of: `terms` still shows what is in force, this what changes and when. Clips submitted before `effectiveAt` keep the current terms"""
     presentation: CreatorCampaignOfferPresentation
     """Cover, gallery, highlights, FAQ, application questions and perks"""
+    stats: Optional[CreatorCampaignOfferStats] = None
+    """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+    locale: Optional[str]
+    """The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them"""
+    example_clips: Optional[List[CreatorCampaignOfferExampleClipsItem]] = Field(default=None, alias="exampleClips")
+    """The campaign's most viewed verified clips, only of creators who agreed to have their work shown; each with the range of what it earned. Empty when the listing hides its `clips` section"""
     participation: Optional[CreatorParticipation]
     eligibility_check: Optional[CreatorCampaignOfferEligibilityCheck] = Field(alias="eligibilityCheck")
 
@@ -2014,6 +3109,24 @@ class CreatorCampaignAsset(Model):
     access: Union[Literal["downloadable", "view_only", "participants_only"], str]
     usage_notes: Optional[str] = Field(alias="usageNotes")
     can_download: bool = Field(alias="canDownload")
+    angle_id: Optional[str] = Field(alias="angleId")
+    """The angle whose kit it belongs to; null: for every angle"""
+    platform: Optional[str]
+    """The platform it is cut for; null: for any"""
+
+
+class CreatorInvitationPreviewCampaignBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: List[str]
+    """Approved opening lines creators can use"""
+    beats: List[str]
+    """What the clip must show or say, in order"""
+    example_urls: List[str] = Field(alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
 
 
 class CreatorInvitationPreviewCampaignBrief(Model):
@@ -2023,12 +3136,14 @@ class CreatorInvitationPreviewCampaignBrief(Model):
     """Key points to get across"""
     required_mentions: List[str] = Field(alias="requiredMentions")
     """Accounts or names every publication must mention"""
+    spoken_mentions: List[str] = Field(alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
     hashtags: List[str]
     """Hashtags every publication must carry"""
     prohibited_claims: List[str] = Field(alias="prohibitedClaims")
     """Things creators must not say"""
-    angles: List[str]
-    """Content angles creators can pick from, like "before and after" or "day in the life" """
+    angles: List[Union[CreatorInvitationPreviewCampaignBriefAnglesItemVariant1, str]]
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
     min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
@@ -2078,7 +3193,10 @@ class CreatorInvitationPreview(Model):
 class CreatorReferralLink(Model):
     participation_id: str = Field(alias="participationId")
     participation_status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ] = Field(alias="participationStatus")
     campaign_id: str = Field(alias="campaignId")
     campaign_name: str = Field(alias="campaignName")
@@ -2137,7 +3255,10 @@ class CreatorReferralLinkDetailDailyClicksItem(Model):
 class CreatorReferralLinkDetail(Model):
     participation_id: str = Field(alias="participationId")
     participation_status: Union[
-        Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"], str
+        Literal[
+            "invited", "applied", "pending_approval", "waitlisted", "approved", "active", "suspended", "rejected", "completed", "withdrawn"
+        ],
+        str,
     ] = Field(alias="participationStatus")
     campaign_id: str = Field(alias="campaignId")
     campaign_name: str = Field(alias="campaignName")
@@ -2205,14 +3326,87 @@ class CreatorDraftRoundsItem(Model):
 class CreatorDraftChecksItem(Model):
     rule: str
     ok: bool
+    kind: Optional[Union[Literal["mention", "spoken", "hashtag", "disclosure", "claim", "length", "frame"], str]] = None
+    value: Optional[str] = None
+    """The mention, hashtag, disclosure or claim the rule is about"""
+    caption: Optional[bool] = None
+    """Whether it is written in the caption or hashtags"""
+    transcript: Optional[bool] = None
+    """Whether it is said in the video; null when the video could not be heard (the draft is not a video file, or it has no sound)"""
+    at_seconds: Optional[float] = Field(default=None, alias="atSeconds")
+    """Where in the video it is said"""
+
+
+class CreatorDraftTranscriptSegmentsItem(Model):
+    start: float
+    end: float
+    text: str
+
+
+class CreatorDraftTranscript(Model):
+    language: str
+    text: str
+    segments: List[CreatorDraftTranscriptSegmentsItem]
+
+
+class CreatorDraftPostMatchChecksHashtags(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class CreatorDraftPostMatchChecksLength(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class CreatorDraftPostMatchChecksVideo(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class CreatorDraftPostMatchChecksAudio(Model):
+    ok: Optional[bool]
+    reason: Optional[str] = None
+    similarity: Optional[float] = None
+    method: Optional[str] = None
+    threshold: Optional[float] = None
+    draft_seconds: Optional[float] = Field(default=None, alias="draftSeconds")
+    post_seconds: Optional[float] = Field(default=None, alias="postSeconds")
+
+
+class CreatorDraftPostMatchChecks(Model):
+    """Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"""
+
+    hashtags: CreatorDraftPostMatchChecksHashtags
+    length: CreatorDraftPostMatchChecksLength
+    video: CreatorDraftPostMatchChecksVideo
+    audio: CreatorDraftPostMatchChecksAudio
 
 
 class CreatorDraftPostMatch(Model):
     checked_at: datetime = Field(alias="checkedAt")
-    ok: bool
+    ok: Optional[bool]
+    """False when a check failed, true when every check that ran passed, null when none could run"""
     problems: List[str]
     frames: Optional[Union[Literal["match", "differ", "unread"], str]] = None
-    """The video itself, where the platform publishes pictures of it (YouTube): `match` when those pictures are moments of the approved draft, `differ` when they are not (a problem), `unread` when the draft is a link to a page and not a video file; absent where the platform gives no pictures"""
+    """The `video` check in one word; `unread`: the draft is a link to a page and not a video file"""
+    checks: Optional[CreatorDraftPostMatchChecks] = None
+    """Each comparison. `ok: null` with a `reason` means it could not run (`platform_does_not_expose_text`, `platform_does_not_expose_length`, `platform_does_not_expose_media`, `draft_is_not_a_video_file`, `draft_does_not_state_its_length`, `could_not_be_heard`, `no_speech`): never a pass. `video`: `stills_phash` compares the pictures a platform publishes of the video (YouTube) with the draft's frames, `frame_phash` the posted file itself (sandbox `videoUrl`). `audio`: `transcript` compares what is said, where the posted file can be heard"""
 
 
 class CreatorDraft(Model):
@@ -2221,15 +3415,20 @@ class CreatorDraft(Model):
     campaign_id: str = Field(alias="campaignId")
     creator_id: str = Field(alias="creatorId")
     platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    angle: Optional[str]
+    hook: Optional[str]
     status: Union[Literal["pending", "changes_requested", "approved", "rejected"], str]
     rounds: List[CreatorDraftRoundsItem]
     """Every version sent with the answer it got, oldest first; the last is the current one"""
     checks: List[CreatorDraftChecksItem]
-    """The current version against the brief; fix what is not ok before the reviewer has to ask"""
+    """The current version against the brief: mentions (written or said), `spokenMentions` (must be said), hashtags, disclosure, prohibited claims (in the caption and in what is said, word for word, and by meaning where the organization saved an AI key), length and frame"""
+    transcript: Optional[CreatorDraftTranscript]
+    """What is said in the current version's video, heard by our own speech-to-text; `text` is empty when nobody speaks. Null when the draft is not a video file at a public https address (a page that plays it cannot be heard)"""
     publication_id: Optional[str] = Field(alias="publicationId")
     post_match: Optional[CreatorDraftPostMatch] = Field(alias="postMatch")
-    """The published post compared with this draft (hashtags, length), where the platform lets the post be read; null until then. Not ok: the publication waits for a reviewer and earns nothing meanwhile"""
+    """The published post compared with this draft, once; null until then. `ok: false`: the publication waits for a reviewer and earns nothing meanwhile (fraud alert `draft_mismatch`)"""
     submitted_at: datetime = Field(alias="submittedAt")
+    sla_warned_at: Optional[datetime] = Field(alias="slaWarnedAt")
     decided_at: Optional[datetime] = Field(alias="decidedAt")
     created_at: datetime = Field(alias="createdAt")
     creator_name: str = Field(alias="creatorName")
@@ -2285,8 +3484,15 @@ class CreatorPublication(Model):
     angle: Optional[str]
     ad_code: Optional[str] = Field(alias="adCode")
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    hook: Optional[str]
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
     campaign_name: str = Field(alias="campaignName")
     currency: str
     rights: Optional[CreatorPublicationRights]
@@ -2657,10 +3863,35 @@ class PublicCampaignBrand(Model):
     logo_url: Optional[str] = Field(alias="logoUrl")
 
 
+class PublicCampaignCompanyGuidelines(Model):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: List[str]
+    donts: List[str]
+    approved_claims: List[str] = Field(alias="approvedClaims")
+    banned_claims: List[str] = Field(alias="bannedClaims")
+
+
 class PublicCampaignCompany(Model):
     slug: str
     name: str
     verified: bool
+    guidelines: Optional[PublicCampaignCompanyGuidelines]
+    """The company's brand guidelines (do's, don'ts, approved and banned claims) every brief is read with; null when it wrote none"""
+
+
+class PublicCampaignBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: List[str]
+    """Approved opening lines creators can use"""
+    beats: List[str]
+    """What the clip must show or say, in order"""
+    example_urls: List[str] = Field(alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
 
 
 class PublicCampaignBrief(Model):
@@ -2670,12 +3901,14 @@ class PublicCampaignBrief(Model):
     """Key points to get across"""
     required_mentions: List[str] = Field(alias="requiredMentions")
     """Accounts or names every publication must mention"""
+    spoken_mentions: List[str] = Field(alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
     hashtags: List[str]
     """Hashtags every publication must carry"""
     prohibited_claims: List[str] = Field(alias="prohibitedClaims")
     """Things creators must not say"""
-    angles: List[str]
-    """Content angles creators can pick from, like "before and after" or "day in the life" """
+    angles: List[Union[PublicCampaignBriefAnglesItemVariant1, str]]
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
     length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
     """How long a clip should be, like 15 to 45 seconds"""
     min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
@@ -2705,6 +3938,70 @@ class PublicCampaignEligibility(Model):
     require_verified_account: bool = Field(alias="requireVerifiedAccount")
 
 
+class PublicCampaignTermsClippingControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class PublicCampaignTermsClippingControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class PublicCampaignTermsClippingControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: PublicCampaignTermsClippingControlsItemWhen
+    """Every condition given must hold; none given: everyone"""
+    then: PublicCampaignTermsClippingControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
 class PublicCampaignTermsClippingApproval(Model):
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
 
@@ -2729,6 +4026,8 @@ class PublicCampaignTermsClippingFundingRollingAutoTopUp(Model):
     """Charge when less than this is left in the budget"""
     amount_cents: int = Field(alias="amountCents")
     """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
 
 
 class PublicCampaignTermsClippingFundingRolling(Model):
@@ -2764,7 +4063,46 @@ class PublicCampaignTermsClippingMilestonesItem(Model):
     bonus_cents: int = Field(alias="bonusCents")
 
 
+class PublicCampaignTermsClippingBoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class PublicCampaignTermsClippingPoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class PublicCampaignTermsClippingCpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: int = Field(alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class PublicCampaignTermsClippingPayout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
 class PublicCampaignTermsClipping(Model):
+    controls: List[PublicCampaignTermsClippingControlsItem]
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
     approval: PublicCampaignTermsClippingApproval
     """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
     funding: Union[
@@ -2775,6 +4113,8 @@ class PublicCampaignTermsClipping(Model):
     """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
     max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
     """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
     cpm_cents: int = Field(alias="cpmCents")
     """Required to publish. Cents paid per 1,000 verified views"""
     tiers: Optional[List[PublicCampaignTermsClippingTiersItem]] = None
@@ -2783,6 +4123,8 @@ class PublicCampaignTermsClipping(Model):
     """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
     cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
     """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
     budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
@@ -2793,6 +4135,10 @@ class PublicCampaignTermsClipping(Model):
     """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
     view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
     """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
     min_qualifying_views: int = Field(alias="minQualifyingViews")
     """A publication earns nothing below this many views"""
     max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
@@ -2801,8 +4147,18 @@ class PublicCampaignTermsClipping(Model):
     """The most one creator can earn in the campaign, in cents"""
     publication_bonus_cents: int = Field(alias="publicationBonusCents")
     """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
     milestones: List[PublicCampaignTermsClippingMilestonesItem]
     """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[PublicCampaignTermsClippingBoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[PublicCampaignTermsClippingPoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[PublicCampaignTermsClippingCpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[PublicCampaignTermsClippingPayout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
     hold_days: int = Field(alias="holdDays")
     """Days earnings wait before they can be paid out (0 to 365)"""
     type: Literal["clipping"]
@@ -2825,6 +4181,81 @@ class PublicCampaignTermsAmbassador(Model):
     product: PublicCampaignTermsAmbassadorProduct
 
 
+class PublicCampaignUpcomingTermsChangesValue(Model):
+    from_: Any = Field(alias="from")
+    to: Any
+
+
+class PublicCampaignUpcomingTerms(Model):
+    effective_at: datetime = Field(alias="effectiveAt")
+    changes: Dict[str, PublicCampaignUpcomingTermsChangesValue]
+
+
+class PublicCampaignPresentationSections(Model):
+    order: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: List[
+        Union[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ],
+            str,
+        ]
+    ]
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class PublicCampaignPresentationTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class PublicCampaignPresentationTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[PublicCampaignPresentationTranslationsValueFaqItem]] = None
+
+
+class PublicCampaignPresentationGalleryItemVariant2(Model):
+    url: str
+    type: Union[Literal["image", "video"], str]
+    caption: Optional[str] = None
+
+
 class PublicCampaignPresentationFaqItem(Model):
     question: str
     answer: str
@@ -2841,12 +4272,44 @@ class PublicCampaignPresentationQuestionsItem(Model):
 class PublicCampaignPresentation(Model):
     """Cover, gallery, highlights, FAQ, application questions and perks"""
 
+    sections: PublicCampaignPresentationSections
+    language: str
+    """The language the listing's own text is written in"""
+    translations: Dict[str, PublicCampaignPresentationTranslationsValue]
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
-    gallery: List[str]
+    gallery: List[Union[str, PublicCampaignPresentationGalleryItemVariant2]]
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: List[Union[Literal["creators", "clips", "paid"], str]] = Field(alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
     highlights: List[str]
     faq: List[PublicCampaignPresentationFaqItem]
     questions: List[PublicCampaignPresentationQuestionsItem]
     perks: List[str]
+
+
+class PublicCampaignStats(Model):
+    """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+
+    creators: Optional[int]
+    clips: Optional[int]
+    paid_cents: Optional[int] = Field(alias="paidCents")
+
+
+class PublicCampaignExampleClipsItemCreator(Model):
+    display_name: str = Field(alias="displayName")
+    username: Optional[str]
+    """Null when the creator is not in the public directory"""
+    avatar_url: Optional[str] = Field(alias="avatarUrl")
+
+
+class PublicCampaignExampleClipsItem(Model):
+    url: str
+    platform: str
+    views: int
+    creator: PublicCampaignExampleClipsItemCreator
+    earnings: EarningsBand
+    currency: str
 
 
 class PublicCampaign(Model):
@@ -2863,6 +4326,8 @@ class PublicCampaign(Model):
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     org_name: str = Field(alias="orgName")
+    org_verified: bool = Field(alias="orgVerified")
+    """Whether the organization behind the campaign is verified"""
     brand: Optional[PublicCampaignBrand]
     headline: CreatorCompensationHeadline
     summary: Optional[str]
@@ -2875,13 +4340,156 @@ class PublicCampaign(Model):
     eligibility: PublicCampaignEligibility
     terms: Optional[Union[PublicCampaignTermsClipping, PublicCampaignTermsAmbassador]]
     """What a creator earns. Program credentials and link templates are never included"""
+    upcoming_terms: Optional[PublicCampaignUpcomingTerms] = Field(default=None, alias="upcomingTerms")
+    """A change of terms that creators were given notice of: `terms` still shows what is in force, this what changes and when. Clips submitted before `effectiveAt` keep the current terms"""
     presentation: PublicCampaignPresentation
     """Cover, gallery, highlights, FAQ, application questions and perks"""
+    stats: Optional[PublicCampaignStats] = None
+    """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+    locale: Optional[str]
+    """The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them"""
+    example_clips: Optional[List[PublicCampaignExampleClipsItem]] = Field(default=None, alias="exampleClips")
+    """The campaign's most viewed verified clips, only of creators who agreed to have their work shown; each with the range of what it earned. Empty when the listing hides its `clips` section"""
 
 
 class PublicCompanySocialLinksItem(Model):
     label: str
     url: str
+
+
+class PublicCompanyPageValuesItem(Model):
+    icon: Union[Literal["dollar", "bolt", "clock", "shield", "heart", "star", "users", "chart", "message", "globe"], str]
+    title: str
+    text: str
+
+
+class PublicCompanyPageFaqItem(Model):
+    question: str
+    answer: str
+
+
+class PublicCompanyPageGalleryItem(Model):
+    type: Union[Literal["image", "video"], str]
+    url: str
+    """An address you host, or the `url` assets.upload_url returned. A video: an uploaded file, or a YouTube or TikTok link"""
+    caption: Optional[str] = None
+
+
+class PublicCompanyPagePressItem(Model):
+    name: str
+    url: str
+    logo_url: Optional[str] = Field(default=None, alias="logoUrl")
+
+
+class PublicCompanyPageContactItem(Model):
+    label: str
+    """Like Email or Discord"""
+    value: str
+    """An email address or a link"""
+
+
+class PublicCompanyPageGuidelines(Model):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: List[str]
+    donts: List[str]
+    approved_claims: List[str] = Field(alias="approvedClaims")
+    banned_claims: List[str] = Field(alias="bannedClaims")
+
+
+class PublicCompanyPageCoverFocus(Model):
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+
+    x: int
+    y: int
+
+
+class PublicCompanyPageTheme(Model):
+    buttons: Union[Literal["rounded", "pill", "square"], str]
+    """Corners of the page's buttons: rounded, pill or square"""
+    headings: Union[Literal["heavy", "medium", "caps"], str]
+    """How the page's headings are set in the one font the site ships: heavy (extra bold), medium (semibold) or caps (capitals)"""
+
+
+class PublicCompanyPageSeo(Model):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = Field(default=None, alias="imageUrl")
+    """The picture a shared link shows; the cover otherwise"""
+    noindex: bool
+    """Asks search engines not to list the company page"""
+
+
+class PublicCompanyPage(Model):
+    """The company's own words and media; a hidden section's content is empty"""
+
+    about: Optional[str] = None
+    """Plain text. A blank line starts a paragraph; a line starting with `## ` is a heading"""
+    values: List[PublicCompanyPageValuesItem]
+    """Why creators work with the company: none, or 3 to 6 cards"""
+    faq: List[PublicCompanyPageFaqItem]
+    gallery: List[PublicCompanyPageGalleryItem]
+    press: List[PublicCompanyPagePressItem]
+    """"As seen on": where the company was written about"""
+    contact: List[PublicCompanyPageContactItem]
+    guidelines: PublicCompanyPageGuidelines
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+    video_url: Optional[str] = Field(default=None, alias="videoUrl")
+    """A video in place of the cover: an uploaded MP4 (assets.upload_url), or a YouTube or TikTok link"""
+    secondary_color: Optional[str] = Field(default=None, alias="secondaryColor")
+    """With the accent colour, shades the band behind the page header"""
+    logo_dark_url: Optional[str] = Field(default=None, alias="logoDarkUrl")
+    """The logo shown to visitors whose device uses a dark theme"""
+    cover_focus: Optional[PublicCompanyPageCoverFocus] = Field(default=None, alias="coverFocus")
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+    cover_mobile_url: Optional[str] = Field(default=None, alias="coverMobileUrl")
+    """A cover cropped for phones, shown in place of the cover on screens narrower than 640 px"""
+    theme: PublicCompanyPageTheme
+    seo: PublicCompanyPageSeo
+
+
+class PublicCompanyTopCreatorsItemClipsItem(Model):
+    url: str
+    platform: str
+    views: int
+
+
+class PublicCompanyTopCreatorsItem(Model):
+    display_name: str = Field(alias="displayName")
+    username: Optional[str]
+    """Null when the creator is not in the public directory"""
+    avatar_url: Optional[str] = Field(alias="avatarUrl")
+    verified_views: int = Field(alias="verifiedViews")
+    earnings: EarningsBand
+    currency: str
+    clips: List[PublicCompanyTopCreatorsItemClipsItem]
+    """Their most viewed verified clips for this company"""
+
+
+class CompanyTrustTotalPaid(Model):
+    cents: int
+    """Integer cents"""
+    currency: str
+
+
+class CompanyTrustAverageCpm(Model):
+    cents: int
+    """Integer cents"""
+    currency: str
+
+
+class CompanyTrust(Model):
+    """Computed by Click Ambassador from its own records, never typed by the company. A figure is null while the company hides it or there are too few records behind it"""
+
+    total_paid: Optional[CompanyTrustTotalPaid] = Field(alias="totalPaid")
+    """Paid out to creators, net of fees"""
+    clips_verified: Optional[int] = Field(alias="clipsVerified")
+    average_cpm: Optional[CompanyTrustAverageCpm] = Field(alias="averageCpm")
+    """What the company's verified clips earned per 1,000 views, over all of them"""
+    median_payout_days: Optional[float] = Field(alias="medianPayoutDays")
+    """Median days from an earning being recorded to its payout completing"""
+    drafts_answered_in_sla_percent: Optional[int] = Field(alias="draftsAnsweredInSlaPercent")
+    """Of drafts in campaigns that promise an answer within a time, the share a person answered within it"""
 
 
 class PublicReview(Model):
@@ -2926,6 +4534,18 @@ class PublicCompany(Model):
     accent_color: Optional[str] = Field(alias="accentColor")
     social_links: List[PublicCompanySocialLinksItem] = Field(alias="socialLinks")
     featured_campaign: Optional[PublicCampaignCard] = Field(alias="featuredCampaign")
+    """The first of featuredCampaigns"""
+    featured_campaigns: List[PublicCampaignCard] = Field(alias="featuredCampaigns")
+    """Campaigns the company pins to the top, in its order, while they are listed"""
+    sections: List[
+        Union[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"], str]
+    ]
+    """The page's sections in the company's order, hidden ones left out"""
+    page: PublicCompanyPage
+    """The company's own words and media; a hidden section's content is empty"""
+    top_creators: List[PublicCompanyTopCreatorsItem] = Field(alias="topCreators")
+    """Creators with the most verified views in the company's campaigns who agreed to have their work shown (`showcaseClips` on their profile). Empty when the page hides the section"""
+    trust: CompanyTrust
     reviews: List[PublicReview]
     brands: List[PublicCompanyBrandsItem]
     campaigns: PublicCompanyCampaigns
@@ -2984,6 +4604,8 @@ class PublicCreatorAudience(Model):
     """Percent of the audience per country, five at most"""
     verified: Optional[Literal["youtube"]] = None
     """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    as_of: Optional[str] = Field(default=None, alias="asOf")
+    """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
     """The largest age group"""
     female_percent: Optional[int] = Field(default=None, alias="femalePercent")
@@ -3137,6 +4759,97 @@ class CampaignsGetResponse(Model):
     """Participant count per participation status; statuses with none are absent"""
 
 
+class CampaignsReferralLinkResponse(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    brand_id: Optional[str] = Field(alias="brandId")
+    type: Union[Literal["clipping", "ambassador"], str]
+    name: str
+    description: Optional[str]
+    status: Union[
+        Literal["draft", "pending_review", "scheduled", "active", "paused", "budget_exhausted", "completed", "cancelled", "archived"], str
+    ]
+    sandbox: bool
+    access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
+    starts_at: Optional[datetime] = Field(alias="startsAt")
+    ends_at: Optional[datetime] = Field(alias="endsAt")
+    platforms: List[str]
+    industry: Optional[str]
+    eligibility: Dict[str, Any]
+    config: Dict[str, Any]
+    """Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server"""
+    brief: Dict[str, Any]
+    presentation: Dict[str, Any]
+    currency: str
+    budget_cents: int = Field(alias="budgetCents")
+    earned_cents: int = Field(alias="earnedCents")
+    paid_cents: int = Field(alias="paidCents")
+    moderation_note: Optional[str] = Field(alias="moderationNote")
+    paused_reason: Optional[Union[Literal["manual", "moderation", "payment_failed"], str]] = Field(alias="pausedReason")
+    """Why a `paused` campaign is paused: `manual` (a member paused it), `moderation` (Click Ambassador did; `moderationNote` says why), `payment_failed` (an invoice of the organization is overdue). Null in every other status; a campaign out of money is `budget_exhausted`, not paused"""
+    paused_by: Optional[str] = Field(alias="pausedBy")
+    """The user who paused it; null when it was paused automatically"""
+    created_by: Optional[str] = Field(alias="createdBy")
+    published_at: Optional[datetime] = Field(alias="publishedAt")
+    terms_version: int = Field(alias="termsVersion")
+    created_at: datetime = Field(alias="createdAt")
+    entered: int
+    """Creators entered in the referral program by this call"""
+    already_in: int = Field(alias="alreadyIn")
+    """Active creators who were in the program already, or could not be entered (no longer a creator)"""
+
+
+class CampaignsCancelResponseRefund(Model):
+    """Present when `refund` was true"""
+
+    refunded_cents: int = Field(alias="refundedCents")
+    """Sent back in this call (in a dry run: what would be)"""
+    route: Union[Literal["original_payment_method", "test_money", "none"], str]
+    """`original_payment_method`: back to the cards or bank payments that funded it, newest first. `test_money`: a sandbox or development payment, nothing real moves. `none`: nothing was paid in (an invoiced campaign, or no payment)"""
+    reserved_cents: int = Field(alias="reservedCents")
+    """Still set aside for earnings recorded and not yet paid; not refunded"""
+    error: Optional[str] = None
+    """The campaign is cancelled but the refund could not be sent now; it is retried by itself"""
+
+
+class CampaignsCancelResponse(Model):
+    id: str
+    org_id: str = Field(alias="orgId")
+    brand_id: Optional[str] = Field(alias="brandId")
+    type: Union[Literal["clipping", "ambassador"], str]
+    name: str
+    description: Optional[str]
+    status: Union[
+        Literal["draft", "pending_review", "scheduled", "active", "paused", "budget_exhausted", "completed", "cancelled", "archived"], str
+    ]
+    sandbox: bool
+    access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
+    starts_at: Optional[datetime] = Field(alias="startsAt")
+    ends_at: Optional[datetime] = Field(alias="endsAt")
+    platforms: List[str]
+    industry: Optional[str]
+    eligibility: Dict[str, Any]
+    config: Dict[str, Any]
+    """Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server"""
+    brief: Dict[str, Any]
+    presentation: Dict[str, Any]
+    currency: str
+    budget_cents: int = Field(alias="budgetCents")
+    earned_cents: int = Field(alias="earnedCents")
+    paid_cents: int = Field(alias="paidCents")
+    moderation_note: Optional[str] = Field(alias="moderationNote")
+    paused_reason: Optional[Union[Literal["manual", "moderation", "payment_failed"], str]] = Field(alias="pausedReason")
+    """Why a `paused` campaign is paused: `manual` (a member paused it), `moderation` (Click Ambassador did; `moderationNote` says why), `payment_failed` (an invoice of the organization is overdue). Null in every other status; a campaign out of money is `budget_exhausted`, not paused"""
+    paused_by: Optional[str] = Field(alias="pausedBy")
+    """The user who paused it; null when it was paused automatically"""
+    created_by: Optional[str] = Field(alias="createdBy")
+    published_at: Optional[datetime] = Field(alias="publishedAt")
+    terms_version: int = Field(alias="termsVersion")
+    created_at: datetime = Field(alias="createdAt")
+    refund: Optional[CampaignsCancelResponseRefund] = None
+    """Present when `refund` was true"""
+
+
 class CampaignsCompensationDescribeResponse(Model):
     summary: str
 
@@ -3156,6 +4869,18 @@ class CampaignsConversionSecretRotateResponse(Model):
     """Shown once"""
 
 
+class ParticipationsListResponseItemScorePartsValue(Model):
+    points: int
+    max: int
+    """0 when the part does not apply: a campaign that names no category"""
+
+
+class ParticipationsListResponseItemScore(Model):
+    score: int
+    """0 to 100: the points earned as a percent of the points possible"""
+    parts: Dict[str, ParticipationsListResponseItemScorePartsValue]
+
+
 class ParticipationsListResponseItemCreator(Model):
     id: str
     username: str
@@ -3166,6 +4891,7 @@ class ParticipationsListResponseItemCreator(Model):
 
 class ParticipationsListResponseItem(Model):
     participation: Participation
+    score: ParticipationsListResponseItemScore
     creator: ParticipationsListResponseItemCreator
 
 
@@ -3189,6 +4915,45 @@ class DraftsBulkReviewResponse(Model):
     results: List[DraftsBulkReviewResponseResultsItem]
 
 
+class PublicationsAdCodeMarkUsedResponse(Model):
+    id: str
+    participation_id: str = Field(alias="participationId")
+    campaign_id: str = Field(alias="campaignId")
+    creator_id: str = Field(alias="creatorId")
+    social_account_id: Optional[str] = Field(alias="socialAccountId")
+    platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]
+    url: str
+    normalized_url: str = Field(alias="normalizedUrl")
+    description: Optional[str]
+    evidence_url: Optional[str] = Field(alias="evidenceUrl")
+    status: Union[Literal["submitted", "pending_verification", "verified", "rejected", "restricted", "removed", "unavailable"], str]
+    review_note: Optional[str] = Field(alias="reviewNote")
+    views: int
+    settled_cents: int = Field(alias="settledCents")
+    submitted_at: datetime = Field(alias="submittedAt")
+    verified_at: Optional[datetime] = Field(alias="verifiedAt")
+    last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
+    sync_error: Optional[str] = Field(alias="syncError")
+    angle: Optional[str]
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
+    ad_code: Optional[str] = Field(alias="adCode")
+    """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
+    ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
+    duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
+    """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
+
+
 class PublicationsReviewResponse(Model):
     id: str
     participation_id: str = Field(alias="participationId")
@@ -3209,12 +4974,30 @@ class PublicationsReviewResponse(Model):
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
     angle: Optional[str]
-    """Which of the brief's angles the clip takes, when the creator said"""
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
     ad_code: Optional[str] = Field(alias="adCode")
     """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
+
+
+class PublicationsViewsApproveResponse(Model):
+    granted_cents: int = Field(alias="grantedCents")
+    """Credited to the creator by this call"""
+    settled_cents: int = Field(alias="settledCents")
+    """The clip's cumulative earnings"""
 
 
 class PublicationsMetricsRecordResponse(Model):
@@ -3279,6 +5062,13 @@ class CampaignsFundResponse(Model):
     currency: str
 
 
+class CampaignsBudgetLowerResponse(Model):
+    lowered_cents: int = Field(alias="loweredCents")
+    """What the budget dropped by"""
+    refunded_cents: int = Field(alias="refundedCents")
+    """What was sent back to the payment methods"""
+
+
 class CampaignsRefundResponse(Model):
     refunded_cents: int = Field(alias="refundedCents")
     """Integer cents"""
@@ -3311,6 +5101,11 @@ class AnalyticsOrganizationGetResponse(Model):
     platforms: List[PlatformAnalytics]
 
 
+class ReportsDigestTestResponse(Model):
+    ok: bool
+    error: Optional[str]
+
+
 class CreatorsSaveResponse(Model):
     saved: bool
 
@@ -3338,6 +5133,36 @@ class CreatorListsMembersRemoveResponse(Model):
 
 class SavedSearchesDeleteResponse(Model):
     deleted: Literal[True]
+
+
+class CreatorsSimilarResponseLike(Model):
+    creator_id: str = Field(alias="creatorId")
+    username: str
+    display_name: str = Field(alias="displayName")
+
+
+class CreatorsSimilarResponse(Model):
+    like: CreatorsSimilarResponseLike
+    items: List[SimilarCreator]
+
+
+class CreatorTasksDeleteResponse(Model):
+    deleted: Literal[True]
+
+
+class CreatorsExportResponse(Model):
+    csv: str
+
+
+class CreatorsImportResponseUnmatchedItem(Model):
+    row: int
+    """As a spreadsheet numbers it: the header is row 1"""
+    reason: str
+
+
+class CreatorsImportResponse(Model):
+    updated: int
+    unmatched: List[CreatorsImportResponseUnmatchedItem]
 
 
 class RulesDeleteResponse(Model):
@@ -3398,12 +5223,23 @@ class SandboxPublicationsSubmitResponse(Model):
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
     angle: Optional[str]
-    """Which of the brief's angles the clip takes, when the creator said"""
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
     ad_code: Optional[str] = Field(alias="adCode")
     """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
 
 
 class SandboxPublicationsSetViewsResponse(Model):
@@ -3426,12 +5262,23 @@ class SandboxPublicationsSetViewsResponse(Model):
     last_synced_at: Optional[datetime] = Field(alias="lastSyncedAt")
     sync_error: Optional[str] = Field(alias="syncError")
     angle: Optional[str]
-    """Which of the brief's angles the clip takes, when the creator said"""
+    """The id of the brief's angle the clip takes (`brief.angles[].id`), when the creator said, at submission or on the draft it was made from"""
     ad_code: Optional[str] = Field(alias="adCode")
     """The creator's authorization to run the clip as a paid ad (a TikTok Spark Ads code, a Meta partnership ad code), in a campaign whose `config.rights.paidAds` is on"""
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    """When the platform stops honouring the ad code, where the creator said"""
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    """When a member marked the ad code as put into an ad (publications.ad_code.mark_used)"""
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    """When the creator was reminded that the clip has no ad code yet; sent once"""
+    hook: Optional[str]
+    """The hook of that angle's library the clip opens with, when the creator said"""
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """The earlier publication this is the same video as (by the same creator on another account, or by another creator in the campaign). The first post of a video counts; a later one waits in `pending_verification` with a `duplicate_clip` fraud alert until a reviewer decides. Detected where the platform publishes pictures of the video (YouTube)"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
 
 
 class AssetsDeleteResponse(Model):
@@ -3516,6 +5363,14 @@ class SocialAccountsVerificationCheckResponse(Model):
     verified: bool
 
 
+class SocialAccountsMessageCodeSendResponse(Model):
+    sent: Literal[True]
+
+
+class SocialAccountsMessageCodeConfirmResponse(Model):
+    verified: bool
+
+
 class SocialAccountsConnectStartResponse(Model):
     url: str
     """Open in a browser; a human must complete the sign-in"""
@@ -3557,8 +5412,15 @@ class CreatorPublicationsSubmitResponse(Model):
     angle: Optional[str]
     ad_code: Optional[str] = Field(alias="adCode")
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    hook: Optional[str]
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
 
 
 class CreatorPublicationsUpdateResponse(Model):
@@ -3584,8 +5446,15 @@ class CreatorPublicationsUpdateResponse(Model):
     angle: Optional[str]
     ad_code: Optional[str] = Field(alias="adCode")
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    hook: Optional[str]
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
 
 
 class CreatorPublicationsAdCodeSetResponse(Model):
@@ -3611,8 +5480,15 @@ class CreatorPublicationsAdCodeSetResponse(Model):
     angle: Optional[str]
     ad_code: Optional[str] = Field(alias="adCode")
     ad_code_at: Optional[datetime] = Field(alias="adCodeAt")
+    ad_code_expires_at: Optional[datetime] = Field(alias="adCodeExpiresAt")
+    ad_code_used_at: Optional[datetime] = Field(alias="adCodeUsedAt")
+    ad_code_reminded_at: Optional[datetime] = Field(alias="adCodeRemindedAt")
+    hook: Optional[str]
+    approved_views: Optional[int] = Field(alias="approvedViews")
+    terms_version: Optional[int] = Field(alias="termsVersion")
     duplicate_of_id: Optional[str] = Field(alias="duplicateOfId")
     """Set when this is the same video as an earlier publication: it then waits for the brand's review and earns nothing meanwhile"""
+    top_performer_at: Optional[datetime] = Field(alias="topPerformerAt")
 
 
 class CreatorAnalyticsTimeseriesGetResponseItem(Model):
@@ -3734,6 +5610,9 @@ class AsyncCreatorNotificationsListPage(AsyncPage[CreatorNotification]):
 
 __all__ = [
     "AccountOrganization",
+    "AdCodeBoard",
+    "AdCodeBoardCounts",
+    "AdCodeRow",
     "AmbassadorCampaignAnalytics",
     "AmbassadorCampaignAnalyticsByAmbassadorItem",
     "AmbassadorCampaignAnalyticsConversionsByStatus",
@@ -3741,6 +5620,8 @@ __all__ = [
     "AnalyticsOrganizationGetResponse",
     "AnalyticsOrganizationGetResponseOverview",
     "AnalyticsOrganizationGetResponseSeriesItem",
+    "AngleTotals",
+    "AngleTotalsHooksItem",
     "ApiToken",
     "Asset",
     "AssetUpload",
@@ -3759,11 +5640,24 @@ __all__ = [
     "CampaignBudget",
     "CampaignDefaults",
     "CampaignDefaultsEligibility",
+    "CampaignDiff",
+    "CampaignDiffChangesItem",
     "CampaignFinancials",
+    "CampaignFunnel",
     "CampaignListing",
     "CampaignListingFaqItem",
+    "CampaignListingGalleryItemVariant2",
     "CampaignListingQuestionsItem",
+    "CampaignListingSections",
+    "CampaignListingTranslationsValue",
+    "CampaignListingTranslationsValueFaqItem",
+    "CampaignReportRow",
     "CampaignSummary",
+    "CampaignTermsVersion",
+    "CampaignTermsVersionChangesValue",
+    "CampaignsBudgetLowerResponse",
+    "CampaignsCancelResponse",
+    "CampaignsCancelResponseRefund",
     "CampaignsCompensationDescribeResponse",
     "CampaignsConversionSecretRotateResponse",
     "CampaignsFundResponse",
@@ -3771,14 +5665,27 @@ __all__ = [
     "CampaignsGetResponseBudget",
     "CampaignsProgramImportPartnersResponse",
     "CampaignsProgramReconcileResponse",
+    "CampaignsReferralLinkResponse",
     "CampaignsRefundResponse",
+    "ClipFunnel",
+    "ClipFunnelClipsItem",
     "ClippingCampaignAnalytics",
     "ClippingCampaignAnalyticsByCreatorItem",
+    "CompanyTrust",
+    "CompanyTrustAverageCpm",
+    "CompanyTrustTotalPaid",
     "ContentDraft",
     "ContentDraftChecksItem",
     "ContentDraftPostMatch",
+    "ContentDraftPostMatchChecks",
+    "ContentDraftPostMatchChecksAudio",
+    "ContentDraftPostMatchChecksHashtags",
+    "ContentDraftPostMatchChecksLength",
+    "ContentDraftPostMatchChecksVideo",
     "ContentDraftRoundsItem",
     "ContentDraftRoundsItemCommentsItem",
+    "ContentDraftTranscript",
+    "ContentDraftTranscriptSegmentsItem",
     "Conversation",
     "ConversationSummary",
     "ConversationSummaryCounterpart",
@@ -3799,28 +5706,48 @@ __all__ = [
     "CreatorCampaignOffer",
     "CreatorCampaignOfferBrand",
     "CreatorCampaignOfferBrief",
+    "CreatorCampaignOfferBriefAnglesItemVariant1",
     "CreatorCampaignOfferCompany",
+    "CreatorCampaignOfferCompanyGuidelines",
     "CreatorCampaignOfferEligibility",
     "CreatorCampaignOfferEligibilityCheck",
+    "CreatorCampaignOfferExampleClipsItem",
+    "CreatorCampaignOfferExampleClipsItemCreator",
     "CreatorCampaignOfferPresentation",
     "CreatorCampaignOfferPresentationFaqItem",
+    "CreatorCampaignOfferPresentationGalleryItemVariant2",
     "CreatorCampaignOfferPresentationQuestionsItem",
+    "CreatorCampaignOfferPresentationSections",
+    "CreatorCampaignOfferPresentationTranslationsValue",
+    "CreatorCampaignOfferPresentationTranslationsValueFaqItem",
+    "CreatorCampaignOfferStats",
     "CreatorCampaignOfferTermsAmbassador",
     "CreatorCampaignOfferTermsAmbassadorProduct",
     "CreatorCampaignOfferTermsClipping",
     "CreatorCampaignOfferTermsClippingApproval",
+    "CreatorCampaignOfferTermsClippingBoostsItem",
+    "CreatorCampaignOfferTermsClippingControlsItem",
+    "CreatorCampaignOfferTermsClippingControlsItemThen",
+    "CreatorCampaignOfferTermsClippingControlsItemWhen",
+    "CreatorCampaignOfferTermsClippingCpmBoost",
     "CreatorCampaignOfferTermsClippingFundingEscrow",
     "CreatorCampaignOfferTermsClippingFundingPostpaid",
     "CreatorCampaignOfferTermsClippingFundingRolling",
     "CreatorCampaignOfferTermsClippingFundingRollingAutoTopUp",
     "CreatorCampaignOfferTermsClippingMilestonesItem",
+    "CreatorCampaignOfferTermsClippingPayout",
+    "CreatorCampaignOfferTermsClippingPoolsItem",
     "CreatorCampaignOfferTermsClippingRights",
     "CreatorCampaignOfferTermsClippingTiersItem",
+    "CreatorCampaignOfferUpcomingTerms",
+    "CreatorCampaignOfferUpcomingTermsChangesValue",
     "CreatorCategory",
     "CreatorCategorySubsItem",
     "CreatorCompensationHeadline",
     "CreatorCompensationHeadlineAmbassador",
+    "CreatorCompensationHeadlineAmbassadorPartOf",
     "CreatorCompensationHeadlineClipping",
+    "CreatorCompensationHeadlineClippingReferral",
     "CreatorConversation",
     "CreatorConversationCounterpart",
     "CreatorConversationThread",
@@ -3835,11 +5762,20 @@ __all__ = [
     "CreatorDraft",
     "CreatorDraftChecksItem",
     "CreatorDraftPostMatch",
+    "CreatorDraftPostMatchChecks",
+    "CreatorDraftPostMatchChecksAudio",
+    "CreatorDraftPostMatchChecksHashtags",
+    "CreatorDraftPostMatchChecksLength",
+    "CreatorDraftPostMatchChecksVideo",
     "CreatorDraftRoundsItem",
     "CreatorDraftRoundsItemCommentsItem",
+    "CreatorDraftTranscript",
+    "CreatorDraftTranscriptSegmentsItem",
+    "CreatorField",
     "CreatorInvitationPreview",
     "CreatorInvitationPreviewCampaign",
     "CreatorInvitationPreviewCampaignBrief",
+    "CreatorInvitationPreviewCampaignBriefAnglesItemVariant1",
     "CreatorLedgerEntry",
     "CreatorLevel",
     "CreatorLevelRequirement",
@@ -3903,6 +5839,8 @@ __all__ = [
     "CreatorReferralLinkDetail",
     "CreatorReferralLinkDetailDailyClicksItem",
     "CreatorReferralLinkDetailHistoryItem",
+    "CreatorReferrals",
+    "CreatorReferralsBonusesItem",
     "CreatorRelationship",
     "CreatorReview",
     "CreatorReviewable",
@@ -3915,6 +5853,10 @@ __all__ = [
     "CreatorSentMessage",
     "CreatorSentMessageAttachmentsItem",
     "CreatorSocialAccount",
+    "CreatorTask",
+    "CreatorTaskWithCreator",
+    "CreatorTaskWithCreatorCreator",
+    "CreatorTasksDeleteResponse",
     "CreatorTrustProfile",
     "CreatorTrustProfileConversions",
     "CreatorTrustProfilePlatformVerified",
@@ -3922,20 +5864,35 @@ __all__ = [
     "CreatorTrustProfileSelfReported",
     "CreatorUpload",
     "CreatorWrittenReview",
+    "CreatorsExportResponse",
+    "CreatorsImportResponse",
+    "CreatorsImportResponseUnmatchedItem",
     "CreatorsSaveResponse",
     "CreatorsSavedListResponse",
+    "CreatorsSimilarResponse",
+    "CreatorsSimilarResponseLike",
+    "DatasetExport",
     "Dispute",
     "DraftsBulkReviewResponse",
     "DraftsBulkReviewResponseResultsItem",
+    "EarningsBand",
+    "EarningsBand2",
     "EarningsListPage",
     "EarningsListPageTotals",
     "Error",
     "ErrorError",
     "ErrorErrorDetailsItem",
+    "ExportResult",
+    "ExportResultFilesItem",
+    "ExportResultPushed",
     "FavoritesAddResponse",
     "FavoritesListResponse",
     "FavoritesRemoveResponse",
+    "FunnelGroup",
     "Invitation",
+    "InvitationSendStats",
+    "InvitationSendStatsVariantsItem",
+    "InvitationSendStatsVariantsItemStepsItem",
     "InvitationsCreateResponse",
     "Invoice",
     "InvoiceLinesItem",
@@ -3964,18 +5921,35 @@ __all__ = [
     "Organization",
     "OrganizationAiKeyRemoveResponse",
     "OrganizationAiKeySetResponse",
+    "OrganizationPage",
+    "OrganizationPageContactItem",
+    "OrganizationPageCoverFocus",
+    "OrganizationPageFaqItem",
+    "OrganizationPageGalleryItem",
+    "OrganizationPageGuidelines",
+    "OrganizationPagePressItem",
+    "OrganizationPageSections",
+    "OrganizationPageSeo",
+    "OrganizationPageTheme",
+    "OrganizationPageValuesItem",
     "OrganizationRating",
     "OrganizationSocialLinksItem",
+    "OrganizationVerification",
     "Package",
     "PackageCreator",
     "PackageTiersItem",
     "PackagesDeleteResponse",
+    "PageAnalytics",
+    "PageAnalyticsSectionsItem",
+    "PageSource",
     "Pagination",
     "Participation",
     "ParticipationApplicationAnswersItem",
     "ParticipationsActivityBonusPayResponse",
     "ParticipationsListResponseItem",
     "ParticipationsListResponseItemCreator",
+    "ParticipationsListResponseItemScore",
+    "ParticipationsListResponseItemScorePartsValue",
     "PartnerImportResult",
     "Payment",
     "PayoutAccountOnboardingStartResponse",
@@ -3989,29 +5963,59 @@ __all__ = [
     "PublicCampaign",
     "PublicCampaignBrand",
     "PublicCampaignBrief",
+    "PublicCampaignBriefAnglesItemVariant1",
     "PublicCampaignCard",
     "PublicCampaignCardBrand",
     "PublicCampaignCompany",
+    "PublicCampaignCompanyGuidelines",
     "PublicCampaignEligibility",
+    "PublicCampaignExampleClipsItem",
+    "PublicCampaignExampleClipsItemCreator",
     "PublicCampaignPresentation",
     "PublicCampaignPresentationFaqItem",
+    "PublicCampaignPresentationGalleryItemVariant2",
     "PublicCampaignPresentationQuestionsItem",
+    "PublicCampaignPresentationSections",
+    "PublicCampaignPresentationTranslationsValue",
+    "PublicCampaignPresentationTranslationsValueFaqItem",
+    "PublicCampaignStats",
     "PublicCampaignTermsAmbassador",
     "PublicCampaignTermsAmbassadorProduct",
     "PublicCampaignTermsClipping",
     "PublicCampaignTermsClippingApproval",
+    "PublicCampaignTermsClippingBoostsItem",
+    "PublicCampaignTermsClippingControlsItem",
+    "PublicCampaignTermsClippingControlsItemThen",
+    "PublicCampaignTermsClippingControlsItemWhen",
+    "PublicCampaignTermsClippingCpmBoost",
     "PublicCampaignTermsClippingFundingEscrow",
     "PublicCampaignTermsClippingFundingPostpaid",
     "PublicCampaignTermsClippingFundingRolling",
     "PublicCampaignTermsClippingFundingRollingAutoTopUp",
     "PublicCampaignTermsClippingMilestonesItem",
+    "PublicCampaignTermsClippingPayout",
+    "PublicCampaignTermsClippingPoolsItem",
     "PublicCampaignTermsClippingRights",
     "PublicCampaignTermsClippingTiersItem",
+    "PublicCampaignUpcomingTerms",
+    "PublicCampaignUpcomingTermsChangesValue",
     "PublicCompany",
     "PublicCompanyBrandsItem",
     "PublicCompanyCampaigns",
     "PublicCompanyCard",
+    "PublicCompanyPage",
+    "PublicCompanyPageContactItem",
+    "PublicCompanyPageCoverFocus",
+    "PublicCompanyPageFaqItem",
+    "PublicCompanyPageGalleryItem",
+    "PublicCompanyPageGuidelines",
+    "PublicCompanyPagePressItem",
+    "PublicCompanyPageSeo",
+    "PublicCompanyPageTheme",
+    "PublicCompanyPageValuesItem",
     "PublicCompanySocialLinksItem",
+    "PublicCompanyTopCreatorsItem",
+    "PublicCompanyTopCreatorsItemClipsItem",
     "PublicCreator",
     "PublicCreatorAudience",
     "PublicCreatorCard",
@@ -4031,8 +6035,16 @@ __all__ = [
     "PublicationDetailHistoryItem",
     "PublicationWithCreator",
     "PublicationWithCreatorRights",
+    "PublicationsAdCodeMarkUsedResponse",
     "PublicationsMetricsRecordResponse",
     "PublicationsReviewResponse",
+    "PublicationsViewsApproveResponse",
+    "RateCard",
+    "ReportingSettings",
+    "ReportingSettingsDigest",
+    "ReportingSettingsExportBucket",
+    "ReportingSettingsReport",
+    "ReportsDigestTestResponse",
     "Review",
     "ReviewShown",
     "ReviewWritten",
@@ -4045,8 +6057,12 @@ __all__ = [
     "SavedReply",
     "SavedSearch",
     "SavedSearchesDeleteResponse",
+    "SimilarCreator",
+    "SimilarCreatorPartsValue",
     "SocialAccount",
     "SocialAccountsConnectStartResponse",
+    "SocialAccountsMessageCodeConfirmResponse",
+    "SocialAccountsMessageCodeSendResponse",
     "SocialAccountsRemoveResponse",
     "SocialAccountsVerificationCheckResponse",
     "SocialAccountsVerificationStartResponse",
@@ -4059,6 +6075,7 @@ __all__ = [
     "ThreadMessage",
     "ThreadMessageAttachmentsItem",
     "TokensCreateResponse",
+    "VerificationRecord",
     "WebhookDelivery",
     "WebhookWithSecret",
     "WebhooksDeleteResponse",

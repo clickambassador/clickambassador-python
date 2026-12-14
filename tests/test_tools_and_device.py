@@ -41,7 +41,7 @@ def test_filters() -> None:
 def test_tool_schemas_offer_dry_run_and_idempotency_only_where_they_apply() -> None:
     by_name = {t["name"]: t["input_schema"]["properties"] for t in tools.anthropic_tools()}
     assert {"dry_run", "idempotency_key"} <= set(by_name["campaigns_publish"])
-    assert "dry_run" not in by_name["campaigns_pause"] and "idempotency_key" in by_name["campaigns_pause"]
+    assert "dry_run" not in by_name["campaigns_refund"] and "idempotency_key" in by_name["campaigns_refund"]
     assert not {"dry_run", "idempotency_key"} & set(by_name["campaigns_list"])
 
 

@@ -17,6 +17,166 @@ class CampaignsProgramConnectCredentialsApiKey(TypedDict):
     apiKey: str
 
 
+class CampaignsTermsUpdateConfigTiersItem(TypedDict):
+    fromViews: int
+    cpmCents: int
+
+
+class CampaignsTermsUpdateConfigMilestonesItem(TypedDict):
+    views: int
+    bonusCents: int
+
+
+class CampaignsTermsUpdateConfigControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    firstClips: NotRequired[int]
+
+
+class CampaignsTermsUpdateConfigControlsItemThen(TypedDict):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    drafts: NotRequired[Literal["required", "not_required"]]
+    views: NotRequired[Literal["auto", "review"]]
+    autoViews: NotRequired[int]
+    holdDays: NotRequired[int]
+    cpmPercent: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+
+
+class CampaignsTermsUpdateConfigControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsTermsUpdateConfigControlsItemWhen]
+    then: CampaignsTermsUpdateConfigControlsItemThen
+
+
+class CampaignsTermsUpdateConfigBoostsItem(TypedDict):
+    name: str
+    startsAt: Union[str, datetime]
+    endsAt: Union[str, datetime]
+    cpmPercent: int
+
+
+class CampaignsTermsUpdateConfigPoolsItem(TypedDict):
+    name: str
+    amountCents: int
+    top: int
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsTermsUpdateConfigCpmBoost(TypedDict):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    perPaidCustomer: int
+    maxPercent: NotRequired[int]
+
+
+class CampaignsTermsUpdateConfigPayout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
+
+
+class CampaignsTermsUpdateConfig(TypedDict):
+    """The terms to change"""
+
+    cpmCents: NotRequired[int]
+    cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    cpmCentsByCountry: NotRequired[Dict[str, int]]
+    countryRateBasis: NotRequired[Literal["profile", "audience"]]
+    tiers: NotRequired[List[CampaignsTermsUpdateConfigTiersItem]]
+    minQualifyingViews: NotRequired[int]
+    publicationBonusCents: NotRequired[int]
+    creatorReferralBonusCents: NotRequired[int]
+    milestones: NotRequired[List[CampaignsTermsUpdateConfigMilestonesItem]]
+    maxPayoutPerPublicationCents: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    viewWindowDays: NotRequired[int]
+    keepUpDays: NotRequired[int]
+    controls: NotRequired[List[CampaignsTermsUpdateConfigControlsItem]]
+    boosts: NotRequired[List[CampaignsTermsUpdateConfigBoostsItem]]
+    pools: NotRequired[List[CampaignsTermsUpdateConfigPoolsItem]]
+    cpmBoost: NotRequired[CampaignsTermsUpdateConfigCpmBoost]
+    payout: NotRequired[CampaignsTermsUpdateConfigPayout]
+
+
+class CampaignsListingUpdateSections(TypedDict):
+    order: NotRequired[
+        List[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ]
+        ]
+    ]
+    hidden: NotRequired[
+        List[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ]
+        ]
+    ]
+
+
+class CampaignsListingUpdateTranslationsValueFaqItem(TypedDict):
+    question: str
+    answer: str
+
+
+class CampaignsListingUpdateTranslationsValue(TypedDict):
+    headline: NotRequired[str]
+    summary: NotRequired[str]
+    highlights: NotRequired[List[str]]
+    faq: NotRequired[List[CampaignsListingUpdateTranslationsValueFaqItem]]
+
+
+class CampaignsListingUpdateGalleryItemVariant2(TypedDict):
+    url: str
+    type: NotRequired[Literal["image", "video"]]
+    caption: NotRequired[str]
+
+
 class CampaignsListingUpdateFaqItem(TypedDict):
     question: str
     answer: str
@@ -40,6 +200,46 @@ class CampaignsCreateEligibility(TypedDict):
     requireVerifiedAccount: NotRequired[bool]
     requireApproval: NotRequired[bool]
     autoApprove: NotRequired[bool]
+    maxActiveCreators: NotRequired[Optional[int]]
+
+
+class CampaignsCreateConfigVariant1ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    firstClips: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant1ControlsItemThen(TypedDict):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    drafts: NotRequired[Literal["required", "not_required"]]
+    views: NotRequired[Literal["auto", "review"]]
+    autoViews: NotRequired[int]
+    holdDays: NotRequired[int]
+    cpmPercent: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant1ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsCreateConfigVariant1ControlsItemWhen]
+    then: CampaignsCreateConfigVariant1ControlsItemThen
 
 
 class CampaignsCreateConfigVariant1Approval(TypedDict):
@@ -60,6 +260,7 @@ class CampaignsCreateConfigVariant1FundingRollingAutoTopUp(TypedDict):
 
     belowCents: int
     amountCents: int
+    maxPerMonthCents: NotRequired[int]
 
 
 class CampaignsCreateConfigVariant1FundingRolling(TypedDict):
@@ -90,9 +291,39 @@ class CampaignsCreateConfigVariant1MilestonesItem(TypedDict):
     bonusCents: int
 
 
+class CampaignsCreateConfigVariant1BoostsItem(TypedDict):
+    name: str
+    startsAt: Union[str, datetime]
+    endsAt: Union[str, datetime]
+    cpmPercent: int
+
+
+class CampaignsCreateConfigVariant1PoolsItem(TypedDict):
+    name: str
+    amountCents: int
+    top: int
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsCreateConfigVariant1CpmBoost(TypedDict):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    perPaidCustomer: int
+    maxPercent: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant1Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
+
+
 class CampaignsCreateConfigVariant1(TypedDict):
     """A clipping campaign: paid per 1,000 verified views"""
 
+    controls: NotRequired[List[CampaignsCreateConfigVariant1ControlsItem]]
     approval: NotRequired[CampaignsCreateConfigVariant1Approval]
     funding: NotRequired[
         Union[
@@ -103,21 +334,61 @@ class CampaignsCreateConfigVariant1(TypedDict):
     ]
     maxSpendPerDayCents: NotRequired[int]
     maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
     cpmCents: NotRequired[int]
     tiers: NotRequired[List[CampaignsCreateConfigVariant1TiersItem]]
     cpmCentsByPlatform: NotRequired[Dict[str, int]]
     cpmCentsByCountry: NotRequired[Dict[str, int]]
+    countryRateBasis: NotRequired[Literal["profile", "audience"]]
     budgetShareByPlatform: NotRequired[Dict[str, int]]
     referralCampaignId: NotRequired[str]
     rights: NotRequired[CampaignsCreateConfigVariant1Rights]
     keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+    minClipsPerWeek: NotRequired[int]
     minQualifyingViews: NotRequired[int]
     maxPayoutPerPublicationCents: NotRequired[int]
     maxPayoutPerCreatorCents: NotRequired[int]
     publicationBonusCents: NotRequired[int]
+    creatorReferralBonusCents: NotRequired[int]
     milestones: NotRequired[List[CampaignsCreateConfigVariant1MilestonesItem]]
+    boosts: NotRequired[List[CampaignsCreateConfigVariant1BoostsItem]]
+    pools: NotRequired[List[CampaignsCreateConfigVariant1PoolsItem]]
+    cpmBoost: NotRequired[CampaignsCreateConfigVariant1CpmBoost]
+    payout: NotRequired[CampaignsCreateConfigVariant1Payout]
     holdDays: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant2ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+
+
+class CampaignsCreateConfigVariant2ControlsItemThen(TypedDict):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    holdDays: NotRequired[int]
+
+
+class CampaignsCreateConfigVariant2ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsCreateConfigVariant2ControlsItemWhen]
+    then: CampaignsCreateConfigVariant2ControlsItemThen
 
 
 class CampaignsCreateConfigVariant2ModelPercent(TypedDict):
@@ -176,6 +447,7 @@ class CampaignsCreateConfigVariant2FundingRollingAutoTopUp(TypedDict):
 
     belowCents: int
     amountCents: int
+    maxPerMonthCents: NotRequired[int]
 
 
 class CampaignsCreateConfigVariant2FundingRolling(TypedDict):
@@ -186,6 +458,13 @@ class CampaignsCreateConfigVariant2FundingRolling(TypedDict):
 
 class CampaignsCreateConfigVariant2FundingPostpaid(TypedDict):
     mode: Literal["postpaid"]
+
+
+class CampaignsCreateConfigVariant2Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
 
 
 class CampaignsCreateConfigVariant2Product(TypedDict):
@@ -200,6 +479,7 @@ class CampaignsCreateConfigVariant2Product(TypedDict):
 class CampaignsCreateConfigVariant2(TypedDict):
     """An ambassador campaign: paid per referred conversion"""
 
+    controls: NotRequired[List[CampaignsCreateConfigVariant2ControlsItem]]
     destinationUrl: NotRequired[str]
     conversionEvent: NotRequired[str]
     model: NotRequired[
@@ -221,9 +501,20 @@ class CampaignsCreateConfigVariant2(TypedDict):
     ]
     maxSpendPerDayCents: NotRequired[int]
     maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
     attributionWindowDays: NotRequired[int]
     holdDays: NotRequired[int]
+    payout: NotRequired[CampaignsCreateConfigVariant2Payout]
     product: NotRequired[CampaignsCreateConfigVariant2Product]
+
+
+class CampaignsCreateBriefAnglesItemVariant1(TypedDict):
+    id: str
+    name: str
+    hooks: NotRequired[List[str]]
+    beats: NotRequired[List[str]]
+    exampleUrls: NotRequired[List[str]]
+    cpmPercent: NotRequired[int]
 
 
 class CampaignsCreateBrief(TypedDict):
@@ -232,9 +523,10 @@ class CampaignsCreateBrief(TypedDict):
     objective: NotRequired[str]
     messaging: NotRequired[str]
     requiredMentions: NotRequired[List[str]]
+    spokenMentions: NotRequired[List[str]]
     hashtags: NotRequired[List[str]]
     prohibitedClaims: NotRequired[List[str]]
-    angles: NotRequired[List[str]]
+    angles: NotRequired[List[Union[CampaignsCreateBriefAnglesItemVariant1, str]]]
     lengthGuidance: NotRequired[str]
     minSeconds: NotRequired[int]
     maxSeconds: NotRequired[int]
@@ -256,6 +548,46 @@ class CampaignsUpdateEligibility(TypedDict):
     requireVerifiedAccount: NotRequired[bool]
     requireApproval: NotRequired[bool]
     autoApprove: NotRequired[bool]
+    maxActiveCreators: NotRequired[Optional[int]]
+
+
+class CampaignsUpdateConfigVariant1ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    firstClips: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant1ControlsItemThen(TypedDict):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    drafts: NotRequired[Literal["required", "not_required"]]
+    views: NotRequired[Literal["auto", "review"]]
+    autoViews: NotRequired[int]
+    holdDays: NotRequired[int]
+    cpmPercent: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant1ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsUpdateConfigVariant1ControlsItemWhen]
+    then: CampaignsUpdateConfigVariant1ControlsItemThen
 
 
 class CampaignsUpdateConfigVariant1Approval(TypedDict):
@@ -276,6 +608,7 @@ class CampaignsUpdateConfigVariant1FundingRollingAutoTopUp(TypedDict):
 
     belowCents: int
     amountCents: int
+    maxPerMonthCents: NotRequired[int]
 
 
 class CampaignsUpdateConfigVariant1FundingRolling(TypedDict):
@@ -306,9 +639,39 @@ class CampaignsUpdateConfigVariant1MilestonesItem(TypedDict):
     bonusCents: int
 
 
+class CampaignsUpdateConfigVariant1BoostsItem(TypedDict):
+    name: str
+    startsAt: Union[str, datetime]
+    endsAt: Union[str, datetime]
+    cpmPercent: int
+
+
+class CampaignsUpdateConfigVariant1PoolsItem(TypedDict):
+    name: str
+    amountCents: int
+    top: int
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsUpdateConfigVariant1CpmBoost(TypedDict):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    perPaidCustomer: int
+    maxPercent: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant1Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
+
+
 class CampaignsUpdateConfigVariant1(TypedDict):
     """A clipping campaign: paid per 1,000 verified views"""
 
+    controls: NotRequired[List[CampaignsUpdateConfigVariant1ControlsItem]]
     approval: NotRequired[CampaignsUpdateConfigVariant1Approval]
     funding: NotRequired[
         Union[
@@ -319,21 +682,61 @@ class CampaignsUpdateConfigVariant1(TypedDict):
     ]
     maxSpendPerDayCents: NotRequired[int]
     maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
     cpmCents: NotRequired[int]
     tiers: NotRequired[List[CampaignsUpdateConfigVariant1TiersItem]]
     cpmCentsByPlatform: NotRequired[Dict[str, int]]
     cpmCentsByCountry: NotRequired[Dict[str, int]]
+    countryRateBasis: NotRequired[Literal["profile", "audience"]]
     budgetShareByPlatform: NotRequired[Dict[str, int]]
     referralCampaignId: NotRequired[str]
     rights: NotRequired[CampaignsUpdateConfigVariant1Rights]
     keepUpDays: NotRequired[int]
     viewWindowDays: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+    minClipsPerWeek: NotRequired[int]
     minQualifyingViews: NotRequired[int]
     maxPayoutPerPublicationCents: NotRequired[int]
     maxPayoutPerCreatorCents: NotRequired[int]
     publicationBonusCents: NotRequired[int]
+    creatorReferralBonusCents: NotRequired[int]
     milestones: NotRequired[List[CampaignsUpdateConfigVariant1MilestonesItem]]
+    boosts: NotRequired[List[CampaignsUpdateConfigVariant1BoostsItem]]
+    pools: NotRequired[List[CampaignsUpdateConfigVariant1PoolsItem]]
+    cpmBoost: NotRequired[CampaignsUpdateConfigVariant1CpmBoost]
+    payout: NotRequired[CampaignsUpdateConfigVariant1Payout]
     holdDays: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant2ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+
+
+class CampaignsUpdateConfigVariant2ControlsItemThen(TypedDict):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    holdDays: NotRequired[int]
+
+
+class CampaignsUpdateConfigVariant2ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsUpdateConfigVariant2ControlsItemWhen]
+    then: CampaignsUpdateConfigVariant2ControlsItemThen
 
 
 class CampaignsUpdateConfigVariant2ModelPercent(TypedDict):
@@ -392,6 +795,7 @@ class CampaignsUpdateConfigVariant2FundingRollingAutoTopUp(TypedDict):
 
     belowCents: int
     amountCents: int
+    maxPerMonthCents: NotRequired[int]
 
 
 class CampaignsUpdateConfigVariant2FundingRolling(TypedDict):
@@ -402,6 +806,13 @@ class CampaignsUpdateConfigVariant2FundingRolling(TypedDict):
 
 class CampaignsUpdateConfigVariant2FundingPostpaid(TypedDict):
     mode: Literal["postpaid"]
+
+
+class CampaignsUpdateConfigVariant2Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
 
 
 class CampaignsUpdateConfigVariant2Product(TypedDict):
@@ -416,6 +827,7 @@ class CampaignsUpdateConfigVariant2Product(TypedDict):
 class CampaignsUpdateConfigVariant2(TypedDict):
     """An ambassador campaign: paid per referred conversion"""
 
+    controls: NotRequired[List[CampaignsUpdateConfigVariant2ControlsItem]]
     destinationUrl: NotRequired[str]
     conversionEvent: NotRequired[str]
     model: NotRequired[
@@ -437,9 +849,20 @@ class CampaignsUpdateConfigVariant2(TypedDict):
     ]
     maxSpendPerDayCents: NotRequired[int]
     maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
     attributionWindowDays: NotRequired[int]
     holdDays: NotRequired[int]
+    payout: NotRequired[CampaignsUpdateConfigVariant2Payout]
     product: NotRequired[CampaignsUpdateConfigVariant2Product]
+
+
+class CampaignsUpdateBriefAnglesItemVariant1(TypedDict):
+    id: str
+    name: str
+    hooks: NotRequired[List[str]]
+    beats: NotRequired[List[str]]
+    exampleUrls: NotRequired[List[str]]
+    cpmPercent: NotRequired[int]
 
 
 class CampaignsUpdateBrief(TypedDict):
@@ -448,9 +871,10 @@ class CampaignsUpdateBrief(TypedDict):
     objective: NotRequired[str]
     messaging: NotRequired[str]
     requiredMentions: NotRequired[List[str]]
+    spokenMentions: NotRequired[List[str]]
     hashtags: NotRequired[List[str]]
     prohibitedClaims: NotRequired[List[str]]
-    angles: NotRequired[List[str]]
+    angles: NotRequired[List[Union[CampaignsUpdateBriefAnglesItemVariant1, str]]]
     lengthGuidance: NotRequired[str]
     minSeconds: NotRequired[int]
     maxSeconds: NotRequired[int]
@@ -460,6 +884,438 @@ class CampaignsUpdateBrief(TypedDict):
     disclosure: NotRequired[str]
     publicationInstructions: NotRequired[str]
     exampleUrls: NotRequired[List[str]]
+
+
+class CampaignsDiffEligibility(TypedDict):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: NotRequired[List[str]]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    minFollowers: NotRequired[Optional[int]]
+    categories: NotRequired[List[str]]
+    requireVerifiedAccount: NotRequired[bool]
+    requireApproval: NotRequired[bool]
+    autoApprove: NotRequired[bool]
+    maxActiveCreators: NotRequired[Optional[int]]
+
+
+class CampaignsDiffConfigVariant1ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+    platforms: NotRequired[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]]]
+    firstClips: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1ControlsItemThen(TypedDict):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    drafts: NotRequired[Literal["required", "not_required"]]
+    views: NotRequired[Literal["auto", "review"]]
+    autoViews: NotRequired[int]
+    holdDays: NotRequired[int]
+    cpmPercent: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsDiffConfigVariant1ControlsItemWhen]
+    then: CampaignsDiffConfigVariant1ControlsItemThen
+
+
+class CampaignsDiffConfigVariant1Approval(TypedDict):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: NotRequired[Literal["off", "audition", "first_post", "every_post"]]
+    maxRevisions: NotRequired[int]
+    sampleFeeCents: NotRequired[int]
+    slaHours: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsDiffConfigVariant1FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+    maxPerMonthCents: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+    autoTopUp: NotRequired[CampaignsDiffConfigVariant1FundingRollingAutoTopUp]
+
+
+class CampaignsDiffConfigVariant1FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
+
+
+class CampaignsDiffConfigVariant1TiersItem(TypedDict):
+    fromViews: int
+    cpmCents: int
+
+
+class CampaignsDiffConfigVariant1Rights(TypedDict):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organicRepost: NotRequired[bool]
+    paidAds: NotRequired[bool]
+    durationDays: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1MilestonesItem(TypedDict):
+    views: int
+    bonusCents: int
+
+
+class CampaignsDiffConfigVariant1BoostsItem(TypedDict):
+    name: str
+    startsAt: Union[str, datetime]
+    endsAt: Union[str, datetime]
+    cpmPercent: int
+
+
+class CampaignsDiffConfigVariant1PoolsItem(TypedDict):
+    name: str
+    amountCents: int
+    top: int
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsDiffConfigVariant1CpmBoost(TypedDict):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    perPaidCustomer: int
+    maxPercent: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant1(TypedDict):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    controls: NotRequired[List[CampaignsDiffConfigVariant1ControlsItem]]
+    approval: NotRequired[CampaignsDiffConfigVariant1Approval]
+    funding: NotRequired[
+        Union[
+            CampaignsDiffConfigVariant1FundingEscrow, CampaignsDiffConfigVariant1FundingRolling, CampaignsDiffConfigVariant1FundingPostpaid
+        ]
+    ]
+    maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
+    cpmCents: NotRequired[int]
+    tiers: NotRequired[List[CampaignsDiffConfigVariant1TiersItem]]
+    cpmCentsByPlatform: NotRequired[Dict[str, int]]
+    cpmCentsByCountry: NotRequired[Dict[str, int]]
+    countryRateBasis: NotRequired[Literal["profile", "audience"]]
+    budgetShareByPlatform: NotRequired[Dict[str, int]]
+    referralCampaignId: NotRequired[str]
+    rights: NotRequired[CampaignsDiffConfigVariant1Rights]
+    keepUpDays: NotRequired[int]
+    viewWindowDays: NotRequired[int]
+    maxClipsPerDay: NotRequired[int]
+    minClipsPerWeek: NotRequired[int]
+    minQualifyingViews: NotRequired[int]
+    maxPayoutPerPublicationCents: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    publicationBonusCents: NotRequired[int]
+    creatorReferralBonusCents: NotRequired[int]
+    milestones: NotRequired[List[CampaignsDiffConfigVariant1MilestonesItem]]
+    boosts: NotRequired[List[CampaignsDiffConfigVariant1BoostsItem]]
+    pools: NotRequired[List[CampaignsDiffConfigVariant1PoolsItem]]
+    cpmBoost: NotRequired[CampaignsDiffConfigVariant1CpmBoost]
+    payout: NotRequired[CampaignsDiffConfigVariant1Payout]
+    holdDays: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant2ControlsItemWhen(TypedDict):
+    """Every condition given must hold; none given: everyone"""
+
+    minLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    maxLevel: NotRequired[Literal["new", "rising", "pro", "top"]]
+    minFollowers: NotRequired[int]
+    maxFollowers: NotRequired[int]
+    verifiedAudience: NotRequired[bool]
+    countries: NotRequired[List[str]]
+    notCountries: NotRequired[List[str]]
+    audienceCountry: NotRequired[str]
+    minAudiencePercent: NotRequired[int]
+    minVerifiedViews: NotRequired[int]
+    minCompleted: NotRequired[int]
+    minApprovalRate: NotRequired[int]
+    minRating: NotRequired[float]
+
+
+class CampaignsDiffConfigVariant2ControlsItemThen(TypedDict):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: NotRequired[Literal["approve", "review", "reject"]]
+    holdDays: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant2ControlsItem(TypedDict):
+    name: NotRequired[str]
+    when: NotRequired[CampaignsDiffConfigVariant2ControlsItemWhen]
+    then: CampaignsDiffConfigVariant2ControlsItemThen
+
+
+class CampaignsDiffConfigVariant2ModelPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsDiffConfigVariant2ModelFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsDiffConfigVariant2ModelRecurring(TypedDict):
+    type: Literal["recurring"]
+    rateBps: int
+    durationMonths: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant2ModelTieredTiersItem(TypedDict):
+    fromConversions: int
+    amountCents: int
+
+
+class CampaignsDiffConfigVariant2ModelTiered(TypedDict):
+    type: Literal["tiered"]
+    tiers: List[CampaignsDiffConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignsDiffConfigVariant2ModelLead(TypedDict):
+    type: Literal["lead"]
+    amountCents: int
+
+
+class CampaignsDiffConfigVariant2ModelHybridCommissionPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class CampaignsDiffConfigVariant2ModelHybridCommissionFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class CampaignsDiffConfigVariant2ModelHybrid(TypedDict):
+    type: Literal["hybrid"]
+    activityAmountCents: int
+    commission: Union[CampaignsDiffConfigVariant2ModelHybridCommissionPercent, CampaignsDiffConfigVariant2ModelHybridCommissionFixed]
+
+
+class CampaignsDiffConfigVariant2FundingEscrow(TypedDict):
+    mode: Literal["escrow"]
+
+
+class CampaignsDiffConfigVariant2FundingRollingAutoTopUp(TypedDict):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    belowCents: int
+    amountCents: int
+    maxPerMonthCents: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant2FundingRolling(TypedDict):
+    mode: Literal["rolling"]
+    minFloatCents: int
+    autoTopUp: NotRequired[CampaignsDiffConfigVariant2FundingRollingAutoTopUp]
+
+
+class CampaignsDiffConfigVariant2FundingPostpaid(TypedDict):
+    mode: Literal["postpaid"]
+
+
+class CampaignsDiffConfigVariant2Payout(TypedDict):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: NotRequired[Literal["weekly", "biweekly", "monthly"]]
+    minimumCents: NotRequired[int]
+
+
+class CampaignsDiffConfigVariant2Product(TypedDict):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: NotRequired[str]
+    targetAudience: NotRequired[str]
+    url: NotRequired[str]
+
+
+class CampaignsDiffConfigVariant2(TypedDict):
+    """An ambassador campaign: paid per referred conversion"""
+
+    controls: NotRequired[List[CampaignsDiffConfigVariant2ControlsItem]]
+    destinationUrl: NotRequired[str]
+    conversionEvent: NotRequired[str]
+    model: NotRequired[
+        Union[
+            CampaignsDiffConfigVariant2ModelPercent,
+            CampaignsDiffConfigVariant2ModelFixed,
+            CampaignsDiffConfigVariant2ModelRecurring,
+            CampaignsDiffConfigVariant2ModelTiered,
+            CampaignsDiffConfigVariant2ModelLead,
+            CampaignsDiffConfigVariant2ModelHybrid,
+        ]
+    ]
+    funding: NotRequired[
+        Union[
+            CampaignsDiffConfigVariant2FundingEscrow, CampaignsDiffConfigVariant2FundingRolling, CampaignsDiffConfigVariant2FundingPostpaid
+        ]
+    ]
+    maxSpendPerDayCents: NotRequired[int]
+    maxSpendPerWeekCents: NotRequired[int]
+    onBudgetExhausted: NotRequired[Literal["pause", "end"]]
+    attributionWindowDays: NotRequired[int]
+    holdDays: NotRequired[int]
+    payout: NotRequired[CampaignsDiffConfigVariant2Payout]
+    product: NotRequired[CampaignsDiffConfigVariant2Product]
+
+
+class CampaignsDiffBriefAnglesItemVariant1(TypedDict):
+    id: str
+    name: str
+    hooks: NotRequired[List[str]]
+    beats: NotRequired[List[str]]
+    exampleUrls: NotRequired[List[str]]
+    cpmPercent: NotRequired[int]
+
+
+class CampaignsDiffBrief(TypedDict):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: NotRequired[str]
+    messaging: NotRequired[str]
+    requiredMentions: NotRequired[List[str]]
+    spokenMentions: NotRequired[List[str]]
+    hashtags: NotRequired[List[str]]
+    prohibitedClaims: NotRequired[List[str]]
+    angles: NotRequired[List[Union[CampaignsDiffBriefAnglesItemVariant1, str]]]
+    lengthGuidance: NotRequired[str]
+    minSeconds: NotRequired[int]
+    maxSeconds: NotRequired[int]
+    aspectRatio: NotRequired[Literal["9:16", "16:9", "1:1", "4:5"]]
+    editingRequirements: NotRequired[str]
+    platformNotes: NotRequired[Dict[str, str]]
+    disclosure: NotRequired[str]
+    publicationInstructions: NotRequired[str]
+    exampleUrls: NotRequired[List[str]]
+
+
+class CampaignsDiffListingSections(TypedDict):
+    order: NotRequired[
+        List[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ]
+        ]
+    ]
+    hidden: NotRequired[
+        List[
+            Literal[
+                "stats",
+                "about",
+                "gallery",
+                "clips",
+                "offer",
+                "pay",
+                "calculator",
+                "perks",
+                "brief",
+                "eligibility",
+                "questions",
+                "faq",
+                "dates",
+            ]
+        ]
+    ]
+
+
+class CampaignsDiffListingTranslationsValueFaqItem(TypedDict):
+    question: str
+    answer: str
+
+
+class CampaignsDiffListingTranslationsValue(TypedDict):
+    headline: NotRequired[str]
+    summary: NotRequired[str]
+    highlights: NotRequired[List[str]]
+    faq: NotRequired[List[CampaignsDiffListingTranslationsValueFaqItem]]
+
+
+class CampaignsDiffListingGalleryItemVariant2(TypedDict):
+    url: str
+    type: NotRequired[Literal["image", "video"]]
+    caption: NotRequired[str]
+
+
+class CampaignsDiffListingFaqItem(TypedDict):
+    question: str
+    answer: str
+
+
+class CampaignsDiffListingQuestionsItem(TypedDict):
+    id: str
+    label: str
+    type: Literal["short_text", "long_text", "single_choice", "link", "file"]
+    options: NotRequired[List[str]]
+    required: NotRequired[bool]
+
+
+class CampaignsDiffListing(TypedDict):
+    """The whole listing, as campaigns.listing.update takes it"""
+
+    sections: NotRequired[CampaignsDiffListingSections]
+    language: NotRequired[str]
+    translations: NotRequired[Dict[str, CampaignsDiffListingTranslationsValue]]
+    coverUrl: NotRequired[str]
+    gallery: NotRequired[List[Union[str, CampaignsDiffListingGalleryItemVariant2]]]
+    liveStats: NotRequired[List[Literal["creators", "clips", "paid"]]]
+    highlights: NotRequired[List[str]]
+    faq: NotRequired[List[CampaignsDiffListingFaqItem]]
+    questions: NotRequired[List[CampaignsDiffListingQuestionsItem]]
+    welcomeMessage: NotRequired[str]
+    perks: NotRequired[List[str]]
 
 
 class ParticipationsTermsSetTermsVariant1TiersItem(TypedDict):
@@ -535,6 +1391,79 @@ class ParticipationsTermsSetTermsVariant2(TypedDict):
     ]
 
 
+class ParticipationsApproveTermsVariant1TiersItem(TypedDict):
+    fromViews: int
+    cpmCents: int
+
+
+class ParticipationsApproveTermsVariant1(TypedDict):
+    cpmCents: NotRequired[int]
+    tiers: NotRequired[List[ParticipationsApproveTermsVariant1TiersItem]]
+    maxPayoutPerPublicationCents: NotRequired[int]
+    maxPayoutPerCreatorCents: NotRequired[int]
+    publicationBonusCents: NotRequired[int]
+
+
+class ParticipationsApproveTermsVariant2ModelPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class ParticipationsApproveTermsVariant2ModelFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class ParticipationsApproveTermsVariant2ModelRecurring(TypedDict):
+    type: Literal["recurring"]
+    rateBps: int
+    durationMonths: NotRequired[int]
+
+
+class ParticipationsApproveTermsVariant2ModelTieredTiersItem(TypedDict):
+    fromConversions: int
+    amountCents: int
+
+
+class ParticipationsApproveTermsVariant2ModelTiered(TypedDict):
+    type: Literal["tiered"]
+    tiers: List[ParticipationsApproveTermsVariant2ModelTieredTiersItem]
+
+
+class ParticipationsApproveTermsVariant2ModelLead(TypedDict):
+    type: Literal["lead"]
+    amountCents: int
+
+
+class ParticipationsApproveTermsVariant2ModelHybridCommissionPercent(TypedDict):
+    type: Literal["percent"]
+    rateBps: int
+
+
+class ParticipationsApproveTermsVariant2ModelHybridCommissionFixed(TypedDict):
+    type: Literal["fixed"]
+    amountCents: int
+
+
+class ParticipationsApproveTermsVariant2ModelHybrid(TypedDict):
+    type: Literal["hybrid"]
+    activityAmountCents: int
+    commission: Union[
+        ParticipationsApproveTermsVariant2ModelHybridCommissionPercent, ParticipationsApproveTermsVariant2ModelHybridCommissionFixed
+    ]
+
+
+class ParticipationsApproveTermsVariant2(TypedDict):
+    model: Union[
+        ParticipationsApproveTermsVariant2ModelPercent,
+        ParticipationsApproveTermsVariant2ModelFixed,
+        ParticipationsApproveTermsVariant2ModelRecurring,
+        ParticipationsApproveTermsVariant2ModelTiered,
+        ParticipationsApproveTermsVariant2ModelLead,
+        ParticipationsApproveTermsVariant2ModelHybrid,
+    ]
+
+
 class InvitationsCreateTargetCreators(TypedDict):
     kind: Literal["creators"]
     creatorIds: List[str]
@@ -584,6 +1513,18 @@ class InvitationsCreateTargetOpen(TypedDict):
     kind: Literal["open"]
 
 
+class InvitationsCreateStepsItem(TypedDict):
+    afterDays: int
+    message: NotRequired[str]
+
+
+class InvitationsCreateVariantB(TypedDict):
+    """A second subject and/or first message. Recipients alternate between the two, so each half gets one; not for open links or handles"""
+
+    subject: NotRequired[str]
+    message: NotRequired[str]
+
+
 class DraftsApproveCommentsItem(TypedDict):
     atSeconds: NotRequired[float]
     text: str
@@ -602,6 +1543,12 @@ class DraftsRejectCommentsItem(TypedDict):
 class DraftsBulkReviewCommentsItem(TypedDict):
     atSeconds: NotRequired[float]
     text: str
+
+
+class CreatorFieldsSetDefinitionsItem(TypedDict):
+    id: NotRequired[str]
+    label: str
+    type: Literal["text", "number", "date"]
 
 
 class AutomationRuleConfigParam(TypedDict):
@@ -659,6 +1606,71 @@ class OrganizationPageUpdateSocialLinksItem(TypedDict):
     url: str
 
 
+class OrganizationPageUpdateSections(TypedDict):
+    order: NotRequired[
+        List[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"]]
+    ]
+    hidden: NotRequired[
+        List[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"]]
+    ]
+
+
+class OrganizationPageUpdateValuesItem(TypedDict):
+    icon: Literal["dollar", "bolt", "clock", "shield", "heart", "star", "users", "chart", "message", "globe"]
+    title: str
+    text: str
+
+
+class OrganizationPageUpdateFaqItem(TypedDict):
+    question: str
+    answer: str
+
+
+class OrganizationPageUpdateGalleryItem(TypedDict):
+    type: NotRequired[Literal["image", "video"]]
+    url: str
+    caption: NotRequired[str]
+
+
+class OrganizationPageUpdatePressItem(TypedDict):
+    name: str
+    url: str
+    logoUrl: NotRequired[str]
+
+
+class OrganizationPageUpdateContactItem(TypedDict):
+    label: str
+    value: str
+
+
+class OrganizationPageUpdateTheme(TypedDict):
+    buttons: NotRequired[Literal["rounded", "pill", "square"]]
+    headings: NotRequired[Literal["heavy", "medium", "caps"]]
+
+
+class OrganizationPageUpdateCoverFocus(TypedDict):
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+
+    x: int
+    y: int
+
+
+class OrganizationPageUpdateSeo(TypedDict):
+    title: NotRequired[str]
+    description: NotRequired[str]
+    imageUrl: NotRequired[str]
+    noindex: NotRequired[bool]
+
+
+class OrganizationPageUpdateGuidelines(TypedDict):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: NotRequired[List[str]]
+    donts: NotRequired[List[str]]
+    approvedClaims: NotRequired[List[str]]
+    bannedClaims: NotRequired[List[str]]
+
+
 class OrganizationCampaignDefaultsUpdateEligibility(TypedDict):
     countries: NotRequired[List[str]]
     minFollowers: NotRequired[int]
@@ -703,16 +1715,27 @@ class CreatorNotificationPreferencesUpdatePreferencesValue(TypedDict):
 __all__ = [
     "AutomationRuleConfigParam",
     "CampaignsCreateBrief",
+    "CampaignsCreateBriefAnglesItemVariant1",
     "CampaignsCreateConfigVariant1",
     "CampaignsCreateConfigVariant1Approval",
+    "CampaignsCreateConfigVariant1BoostsItem",
+    "CampaignsCreateConfigVariant1ControlsItem",
+    "CampaignsCreateConfigVariant1ControlsItemThen",
+    "CampaignsCreateConfigVariant1ControlsItemWhen",
+    "CampaignsCreateConfigVariant1CpmBoost",
     "CampaignsCreateConfigVariant1FundingEscrow",
     "CampaignsCreateConfigVariant1FundingPostpaid",
     "CampaignsCreateConfigVariant1FundingRolling",
     "CampaignsCreateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsCreateConfigVariant1MilestonesItem",
+    "CampaignsCreateConfigVariant1Payout",
+    "CampaignsCreateConfigVariant1PoolsItem",
     "CampaignsCreateConfigVariant1Rights",
     "CampaignsCreateConfigVariant1TiersItem",
     "CampaignsCreateConfigVariant2",
+    "CampaignsCreateConfigVariant2ControlsItem",
+    "CampaignsCreateConfigVariant2ControlsItemThen",
+    "CampaignsCreateConfigVariant2ControlsItemWhen",
     "CampaignsCreateConfigVariant2FundingEscrow",
     "CampaignsCreateConfigVariant2FundingPostpaid",
     "CampaignsCreateConfigVariant2FundingRolling",
@@ -726,23 +1749,94 @@ __all__ = [
     "CampaignsCreateConfigVariant2ModelRecurring",
     "CampaignsCreateConfigVariant2ModelTiered",
     "CampaignsCreateConfigVariant2ModelTieredTiersItem",
+    "CampaignsCreateConfigVariant2Payout",
     "CampaignsCreateConfigVariant2Product",
     "CampaignsCreateEligibility",
+    "CampaignsDiffBrief",
+    "CampaignsDiffBriefAnglesItemVariant1",
+    "CampaignsDiffConfigVariant1",
+    "CampaignsDiffConfigVariant1Approval",
+    "CampaignsDiffConfigVariant1BoostsItem",
+    "CampaignsDiffConfigVariant1ControlsItem",
+    "CampaignsDiffConfigVariant1ControlsItemThen",
+    "CampaignsDiffConfigVariant1ControlsItemWhen",
+    "CampaignsDiffConfigVariant1CpmBoost",
+    "CampaignsDiffConfigVariant1FundingEscrow",
+    "CampaignsDiffConfigVariant1FundingPostpaid",
+    "CampaignsDiffConfigVariant1FundingRolling",
+    "CampaignsDiffConfigVariant1FundingRollingAutoTopUp",
+    "CampaignsDiffConfigVariant1MilestonesItem",
+    "CampaignsDiffConfigVariant1Payout",
+    "CampaignsDiffConfigVariant1PoolsItem",
+    "CampaignsDiffConfigVariant1Rights",
+    "CampaignsDiffConfigVariant1TiersItem",
+    "CampaignsDiffConfigVariant2",
+    "CampaignsDiffConfigVariant2ControlsItem",
+    "CampaignsDiffConfigVariant2ControlsItemThen",
+    "CampaignsDiffConfigVariant2ControlsItemWhen",
+    "CampaignsDiffConfigVariant2FundingEscrow",
+    "CampaignsDiffConfigVariant2FundingPostpaid",
+    "CampaignsDiffConfigVariant2FundingRolling",
+    "CampaignsDiffConfigVariant2FundingRollingAutoTopUp",
+    "CampaignsDiffConfigVariant2ModelFixed",
+    "CampaignsDiffConfigVariant2ModelHybrid",
+    "CampaignsDiffConfigVariant2ModelHybridCommissionFixed",
+    "CampaignsDiffConfigVariant2ModelHybridCommissionPercent",
+    "CampaignsDiffConfigVariant2ModelLead",
+    "CampaignsDiffConfigVariant2ModelPercent",
+    "CampaignsDiffConfigVariant2ModelRecurring",
+    "CampaignsDiffConfigVariant2ModelTiered",
+    "CampaignsDiffConfigVariant2ModelTieredTiersItem",
+    "CampaignsDiffConfigVariant2Payout",
+    "CampaignsDiffConfigVariant2Product",
+    "CampaignsDiffEligibility",
+    "CampaignsDiffListing",
+    "CampaignsDiffListingFaqItem",
+    "CampaignsDiffListingGalleryItemVariant2",
+    "CampaignsDiffListingQuestionsItem",
+    "CampaignsDiffListingSections",
+    "CampaignsDiffListingTranslationsValue",
+    "CampaignsDiffListingTranslationsValueFaqItem",
     "CampaignsListingUpdateFaqItem",
+    "CampaignsListingUpdateGalleryItemVariant2",
     "CampaignsListingUpdateQuestionsItem",
+    "CampaignsListingUpdateSections",
+    "CampaignsListingUpdateTranslationsValue",
+    "CampaignsListingUpdateTranslationsValueFaqItem",
     "CampaignsProgramConnectCredentialsApiKey",
     "CampaignsProgramConnectCredentialsProductLink",
+    "CampaignsTermsUpdateConfig",
+    "CampaignsTermsUpdateConfigBoostsItem",
+    "CampaignsTermsUpdateConfigControlsItem",
+    "CampaignsTermsUpdateConfigControlsItemThen",
+    "CampaignsTermsUpdateConfigControlsItemWhen",
+    "CampaignsTermsUpdateConfigCpmBoost",
+    "CampaignsTermsUpdateConfigMilestonesItem",
+    "CampaignsTermsUpdateConfigPayout",
+    "CampaignsTermsUpdateConfigPoolsItem",
+    "CampaignsTermsUpdateConfigTiersItem",
     "CampaignsUpdateBrief",
+    "CampaignsUpdateBriefAnglesItemVariant1",
     "CampaignsUpdateConfigVariant1",
     "CampaignsUpdateConfigVariant1Approval",
+    "CampaignsUpdateConfigVariant1BoostsItem",
+    "CampaignsUpdateConfigVariant1ControlsItem",
+    "CampaignsUpdateConfigVariant1ControlsItemThen",
+    "CampaignsUpdateConfigVariant1ControlsItemWhen",
+    "CampaignsUpdateConfigVariant1CpmBoost",
     "CampaignsUpdateConfigVariant1FundingEscrow",
     "CampaignsUpdateConfigVariant1FundingPostpaid",
     "CampaignsUpdateConfigVariant1FundingRolling",
     "CampaignsUpdateConfigVariant1FundingRollingAutoTopUp",
     "CampaignsUpdateConfigVariant1MilestonesItem",
+    "CampaignsUpdateConfigVariant1Payout",
+    "CampaignsUpdateConfigVariant1PoolsItem",
     "CampaignsUpdateConfigVariant1Rights",
     "CampaignsUpdateConfigVariant1TiersItem",
     "CampaignsUpdateConfigVariant2",
+    "CampaignsUpdateConfigVariant2ControlsItem",
+    "CampaignsUpdateConfigVariant2ControlsItemThen",
+    "CampaignsUpdateConfigVariant2ControlsItemWhen",
     "CampaignsUpdateConfigVariant2FundingEscrow",
     "CampaignsUpdateConfigVariant2FundingPostpaid",
     "CampaignsUpdateConfigVariant2FundingRolling",
@@ -756,16 +1850,19 @@ __all__ = [
     "CampaignsUpdateConfigVariant2ModelRecurring",
     "CampaignsUpdateConfigVariant2ModelTiered",
     "CampaignsUpdateConfigVariant2ModelTieredTiersItem",
+    "CampaignsUpdateConfigVariant2Payout",
     "CampaignsUpdateConfigVariant2Product",
     "CampaignsUpdateEligibility",
     "ConversationsStartSubjectDirect",
     "ConversationsStartSubjectVariant2",
+    "CreatorFieldsSetDefinitionsItem",
     "CreatorMessagesSendAttachmentsItem",
     "CreatorNotificationPreferencesUpdatePreferencesValue",
     "DraftsApproveCommentsItem",
     "DraftsBulkReviewCommentsItem",
     "DraftsRejectCommentsItem",
     "DraftsRequestChangesCommentsItem",
+    "InvitationsCreateStepsItem",
     "InvitationsCreateTargetCampaign",
     "InvitationsCreateTargetCreators",
     "InvitationsCreateTargetEmail",
@@ -774,11 +1871,34 @@ __all__ = [
     "InvitationsCreateTargetHandlesHandlesItem",
     "InvitationsCreateTargetList",
     "InvitationsCreateTargetOpen",
+    "InvitationsCreateVariantB",
     "MessagesSendAttachmentsItem",
     "OrganizationCampaignDefaultsUpdateEligibility",
+    "OrganizationPageUpdateContactItem",
+    "OrganizationPageUpdateCoverFocus",
+    "OrganizationPageUpdateFaqItem",
+    "OrganizationPageUpdateGalleryItem",
+    "OrganizationPageUpdateGuidelines",
+    "OrganizationPageUpdatePressItem",
+    "OrganizationPageUpdateSections",
+    "OrganizationPageUpdateSeo",
     "OrganizationPageUpdateSocialLinksItem",
+    "OrganizationPageUpdateTheme",
+    "OrganizationPageUpdateValuesItem",
     "PackagesCreateTiersItem",
     "PackagesUpdateTiersItem",
+    "ParticipationsApproveTermsVariant1",
+    "ParticipationsApproveTermsVariant1TiersItem",
+    "ParticipationsApproveTermsVariant2",
+    "ParticipationsApproveTermsVariant2ModelFixed",
+    "ParticipationsApproveTermsVariant2ModelHybrid",
+    "ParticipationsApproveTermsVariant2ModelHybridCommissionFixed",
+    "ParticipationsApproveTermsVariant2ModelHybridCommissionPercent",
+    "ParticipationsApproveTermsVariant2ModelLead",
+    "ParticipationsApproveTermsVariant2ModelPercent",
+    "ParticipationsApproveTermsVariant2ModelRecurring",
+    "ParticipationsApproveTermsVariant2ModelTiered",
+    "ParticipationsApproveTermsVariant2ModelTieredTiersItem",
     "ParticipationsTermsSetTermsVariant1",
     "ParticipationsTermsSetTermsVariant1TiersItem",
     "ParticipationsTermsSetTermsVariant2",

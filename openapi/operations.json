@@ -184,7 +184,24 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "campaigns.diff",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/diff",
+      "summary": "Compare a campaign document with the live campaign, changing nothing",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -218,7 +235,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -256,6 +273,57 @@
       "public": false
     },
     {
+      "id": "campaigns.terms.update",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/terms",
+      "summary": "Change the rates and caps of a published clipping campaign",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "campaigns.terms.list",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:read",
+      "method": "GET",
+      "path": "/api/v1/campaigns/{id}/terms",
+      "summary": "Every version of a campaign's money terms",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "campaigns.referral.link",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/referral",
+      "summary": "Merge a running clipping campaign and a referral program into one deal",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
       "id": "campaigns.resume",
       "audience": "business",
       "area": "campaigns",
@@ -269,7 +337,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -286,7 +354,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -296,14 +364,31 @@
       "scope": "campaigns:write",
       "method": "POST",
       "path": "/api/v1/campaigns/{id}/cancel",
-      "summary": "Cancel a campaign",
+      "summary": "Cancel a campaign, optionally refunding its unspent budget at once",
       "flags": {
         "mutates": true,
         "idempotent": true,
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "campaigns.clone",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "campaigns:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/clone",
+      "summary": "Copy a campaign into a new draft",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -320,7 +405,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -354,7 +439,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -473,7 +558,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -490,7 +575,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -507,7 +592,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -524,7 +609,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -541,7 +626,24 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "participations.shortlist.set",
+      "audience": "business",
+      "area": "participations",
+      "scope": "participations:write",
+      "method": "PUT",
+      "path": "/api/v1/participations/{id}/shortlist",
+      "summary": "Shortlist an application, or take it off the shortlist",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -558,7 +660,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -575,7 +677,7 @@
         "destructive": false,
         "moneyMovement": true
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -593,6 +695,57 @@
         "moneyMovement": true
       },
       "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rate_cards.list",
+      "audience": "business",
+      "area": "rate_cards",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/rate-cards",
+      "summary": "The organization's saved rate cards",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "rate_cards.save",
+      "audience": "business",
+      "area": "rate_cards",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/rate-cards/{rateCardId}",
+      "summary": "Add or replace a saved rate card",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "rate_cards.delete",
+      "audience": "business",
+      "area": "rate_cards",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/rate-cards/{rateCardId}",
+      "summary": "Delete a saved rate card",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -626,7 +779,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -643,7 +796,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -657,6 +810,23 @@
       "flags": {
         "mutates": true,
         "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "invitations.stats",
+      "audience": "business",
+      "area": "invitations",
+      "scope": "invitations:read",
+      "method": "GET",
+      "path": "/api/v1/invitations/stats",
+      "summary": "Counts per send, per variant and per step of a campaign's invitations",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
         "destructive": false,
         "moneyMovement": false
       },
@@ -711,7 +881,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -728,7 +898,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -745,7 +915,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -762,7 +932,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -783,6 +953,57 @@
       "public": false
     },
     {
+      "id": "publications.by_angle",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/publications/by-angle",
+      "summary": "A campaign's verified clips totalled by angle",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.ad_codes.list",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:read",
+      "method": "GET",
+      "path": "/api/v1/publications/ad-codes",
+      "summary": "The status board of ad codes",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "publications.ad_code.mark_used",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:write",
+      "method": "PUT",
+      "path": "/api/v1/publications/{id}/ad-code/used",
+      "summary": "Mark a clip's ad code as used, or take the mark back",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
       "id": "publications.review",
       "audience": "business",
       "area": "publications",
@@ -796,7 +1017,7 @@
         "destructive": false,
         "moneyMovement": true
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -817,6 +1038,23 @@
       "public": false
     },
     {
+      "id": "publications.views.approve",
+      "audience": "business",
+      "area": "publications",
+      "scope": "publications:write",
+      "method": "POST",
+      "path": "/api/v1/publications/{id}/views/approve",
+      "summary": "Approve a clip's views so they earn",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
       "id": "publications.metrics.record",
       "audience": "business",
       "area": "publications",
@@ -830,7 +1068,7 @@
         "destructive": false,
         "moneyMovement": true
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -953,6 +1191,23 @@
       "public": false
     },
     {
+      "id": "campaigns.budget.lower",
+      "audience": "business",
+      "area": "campaigns",
+      "scope": "finance:write",
+      "method": "POST",
+      "path": "/api/v1/campaigns/{id}/budget/lower",
+      "summary": "Take unspent money out of a running campaign's budget",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": true
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
       "id": "campaigns.refund",
       "audience": "business",
       "area": "campaigns",
@@ -1034,6 +1289,40 @@
         "destructive": false,
         "moneyMovement": false
       },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "analytics.campaign.funnel.get",
+      "audience": "business",
+      "area": "analytics",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/analytics/campaigns/{id}/funnel",
+      "summary": "Funnel per creator, angle and platform, with CAC and ROAS",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "analytics.campaign.clips.get",
+      "audience": "business",
+      "area": "analytics",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/analytics/campaigns/{id}/clips",
+      "summary": "Funnel per clip",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
       "dryRun": false,
       "public": false
     },
@@ -1069,6 +1358,159 @@
         "moneyMovement": false
       },
       "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reports.campaigns.get",
+      "audience": "business",
+      "area": "reports",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/reports/campaigns",
+      "summary": "The campaign report: spend, views, clips, creators and referral totals per campaign",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reports.settings.get",
+      "audience": "business",
+      "area": "reports",
+      "scope": "organization:read",
+      "method": "GET",
+      "path": "/api/v1/reports/settings",
+      "summary": "What the organization has scheduled: weekly report, daily digest, data push",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "reports.schedule.set",
+      "audience": "business",
+      "area": "reports",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/reports/schedule",
+      "summary": "Schedule the weekly report by email, or switch it off",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "reports.digest.set",
+      "audience": "business",
+      "area": "reports",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/reports/digest",
+      "summary": "Send a daily digest to Slack or Discord, or switch it off",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "reports.digest.test",
+      "audience": "business",
+      "area": "reports",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/reports/digest/test",
+      "summary": "Post a test line to the digest's webhook",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "exports.get",
+      "audience": "business",
+      "area": "exports",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/exports/{dataset}",
+      "summary": "Export one dataset of the organization as CSV",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "exports.create",
+      "audience": "business",
+      "area": "exports",
+      "scope": "analytics:read",
+      "method": "POST",
+      "path": "/api/v1/exports",
+      "summary": "Export datasets as download links, or push them to the organization's bucket now",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "exports.bucket.set",
+      "audience": "business",
+      "area": "exports",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/exports/bucket",
+      "summary": "Save the organization's own bucket for the weekly data push",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "exports.bucket.remove",
+      "audience": "business",
+      "area": "exports",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/exports/bucket",
+      "summary": "Forget the organization's bucket and stop the weekly push",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -1119,7 +1561,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1136,7 +1578,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1153,7 +1595,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1221,7 +1663,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1255,7 +1697,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1272,7 +1714,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1289,7 +1731,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1306,7 +1748,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1340,7 +1782,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1357,7 +1799,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1374,7 +1816,160 @@
         "destructive": true,
         "moneyMovement": false
       },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creators.similar",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/similar-creators",
+      "summary": "Creators like @x",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
       "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_fields.list",
+      "audience": "business",
+      "area": "creator_fields",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creator-fields",
+      "summary": "The organization's custom fields on creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_fields.set",
+      "audience": "business",
+      "area": "creator_fields",
+      "scope": "creators:write",
+      "method": "PUT",
+      "path": "/api/v1/creator-fields",
+      "summary": "Replace the organization's custom fields on creators",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creator_tasks.list",
+      "audience": "business",
+      "area": "creator_tasks",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creator-tasks",
+      "summary": "The organization's tasks about creators",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator_tasks.create",
+      "audience": "business",
+      "area": "creator_tasks",
+      "scope": "creators:write",
+      "method": "POST",
+      "path": "/api/v1/creator-tasks",
+      "summary": "Add a task about a creator",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creator_tasks.update",
+      "audience": "business",
+      "area": "creator_tasks",
+      "scope": "creators:write",
+      "method": "PATCH",
+      "path": "/api/v1/creator-tasks/{id}",
+      "summary": "Edit a task, or mark it done",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creator_tasks.delete",
+      "audience": "business",
+      "area": "creator_tasks",
+      "scope": "creators:write",
+      "method": "DELETE",
+      "path": "/api/v1/creator-tasks/{id}",
+      "summary": "Delete a task",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "creators.export",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:read",
+      "method": "GET",
+      "path": "/api/v1/creators-export",
+      "summary": "Export the organization's creator records as CSV",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creators.import",
+      "audience": "business",
+      "area": "creators",
+      "scope": "creators:write",
+      "method": "POST",
+      "path": "/api/v1/creators-import",
+      "summary": "Update the organization's creator records from CSV",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
       "public": false
     },
     {
@@ -1408,7 +2003,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1425,7 +2020,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1442,7 +2037,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1493,7 +2088,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1561,7 +2156,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1697,7 +2292,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1731,7 +2326,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1748,7 +2343,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1799,7 +2394,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1833,7 +2428,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1850,7 +2445,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1867,7 +2462,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1901,7 +2496,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1918,7 +2513,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -1935,7 +2530,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2054,7 +2649,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2105,7 +2700,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2122,7 +2717,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2156,7 +2751,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2190,7 +2785,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2201,6 +2796,74 @@
       "method": "PATCH",
       "path": "/api/v1/organization/page",
       "summary": "Edit the public company page",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "organization.page.sources",
+      "audience": "business",
+      "area": "organization",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/organization/page/sources",
+      "summary": "Recruiting links: visits and applications per source",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.page.analytics",
+      "audience": "business",
+      "area": "organization",
+      "scope": "analytics:read",
+      "method": "GET",
+      "path": "/api/v1/organization/page/analytics",
+      "summary": "Company page and listings in figures",
+      "flags": {
+        "mutates": false,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "organization.verification.start",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/organization/verification",
+      "summary": "Start verifying the organization by its website's domain",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "organization.verification.check",
+      "audience": "business",
+      "area": "organization",
+      "scope": "organization:write",
+      "method": "POST",
+      "path": "/api/v1/organization/verification/check",
+      "summary": "Look for the verification record and verify the organization",
       "flags": {
         "mutates": true,
         "idempotent": true,
@@ -2241,7 +2904,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2275,7 +2938,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2309,7 +2972,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2326,7 +2989,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2343,7 +3006,7 @@
         "destructive": true,
         "moneyMovement": false
       },
-      "dryRun": false,
+      "dryRun": true,
       "public": false
     },
     {
@@ -2441,6 +3104,23 @@
       "summary": "Edit the creator's profile",
       "flags": {
         "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "profile.referrals.get",
+      "audience": "creator",
+      "area": "profile",
+      "scope": "profile:read",
+      "method": "GET",
+      "path": "/api/v1/creator/profile/referrals",
+      "summary": "The creator's invite link for other creators, and what it earned",
+      "flags": {
+        "mutates": false,
         "idempotent": true,
         "destructive": false,
         "moneyMovement": false
@@ -2575,6 +3255,40 @@
       "method": "POST",
       "path": "/api/v1/creator/social-accounts/{id}/verification/check",
       "summary": "Check the bio for the verification code",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.message_code.send",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/message-code",
+      "summary": "Send a code to the account as a direct message",
+      "flags": {
+        "mutates": true,
+        "idempotent": false,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "social_accounts.message_code.confirm",
+      "audience": "creator",
+      "area": "social_accounts",
+      "scope": "profile:write",
+      "method": "POST",
+      "path": "/api/v1/creator/social-accounts/{id}/message-code/confirm",
+      "summary": "Confirm the code received by direct message",
       "flags": {
         "mutates": true,
         "idempotent": true,
@@ -3172,6 +3886,23 @@
       "summary": "Give the brand the ad code of a clip, or withdraw it",
       "flags": {
         "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": false,
+      "public": false
+    },
+    {
+      "id": "creator.campaigns.clips.funnel",
+      "audience": "creator",
+      "area": "campaigns",
+      "scope": "content:read",
+      "method": "GET",
+      "path": "/api/v1/creator/campaigns/{id}/clips/funnel",
+      "summary": "The creator's clips with their referral links",
+      "flags": {
+        "mutates": false,
         "idempotent": true,
         "destructive": false,
         "moneyMovement": false

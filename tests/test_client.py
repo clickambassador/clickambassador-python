@@ -96,7 +96,7 @@ def test_dry_run(client: ClickAmbassador, api: MockAPI) -> None:
     client.campaigns.publish(UUID)
     assert "dry_run" not in api.last.url.params
     with pytest.raises(ValueError, match="does not support dry_run"):
-        client.request("campaigns.pause", {"id": UUID}, dry_run=True)
+        client.request("campaigns.refund", {"id": UUID}, dry_run=True)
 
 
 def test_csv_variant(client: ClickAmbassador, api: MockAPI) -> None:

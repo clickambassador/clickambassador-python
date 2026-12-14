@@ -10,8 +10,10 @@ from .._resource import AsyncResource
 from .._types import NOT_GIVEN, NotGiven, RequestOptions
 from .models import (
     AccountOrganization,
+    AdCodeBoard,
     AmbassadorCampaignAnalytics,
     AnalyticsOrganizationGetResponse,
+    AngleTotals,
     ApiToken,
     Asset,
     AssetsDeleteResponse,
@@ -27,15 +29,23 @@ from .models import (
     Campaign,
     CampaignBudget,
     CampaignDefaults,
+    CampaignDiff,
+    CampaignFunnel,
     CampaignListing,
+    CampaignReportRow,
+    CampaignsBudgetLowerResponse,
+    CampaignsCancelResponse,
     CampaignsCompensationDescribeResponse,
     CampaignsConversionSecretRotateResponse,
     CampaignsFundResponse,
     CampaignsGetResponse,
     CampaignsProgramImportPartnersResponse,
     CampaignsProgramReconcileResponse,
+    CampaignsReferralLinkResponse,
     CampaignsRefundResponse,
     CampaignSummary,
+    CampaignTermsVersion,
+    ClipFunnel,
     ClippingCampaignAnalytics,
     ContentDraft,
     Conversation,
@@ -58,6 +68,7 @@ from .models import (
     CreatorCreatedReview,
     CreatorDispute,
     CreatorDraft,
+    CreatorField,
     CreatorInvitationPreview,
     CreatorLedgerEntry,
     CreatorList,
@@ -87,6 +98,7 @@ from .models import (
     CreatorRecord,
     CreatorReferralLink,
     CreatorReferralLinkDetail,
+    CreatorReferrals,
     CreatorRelationship,
     CreatorReviewable,
     CreatorReviewsListResponse,
@@ -95,18 +107,27 @@ from .models import (
     CreatorSavedSearch,
     CreatorSearchResult,
     CreatorSentMessage,
+    CreatorsExportResponse,
+    CreatorsImportResponse,
     CreatorSocialAccount,
     CreatorsSavedListResponse,
     CreatorsSaveResponse,
+    CreatorsSimilarResponse,
+    CreatorTask,
+    CreatorTasksDeleteResponse,
+    CreatorTaskWithCreator,
     CreatorTrustProfile,
     CreatorUpload,
+    DatasetExport,
     Dispute,
     DraftsBulkReviewResponse,
+    ExportResult,
     FavoritesAddResponse,
     FavoritesListResponse,
     FavoritesRemoveResponse,
     Invitation,
     InvitationsCreateResponse,
+    InvitationSendStats,
     Invoices,
     Me,
     Member,
@@ -122,8 +143,11 @@ from .models import (
     Organization,
     OrganizationAiKeyRemoveResponse,
     OrganizationAiKeySetResponse,
+    OrganizationVerification,
     Package,
     PackagesDeleteResponse,
+    PageAnalytics,
+    PageSource,
     Participation,
     ParticipationsActivityBonusPayResponse,
     ParticipationsListResponseItem,
@@ -133,8 +157,10 @@ from .models import (
     ProgramCheck,
     ProgramConnection,
     PublicationDetail,
+    PublicationsAdCodeMarkUsedResponse,
     PublicationsMetricsRecordResponse,
     PublicationsReviewResponse,
+    PublicationsViewsApproveResponse,
     PublicationWithCreator,
     PublicCampaign,
     PublicCampaignCard,
@@ -144,6 +170,9 @@ from .models import (
     PublicCreatorCard,
     PublicLevelsListResponse,
     PublicPackage,
+    RateCard,
+    ReportingSettings,
+    ReportsDigestTestResponse,
     Review,
     ReviewsListResponse,
     ReviewsReportResponse,
@@ -154,6 +183,8 @@ from .models import (
     SavedSearch,
     SavedSearchesDeleteResponse,
     SocialAccountsConnectStartResponse,
+    SocialAccountsMessageCodeConfirmResponse,
+    SocialAccountsMessageCodeSendResponse,
     SocialAccountsRemoveResponse,
     SocialAccountsVerificationCheckResponse,
     SocialAccountsVerificationStartResponse,
@@ -161,6 +192,7 @@ from .models import (
     TestCreator,
     Thread,
     TokensCreateResponse,
+    VerificationRecord,
     WebhookDelivery,
     WebhooksDeleteResponse,
     WebhooksListResponseItem,
@@ -174,22 +206,33 @@ from .params import (
     CampaignsCreateConfigVariant1,
     CampaignsCreateConfigVariant2,
     CampaignsCreateEligibility,
+    CampaignsDiffBrief,
+    CampaignsDiffConfigVariant1,
+    CampaignsDiffConfigVariant2,
+    CampaignsDiffEligibility,
+    CampaignsDiffListing,
     CampaignsListingUpdateFaqItem,
+    CampaignsListingUpdateGalleryItemVariant2,
     CampaignsListingUpdateQuestionsItem,
+    CampaignsListingUpdateSections,
+    CampaignsListingUpdateTranslationsValue,
     CampaignsProgramConnectCredentialsApiKey,
     CampaignsProgramConnectCredentialsProductLink,
+    CampaignsTermsUpdateConfig,
     CampaignsUpdateBrief,
     CampaignsUpdateConfigVariant1,
     CampaignsUpdateConfigVariant2,
     CampaignsUpdateEligibility,
     ConversationsStartSubjectDirect,
     ConversationsStartSubjectVariant2,
+    CreatorFieldsSetDefinitionsItem,
     CreatorMessagesSendAttachmentsItem,
     CreatorNotificationPreferencesUpdatePreferencesValue,
     DraftsApproveCommentsItem,
     DraftsBulkReviewCommentsItem,
     DraftsRejectCommentsItem,
     DraftsRequestChangesCommentsItem,
+    InvitationsCreateStepsItem,
     InvitationsCreateTargetCampaign,
     InvitationsCreateTargetCreators,
     InvitationsCreateTargetEmail,
@@ -197,11 +240,24 @@ from .params import (
     InvitationsCreateTargetHandles,
     InvitationsCreateTargetList,
     InvitationsCreateTargetOpen,
+    InvitationsCreateVariantB,
     MessagesSendAttachmentsItem,
     OrganizationCampaignDefaultsUpdateEligibility,
+    OrganizationPageUpdateContactItem,
+    OrganizationPageUpdateCoverFocus,
+    OrganizationPageUpdateFaqItem,
+    OrganizationPageUpdateGalleryItem,
+    OrganizationPageUpdateGuidelines,
+    OrganizationPageUpdatePressItem,
+    OrganizationPageUpdateSections,
+    OrganizationPageUpdateSeo,
     OrganizationPageUpdateSocialLinksItem,
+    OrganizationPageUpdateTheme,
+    OrganizationPageUpdateValuesItem,
     PackagesCreateTiersItem,
     PackagesUpdateTiersItem,
+    ParticipationsApproveTermsVariant1,
+    ParticipationsApproveTermsVariant2,
     ParticipationsTermsSetTermsVariant1,
     ParticipationsTermsSetTermsVariant2,
     ProfilePortfolioReplaceItemsItem,
@@ -520,6 +576,95 @@ class AsyncCampaignsProgramResource(AsyncResource):
         )
 
 
+class AsyncCampaignsTermsResource(AsyncResource):
+    """``client.campaigns.terms``."""
+
+    async def update(
+        self,
+        id: str,
+        *,
+        config: CampaignsTermsUpdateConfig,
+        notice_days: Union[int, NotGiven] = NOT_GIVEN,
+        effective_at: Union[Union[str, datetime], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CampaignTermsVersion:
+        """Change the rates and caps of a published clipping campaign.
+
+        Changes money terms while the campaign runs (no pause needed): cpmCents, cpmCentsByPlatform, cpmCentsByCountry, countryRateBasis, tiers, minQualifyingViews, publicationBonusCents, creatorReferralBonusCents, milestones, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, viewWindowDays, keepUpDays, controls, boosts, pools, cpmBoost, payout. Send only the fields to change; null removes one. With no creator joined it applies at once (`kind: edit`). A change in creators' favour on every field (a higher rate or bonus, a higher or removed cap, a lower view minimum) is a `raise`: it applies at once, to clips already submitted too. Anything else is a `cut`: it waits `noticeDays` (7 when absent, 3 at least), the listing shows the coming change, creators who joined are notified (webhook campaign.terms_changed) and may leave, and it then applies only to clips submitted from that moment; clips submitted before keep the terms they had (`termsVersion` on a publication). A change still waiting is replaced by a new one. Use dry_run to see which kind a change would be and when it would apply.
+
+        Operation ``campaigns.terms.update`` (``POST /api/v1/campaigns/{id}/terms``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            config: The terms to change
+            notice_days: For a cut: days until it applies; 7 when absent
+            effective_at: For a cut: the moment it applies, instead of noticeDays; at least 3 days ahead
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/campaigns/{id}/terms",
+            path_params={"id": id},
+            body={"config": config, "noticeDays": notice_days, "effectiveAt": effective_at},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CampaignTermsVersion,
+        )
+
+    async def list(self, id: str, *, request_options: Optional[RequestOptions] = None) -> List[CampaignTermsVersion]:
+        """Every version of a campaign's money terms.
+
+        The terms' history, oldest first: what changed, when it took or takes effect, and whether it is in force (`appliedAt`). Empty when the terms never changed since publishing; the campaign's `termsVersion` names the version in force.
+
+        Operation ``campaigns.terms.list`` (``GET /api/v1/campaigns/{id}/terms``). Audience: business. Scopes: campaigns:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/campaigns/{id}/terms",
+            path_params={"id": id},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[CampaignTermsVersion],
+        )
+
+
+class AsyncCampaignsReferralResource(AsyncResource):
+    """``client.campaigns.referral``."""
+
+    async def link(
+        self,
+        id: str,
+        *,
+        referral_campaign_id: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CampaignsReferralLinkResponse:
+        """Merge a running clipping campaign and a referral program into one deal.
+
+        Links a published clipping campaign (`id`) to one of the organization's ambassador campaigns that is scheduled or active: sets the clipping campaign's `config.referralCampaignId` and enters every creator active in it into the referral program once. Creators already in the program keep their participation, referral link and earnings as they are; nothing is moved or closed, and both campaigns keep their budgets and ledgers. From then on the listing shows one headline, each clip has its own referral link, new joiners are entered in both, and `config.cpmBoost` can be set (campaigns.terms.update). Creators who come in this way are not held back by the program's `eligibility.maxActiveCreators` and do not use its seats. Repeating the call enters only who is missing; a campaign already linked to another program answers 409. A draft is linked with campaigns.update instead. dry_run=true answers how many creators would be entered.
+
+        Operation ``campaigns.referral.link`` (``POST /api/v1/campaigns/{id}/referral``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            referral_campaign_id: The ambassador campaign whose program the creators join
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/campaigns/{id}/referral",
+            path_params={"id": id},
+            body={"referralCampaignId": referral_campaign_id},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CampaignsReferralLinkResponse,
+        )
+
+
 class AsyncCampaignsListingResource(AsyncResource):
     """``client.campaigns.listing``."""
 
@@ -543,29 +688,44 @@ class AsyncCampaignsListingResource(AsyncResource):
         self,
         id: str,
         *,
+        sections: Union[CampaignsListingUpdateSections, NotGiven] = NOT_GIVEN,
+        language: Union[str, NotGiven] = NOT_GIVEN,
+        translations: Union[Dict[str, CampaignsListingUpdateTranslationsValue], NotGiven] = NOT_GIVEN,
         cover_url: Union[str, NotGiven] = NOT_GIVEN,
-        gallery: Union[List[str], NotGiven] = NOT_GIVEN,
+        gallery: Union[List[Union[str, CampaignsListingUpdateGalleryItemVariant2]], NotGiven] = NOT_GIVEN,
+        live_stats: Union[List[Literal["creators", "clips", "paid"]], NotGiven] = NOT_GIVEN,
         highlights: Union[List[str], NotGiven] = NOT_GIVEN,
         faq: Union[List[CampaignsListingUpdateFaqItem], NotGiven] = NOT_GIVEN,
         questions: Union[List[CampaignsListingUpdateQuestionsItem], NotGiven] = NOT_GIVEN,
         welcome_message: Union[str, NotGiven] = NOT_GIVEN,
         perks: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> CampaignListing:
         """Replace a campaign's listing.
 
         Replaces the whole listing with what is sent (read it first with campaigns.listing.get and send it back changed). Images are given as https addresses: cover and up to 8 gallery images. Allowed in every status except archived, also while the campaign runs; it never changes the terms creators agreed to. Free.
 
-        Operation ``campaigns.listing.update`` (``PUT /api/v1/campaigns/{id}/listing``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.listing.update`` (``PUT /api/v1/campaigns/{id}/listing``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            language: The language the listing's own text is written in
+            translations: The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine
+            gallery: Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link
+            live_stats: Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero
         """
         return await self._client._request(
             "PUT",
             "/api/v1/campaigns/{id}/listing",
             path_params={"id": id},
             body={
+                "sections": sections,
+                "language": language,
+                "translations": translations,
                 "coverUrl": cover_url,
                 "gallery": gallery,
+                "liveStats": live_stats,
                 "highlights": highlights,
                 "faq": faq,
                 "questions": questions,
@@ -575,6 +735,7 @@ class AsyncCampaignsListingResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CampaignListing,
         )
@@ -629,7 +790,7 @@ class AsyncCampaignsBudgetResource(AsyncResource):
     async def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> CampaignBudget:
         """A campaign's budget position.
 
-        The budget, what creators have earned and been paid, what is reserved (earned, not yet paid), what is left, and how much money was actually paid in. For a draft `budgetCents` is only the plan: it can be published once `fundedCents` reaches it. `needsBudget` is false when the campaign's own referral program pays creators. Reads only.
+        The budget, what creators have earned and been paid, what is reserved (earned, not yet paid), what is left, and how much money was actually paid in. For a draft `budgetCents` is only the plan: it can be published once `fundedCents` reaches it. `needsBudget` is false when the campaign's own referral program pays creators. `dailySpendCents` is what the campaign's ledger charged per day over the last 7 days (fees included), and `forecastExhaustedAt` when the remaining budget runs out at that pace: a projection, not a promise. Both are null with less than a day of earnings history or nothing spent in the window; the date is null too when the campaign is not active. Reads only.
 
         Operation ``campaigns.budget.get`` (``GET /api/v1/campaigns/{id}/budget``). Audience: business. Scopes: finance:read.
         """
@@ -637,11 +798,43 @@ class AsyncCampaignsBudgetResource(AsyncResource):
             "GET", "/api/v1/campaigns/{id}/budget", path_params={"id": id}, idempotent=True, options=request_options, cast_to=CampaignBudget
         )
 
+    async def lower(
+        self,
+        id: str,
+        *,
+        amount_cents: int,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CampaignsBudgetLowerResponse:
+        """Take unspent money out of a running campaign's budget.
+
+        Lowers the budget of a published campaign (scheduled, active, paused or out of budget) by `amountCents` without pausing it, and sends that money back to the payments it came from, newest first. Only what is neither earned nor set aside for creators can go: asking for more answers 409 with the amount that is free. An invoiced campaign paid nothing in, so its budget only drops (`refundedCents` 0). Lowering the budget to what is already earned uses it up: the campaign then waits for funds, or ends when `config.onBudgetExhausted` is `end`. To raise the budget use campaigns.fund, which also works while the campaign runs. Each call moves money, so send an Idempotency-Key. Money returns to the business, so nothing counts against the daily spending cap. dry_run=true checks and answers what would move.
+
+        Operation ``campaigns.budget.lower`` (``POST /api/v1/campaigns/{id}/budget/lower``). Audience: business. Scopes: finance:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            amount_cents: Integer cents
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/campaigns/{id}/budget/lower",
+            path_params={"id": id},
+            body={"amountCents": amount_cents},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CampaignsBudgetLowerResponse,
+        )
+
 
 class AsyncCampaignsResource(AsyncResource):
     """``client.campaigns``."""
 
     program: AsyncCampaignsProgramResource
+    terms: AsyncCampaignsTermsResource
+    referral: AsyncCampaignsReferralResource
     listing: AsyncCampaignsListingResource
     compensation: AsyncCampaignsCompensationResource
     conversion_secret: AsyncCampaignsConversionSecretResource
@@ -650,6 +843,8 @@ class AsyncCampaignsResource(AsyncResource):
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
         self.program = AsyncCampaignsProgramResource(client)
+        self.terms = AsyncCampaignsTermsResource(client)
+        self.referral = AsyncCampaignsReferralResource(client)
         self.listing = AsyncCampaignsListingResource(client)
         self.compensation = AsyncCampaignsCompensationResource(client)
         self.conversion_secret = AsyncCampaignsConversionSecretResource(client)
@@ -774,13 +969,14 @@ class AsyncCampaignsResource(AsyncResource):
         currency: Union[str, NotGiven] = NOT_GIVEN,
         budget_cents: Union[int, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Campaign:
         """Update a draft, paused or budget-exhausted campaign.
 
-        Changes the fields sent and leaves the rest. Only a draft, paused or budget-exhausted campaign can be edited; a running one must be paused first (campaigns.pause). A connected program's credentials cannot be written here.
+        Changes the fields sent and leaves the rest. Only a draft, paused or budget-exhausted campaign can be edited; a running one must be paused first (campaigns.pause). After publishing, `config` is fixed here: rates, caps and the other money terms of a clipping campaign change with campaigns.terms.update, on a running campaign too. The one exception is `{"config": {"onBudgetExhausted": "pause" | "end"}}` sent alone: it changes on any published campaign, running too, and `end` on a campaign whose budget is already used up completes it at once. Two more travel alone the same way: `{"config": {"funding": {"autoTopUp": {belowCents, amountCents, maxPerMonthCents?}}}}` (or `autoTopUp: null` to switch it off) changes the automatic top-up of a rolling-funded campaign in any published status, running too, and nothing else of `funding`; `{"config": {"controls": [...]}}` replaces the rules of a published ambassador campaign while it is paused or budget-exhausted (a clipping campaign's controls change with campaigns.terms.update). A connected program's credentials cannot be written here.
 
-        Operation ``campaigns.update`` (``PATCH /api/v1/campaigns/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.update`` (``PATCH /api/v1/campaigns/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
@@ -811,8 +1007,73 @@ class AsyncCampaignsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
+        )
+
+    async def diff(
+        self,
+        id: str,
+        *,
+        name: Union[str, NotGiven] = NOT_GIVEN,
+        description: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        brand_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        access_mode: Union[Literal["public", "application", "invite_only"], NotGiven] = NOT_GIVEN,
+        starts_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
+        ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
+        platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
+        industry: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        eligibility: Union[CampaignsDiffEligibility, NotGiven] = NOT_GIVEN,
+        config: Union[Union[CampaignsDiffConfigVariant1, CampaignsDiffConfigVariant2], NotGiven] = NOT_GIVEN,
+        brief: Union[CampaignsDiffBrief, NotGiven] = NOT_GIVEN,
+        currency: Union[str, NotGiven] = NOT_GIVEN,
+        budget_cents: Union[int, NotGiven] = NOT_GIVEN,
+        listing: Union[CampaignsDiffListing, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CampaignDiff:
+        """Compare a campaign document with the live campaign, changing nothing.
+
+        Send the campaign as you want it (the fields of campaigns.update, and `listing` as campaigns.listing.update takes it); the answer lists every field that differs, with its value now (`from`), in the document (`to`) and the operation that would make the change (`via`): campaigns.update, campaigns.terms.update for the money terms of a published clipping campaign, campaigns.listing.update, campaigns.fund or campaigns.budget.lower for the budget of a published one. Only the fields sent are compared; an object sent (`config`, `eligibility`, `brief`, `listing`) stands for the whole object, so a field it leaves out reads as removed (`to: null`). Defaults, key order and date spelling make no difference. A connected referral program is not part of the document. Needs the permission to manage campaigns. Nothing is changed, with or without dry_run; a change the campaign's status would refuse is still listed, and its operation's own dry run says so.
+
+        Operation ``campaigns.diff`` (``POST /api/v1/campaigns/{id}/diff``). Audience: business. Scopes: campaigns:read. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
+            eligibility: Who may join. Every field is optional; an empty object lets anyone in
+            config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
+            brief: The creative brief creators work from. Publishing needs `objective`
+            budget_cents: Integer cents
+            listing: The whole listing, as campaigns.listing.update takes it
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/campaigns/{id}/diff",
+            path_params={"id": id},
+            body={
+                "name": name,
+                "description": description,
+                "brandId": brand_id,
+                "accessMode": access_mode,
+                "startsAt": starts_at,
+                "endsAt": ends_at,
+                "platforms": platforms,
+                "industry": industry,
+                "eligibility": eligibility,
+                "config": config,
+                "brief": brief,
+                "currency": currency,
+                "budgetCents": budget_cents,
+                "listing": listing,
+            },
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CampaignDiff,
         )
 
     async def publish(
@@ -835,12 +1096,14 @@ class AsyncCampaignsResource(AsyncResource):
             cast_to=Campaign,
         )
 
-    async def pause(self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> Campaign:
+    async def pause(
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> Campaign:
         """Pause a running campaign.
 
         Stops new joins, submissions and earnings on an active campaign until it is resumed. What creators already earned stays owed. Reversible.
 
-        Operation ``campaigns.pause`` (``POST /api/v1/campaigns/{id}/pause``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.pause`` (``POST /api/v1/campaigns/{id}/pause``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -848,16 +1111,19 @@ class AsyncCampaignsResource(AsyncResource):
             path_params={"id": id},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
 
-    async def resume(self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> Campaign:
+    async def resume(
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> Campaign:
         """Resume a paused campaign.
 
         Sets a paused campaign (or one whose budget was topped up after running out) running again: creators can join, submit and earn from the budget. The campaigns state machine refuses any other starting status with a 409.
 
-        Operation ``campaigns.resume`` (``POST /api/v1/campaigns/{id}/resume``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.resume`` (``POST /api/v1/campaigns/{id}/resume``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -865,18 +1131,19 @@ class AsyncCampaignsResource(AsyncResource):
             path_params={"id": id},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
 
     async def complete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> Campaign:
         """Complete a campaign.
 
         Ends a running or paused campaign for good: no new joins, submissions or earnings. What creators already earned stays owed and is paid out; the unspent budget can then be returned with campaigns.refund. Cannot be reopened.
 
-        Operation ``campaigns.complete`` (``POST /api/v1/campaigns/{id}/complete``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.complete`` (``POST /api/v1/campaigns/{id}/complete``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -885,36 +1152,80 @@ class AsyncCampaignsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
 
-    async def cancel(self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> Campaign:
-        """Cancel a campaign.
+    async def cancel(
+        self,
+        id: str,
+        *,
+        refund: Union[bool, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CampaignsCancelResponse:
+        """Cancel a campaign, optionally refunding its unspent budget at once.
 
-        Calls a campaign off before or while it runs. Creators are told, nothing more is earned, earnings already recorded stay owed, and the unspent budget can be returned with campaigns.refund. Cannot be undone.
+        Calls a campaign off before or while it runs. Creators are told, nothing more is earned, and earnings already recorded stay owed. Cannot be undone. The unspent budget returns by itself once no earning is still waiting out its hold; with `refund: true` (needs the finance.manage permission) what is unspent now is sent back in the same call and the answer's `refund` says how much and by which route. Money reserved for earnings on hold is not part of it: what remains of it after the holds returns by itself. A card refund is sent at once; the bank usually shows it within 5 to 10 business days. dry_run=true answers what would be refunded.
 
-        Operation ``campaigns.cancel`` (``POST /api/v1/campaigns/{id}/cancel``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.cancel`` (``POST /api/v1/campaigns/{id}/cancel``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            refund: Also send the unspent budget back now
         """
         return await self._client._request(
             "POST",
             "/api/v1/campaigns/{id}/cancel",
             path_params={"id": id},
+            body={"refund": refund},
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CampaignsCancelResponse,
+        )
+
+    async def clone(
+        self,
+        id: str,
+        *,
+        name: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Campaign:
+        """Copy a campaign into a new draft.
+
+        Creates a draft with the source campaign's type, description, brand, access mode, platforms, eligibility, config, brief, listing and its own assets, in any status of the source. The planned budget is the source's budget. Not copied: start and end dates, money paid in, participants, invitations, and a connected Referalli program (its credentials belong to one campaign: set it again with campaigns.program.connect). Nothing is visible to creators and no money moves until the draft is funded and published.
+
+        Operation ``campaigns.clone`` (``POST /api/v1/campaigns/{id}/clone``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            name: The copy's name; `Copy of <name>` when absent
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/campaigns/{id}/clone",
+            path_params={"id": id},
+            body={"name": name},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
 
     async def archive(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> Campaign:
         """Archive a finished campaign.
 
         Hides a completed or cancelled campaign from the working lists. Its records and money history stay readable; an archived campaign can no longer be edited.
 
-        Operation ``campaigns.archive`` (``POST /api/v1/campaigns/{id}/archive``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``campaigns.archive`` (``POST /api/v1/campaigns/{id}/archive``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -922,6 +1233,7 @@ class AsyncCampaignsResource(AsyncResource):
             path_params={"id": id},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Campaign,
         )
@@ -978,17 +1290,55 @@ class AsyncCampaignsResource(AsyncResource):
         )
 
 
+class AsyncParticipationsShortlistResource(AsyncResource):
+    """``client.participations.shortlist``."""
+
+    async def set(
+        self,
+        id: str,
+        *,
+        shortlisted: bool,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> Participation:
+        """Shortlist an application, or take it off the shortlist.
+
+        Marks an application that is still waiting (`applied`, `pending_approval` or `waitlisted`) for your own queue; filter participations.list with `shortlisted=true`. The creator never sees it and still reads as applied. Free.
+
+        Operation ``participations.shortlist.set`` (``PUT /api/v1/participations/{id}/shortlist``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/participations/{id}/shortlist",
+            path_params={"id": id},
+            body={"shortlisted": shortlisted},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=Participation,
+        )
+
+
 class AsyncParticipationsTagsResource(AsyncResource):
     """``client.participations.tags``."""
 
     async def set(
-        self, id: str, *, tags: List[str], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        tags: List[str],
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> Participation:
         """Replace a participant's tags.
 
         Sets the organization's private labels on one participant (for sorting the participant list). Replaces the whole set; send an empty list to clear. The creator never sees them. Free.
 
-        Operation ``participations.tags.set`` (``PUT /api/v1/participations/{id}/tags``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.tags.set`` (``PUT /api/v1/participations/{id}/tags``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -998,6 +1348,7 @@ class AsyncParticipationsTagsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
@@ -1012,13 +1363,14 @@ class AsyncParticipationsTermsResource(AsyncResource):
         *,
         terms: Optional[Union[ParticipationsTermsSetTermsVariant1, ParticipationsTermsSetTermsVariant2]],
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Participation:
         """Agree different pay with one creator, or put them back on the campaign's terms.
 
         Replaces the campaign's money terms for one participant. Clipping: any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, publicationBonusCents. Ambassador: `model`, a full commission model. Send `terms: null` to return the creator to the campaign's terms. Applies to what is earned from now on, charged to the campaign budget at the new rate.
 
-        Operation ``participations.terms.set`` (``PUT /api/v1/participations/{id}/terms``). Audience: business. Scopes: participations:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.terms.set`` (``PUT /api/v1/participations/{id}/terms``). Audience: business. Scopes: participations:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -1028,6 +1380,7 @@ class AsyncParticipationsTermsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
@@ -1060,12 +1413,14 @@ class AsyncParticipationsActivityBonusResource(AsyncResource):
 class AsyncParticipationsResource(AsyncResource):
     """``client.participations``."""
 
+    shortlist: AsyncParticipationsShortlistResource
     tags: AsyncParticipationsTagsResource
     terms: AsyncParticipationsTermsResource
     activity_bonus: AsyncParticipationsActivityBonusResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
+        self.shortlist = AsyncParticipationsShortlistResource(client)
         self.tags = AsyncParticipationsTagsResource(client)
         self.terms = AsyncParticipationsTermsResource(client)
         self.activity_bonus = AsyncParticipationsActivityBonusResource(client)
@@ -1077,21 +1432,37 @@ class AsyncParticipationsResource(AsyncResource):
         limit: Union[int, NotGiven] = NOT_GIVEN,
         offset: Union[int, NotGiven] = NOT_GIVEN,
         status: Union[
-            Literal["invited", "applied", "pending_approval", "approved", "active", "suspended", "rejected", "completed", "withdrawn"],
+            Literal[
+                "invited",
+                "applied",
+                "pending_approval",
+                "waitlisted",
+                "approved",
+                "active",
+                "suspended",
+                "rejected",
+                "completed",
+                "withdrawn",
+            ],
             NotGiven,
         ] = NOT_GIVEN,
+        shortlisted: Union[bool, NotGiven] = NOT_GIVEN,
+        sort: Union[Literal["newest", "score"], NotGiven] = NOT_GIVEN,
         request_options: Optional[RequestOptions] = None,
     ) -> AsyncPage[ParticipationsListResponseItem]:
         """List a campaign's participants and applications.
 
-        Everyone who joined, applied to or was invited into one campaign, with the creator's public identity. Filter by status (`applied` and `pending_approval` are the ones waiting for a decision). Reads only.
+        Everyone who joined, applied to or was invited into one campaign, with the creator's public identity. Filter by status (`applied` and `pending_approval` are the ones waiting for a decision; `waitlisted` ones are accepted and waiting for a seat under eligibility.maxActiveCreators) and by `shortlisted`. Each row carries a `score`, 0 to 100, computed when read from records only (verified audience 20, verified views 25, approval rate 25, completed campaigns 15, a category the campaign asks for 15), with its parts; `sort=score` puts the strongest first. Reads only.
 
         Operation ``participations.list`` (``GET /api/v1/participations``). Audience: business. Scopes: participations:read.
+
+        Args:
+            shortlisted: Only applications your team shortlisted (true) or did not (false)
         """
         return await self._client._request(
             "GET",
             "/api/v1/participations",
-            query={"limit": limit, "offset": offset, "campaignId": campaign_id, "status": status},
+            query={"limit": limit, "offset": offset, "campaignId": campaign_id, "status": status, "shortlisted": shortlisted, "sort": sort},
             idempotent=True,
             options=request_options,
             cast_to=AsyncPage[ParticipationsListResponseItem],
@@ -1099,21 +1470,34 @@ class AsyncParticipationsResource(AsyncResource):
         )
 
     async def approve(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        terms: Union[Optional[Union[ParticipationsApproveTermsVariant1, ParticipationsApproveTermsVariant2]], NotGiven] = NOT_GIVEN,
+        rate_card_id: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> Participation:
         """Approve an application.
 
-        Accepts a creator who applied: they become an active participant, are told, and can start publishing or referring. From then on what they earn is charged to the campaign budget.
+        Accepts a creator who applied: they become an active participant, are told, and can start publishing or referring. From then on what they earn is charged to the campaign budget. `terms` sets this creator's own pay in the same step (the shape participations.terms.set takes); `rateCardId` does the same from a saved rate card (rate_cards.list). Only that creator sees their terms. When the campaign has eligibility.maxActiveCreators and every seat is taken, the creator becomes `waitlisted` instead and gets the next seat that frees; approving a `waitlisted` creator seats them when one is free.
 
-        Operation ``participations.approve`` (``POST /api/v1/participations/{id}/approve``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.approve`` (``POST /api/v1/participations/{id}/approve``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            terms: This creator's own pay, replacing the campaign's; absent: the campaign's terms. Needs the money:write scope
+            rate_card_id: A saved rate card of the campaign's type to take the terms from, instead of `terms`. Needs the money:write scope
         """
         return await self._client._request(
             "POST",
             "/api/v1/participations/{id}/approve",
             path_params={"id": id},
+            body={"terms": terms, "rateCardId": rate_card_id},
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
@@ -1123,26 +1507,30 @@ class AsyncParticipationsResource(AsyncResource):
         id: str,
         *,
         note: Union[str, NotGiven] = NOT_GIVEN,
+        invite_to_campaign_id: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Participation:
         """Reject an application.
 
-        Declines a creator's application; they are told, with the note when one is given. The creator cannot work on the campaign.
+        Declines a creator's application (or takes them off the waitlist); they are told, with the note when one is given. The creator cannot work on the campaign. For a note you send often, keep it as a saved reply (replies.create, replies.list) and send its text here. `inviteToCampaignId` invites the creator to another of your campaigns in the same step.
 
-        Operation ``participations.reject`` (``POST /api/v1/participations/{id}/reject``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.reject`` (``POST /api/v1/participations/{id}/reject``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: Shown to the creator
+            invite_to_campaign_id: Another of the organization's campaigns, scheduled or active, to invite this creator to instead
         """
         return await self._client._request(
             "POST",
             "/api/v1/participations/{id}/reject",
             path_params={"id": id},
-            body={"note": note},
+            body={"note": note, "inviteToCampaignId": invite_to_campaign_id},
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
@@ -1153,13 +1541,14 @@ class AsyncParticipationsResource(AsyncResource):
         *,
         note: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Participation:
         """Suspend a participant.
 
         Stops an accepted creator from submitting and earning on this campaign until reinstated; they are told, with the reason when given. What they already earned stays owed. Reversible with participations.reinstate.
 
-        Operation ``participations.suspend`` (``POST /api/v1/participations/{id}/suspend``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.suspend`` (``POST /api/v1/participations/{id}/suspend``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: The reason, shown to the creator
@@ -1172,18 +1561,19 @@ class AsyncParticipationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
 
     async def reinstate(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> Participation:
         """Reinstate a suspended participant.
 
         Lets a suspended creator work on the campaign again; they are told. From then on what they earn is charged to the campaign budget as before.
 
-        Operation ``participations.reinstate`` (``POST /api/v1/participations/{id}/reinstate``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.reinstate`` (``POST /api/v1/participations/{id}/reinstate``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -1192,18 +1582,19 @@ class AsyncParticipationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
         )
 
     async def complete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> Participation:
         """Mark a creator's participation as completed.
 
         Closes one creator's work on the campaign as done. They stop earning on it, keep what they earned, and both sides can then review each other (reviews.create). Cannot be reopened.
 
-        Operation ``participations.complete`` (``POST /api/v1/participations/{id}/complete``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``participations.complete`` (``POST /api/v1/participations/{id}/complete``). Audience: business. Scopes: participations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -1212,8 +1603,81 @@ class AsyncParticipationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Participation,
+        )
+
+
+class AsyncRateCardsResource(AsyncResource):
+    """``client.rate_cards``."""
+
+    async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[RateCard]:
+        """The organization's saved rate cards.
+
+        Named pay terms (up to 30), like "VIP: $1.50 CPM", kept next to the saved replies. Approve an applicant on one with participations.approve and `rateCardId`: its terms become that creator's own pay, shown to that creator only. Reads only.
+
+        Operation ``rate_cards.list`` (``GET /api/v1/rate-cards``). Audience: business. Scopes: organization:read.
+        """
+        return await self._client._request("GET", "/api/v1/rate-cards", idempotent=True, options=request_options, cast_to=List[RateCard])
+
+    async def save(
+        self,
+        rate_card_id: str,
+        *,
+        title: str,
+        campaign_type: Literal["clipping", "ambassador"],
+        terms: Dict[str, Any],
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[RateCard]:
+        """Add or replace a saved rate card.
+
+        Stores named pay terms for the whole organization under the id you choose (replaces the card with that id). `terms` is checked as a creator's own pay for `campaignType`: clipping takes any of cpmCents, tiers, maxPayoutPerPublicationCents, maxPayoutPerCreatorCents, publicationBonusCents; ambassador takes `model`. Saving a card changes nobody's pay: creators already approved on it keep the terms they were given. At most 30. Returns every card.
+
+        Operation ``rate_cards.save`` (``PUT /api/v1/rate-cards/{rateCardId}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            terms: The shape participations.terms.set takes for that campaign type
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/rate-cards/{rateCardId}",
+            path_params={"rateCardId": rate_card_id},
+            body={"title": title, "campaignType": campaign_type, "terms": terms},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=List[RateCard],
+        )
+
+    async def delete(
+        self,
+        rate_card_id: str,
+        *,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[RateCard]:
+        """Delete a saved rate card.
+
+        Removes the card for the whole organization. Creators approved on it keep their terms. Returns the cards that remain.
+
+        Operation ``rate_cards.delete`` (``DELETE /api/v1/rate-cards/{rateCardId}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "DELETE",
+            "/api/v1/rate-cards/{rateCardId}",
+            path_params={"rateCardId": rate_card_id},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=List[RateCard],
         )
 
 
@@ -1258,40 +1722,57 @@ class AsyncInvitationsResource(AsyncResource):
             InvitationsCreateTargetOpen,
         ],
         message: Union[str, NotGiven] = NOT_GIVEN,
+        subject: Union[str, NotGiven] = NOT_GIVEN,
         follow_up_days: Union[List[int], NotGiven] = NOT_GIVEN,
+        steps: Union[List[InvitationsCreateStepsItem], NotGiven] = NOT_GIVEN,
+        variant_b: Union[InvitationsCreateVariantB, NotGiven] = NOT_GIVEN,
         expires_at: Union[Union[str, datetime], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> InvitationsCreateResponse:
         """Invite creators, an email address, or create an open link.
 
-        Also in bulk: a list of email addresses, one of the organization's creator lists, or the creators of another of its campaigns (`target.kind` emails, list, campaign). With `followUpDays` an unanswered invitation is sent again by itself. Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns.
+        Also in bulk: a list of email addresses, one of the organization's creator lists, or the creators of another of its campaigns (`target.kind` emails, list, campaign). With `followUpDays` an unanswered invitation is sent again by itself; `steps` makes that a sequence with a message per step, and `variantB` splits the recipients evenly between two subjects or messages (counts: invitations.stats). Every step goes out as an in-app notification and an email: no platform lets us send a direct message to a social account, so there is no DM step. A sequence stops when the creator joins, declines or writes to you. Invites up to 500 creators by id (each is notified), one email address (an email is sent), or makes an open link anyone can accept. Creators already invited or participating are skipped and listed in skippedCreatorIds. Free; nothing is owed until an invited creator earns.
 
-        Operation ``invitations.create`` (``POST /api/v1/invitations``). Audience: business. Scopes: invitations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``invitations.create`` (``POST /api/v1/invitations``). Audience: business. Scopes: invitations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             message: A personal note in the invitation. {name}, {username}, {campaign} and {brand} are filled in for each creator
+            subject: The title of the notification and email, with the same placeholders; absent: "{brand} invited you to join {campaign}"
             follow_up_days: Send the invitation again this many days after it was created while it is unanswered, like [3, 7]; ascending, three at most
+            steps: Instead of followUpDays: the follow-up steps of a sequence, ascending by afterDays, five at most
+            variant_b: A second subject and/or first message. Recipients alternate between the two, so each half gets one; not for open links or handles
         """
         return await self._client._request(
             "POST",
             "/api/v1/invitations",
-            body={"campaignId": campaign_id, "target": target, "message": message, "followUpDays": follow_up_days, "expiresAt": expires_at},
+            body={
+                "campaignId": campaign_id,
+                "target": target,
+                "message": message,
+                "subject": subject,
+                "followUpDays": follow_up_days,
+                "steps": steps,
+                "variantB": variant_b,
+                "expiresAt": expires_at,
+            },
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=InvitationsCreateResponse,
             unwrap=False,
         )
 
     async def revoke(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> Invitation:
         """Revoke an invitation.
 
         Withdraws a pending invitation: its link stops working. An invitation that was already accepted is not undone.
 
-        Operation ``invitations.revoke`` (``DELETE /api/v1/invitations/{id}``). Audience: business. Scopes: invitations:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``invitations.revoke`` (``DELETE /api/v1/invitations/{id}``). Audience: business. Scopes: invitations:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -1300,6 +1781,7 @@ class AsyncInvitationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Invitation,
         )
@@ -1310,13 +1792,14 @@ class AsyncInvitationsResource(AsyncResource):
         *,
         expires_at: Union[Union[str, datetime], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Invitation:
         """Send an invitation again.
 
         Notifies the invited creator (or emails the invited address) once more and renews the invitation when it had expired. For pending or expired invitations; an accepted or revoked one answers 409. Free.
 
-        Operation ``invitations.resend`` (``POST /api/v1/invitations/{id}/resend``). Audience: business. Scopes: invitations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``invitations.resend`` (``POST /api/v1/invitations/{id}/resend``). Audience: business. Scopes: invitations:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             expires_at: A new expiry; absent keeps the module's default
@@ -1328,8 +1811,25 @@ class AsyncInvitationsResource(AsyncResource):
             body={"expiresAt": expires_at},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Invitation,
+        )
+
+    async def stats(self, *, campaign_id: str, request_options: Optional[RequestOptions] = None) -> List[InvitationSendStats]:
+        """Counts per send, per variant and per step of a campaign's invitations.
+
+        For each send (one invitations.create call to creators or email addresses), newest first: how many invitations each step went out for, and how many were opened and accepted at that step, per variant. Step 0 is the invitation, step n its n-th follow-up. `opened` counts invitations whose page was opened, at the step current when it first was; we do not see whether an email was opened, and a creator can join from the app without opening the page. Reads only.
+
+        Operation ``invitations.stats`` (``GET /api/v1/invitations/stats``). Audience: business. Scopes: invitations:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/invitations/stats",
+            query={"campaignId": campaign_id},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[InvitationSendStats],
         )
 
 
@@ -1379,13 +1879,14 @@ class AsyncDraftsResource(AsyncResource):
         note: Union[str, NotGiven] = NOT_GIVEN,
         comments: Union[List[DraftsApproveCommentsItem], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> ContentDraft:
         """Approve a draft for posting.
 
         The creator may now post it and submit the publication with this draft's id; one approved draft backs one publication. Needs the member to review content; moves no money. A note is optional.
 
-        Operation ``drafts.approve`` (``POST /api/v1/drafts/{id}/approve``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``drafts.approve`` (``POST /api/v1/drafts/{id}/approve``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: What the creator reads
@@ -1397,6 +1898,7 @@ class AsyncDraftsResource(AsyncResource):
             body={"note": note, "comments": comments},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ContentDraft,
         )
@@ -1408,13 +1910,14 @@ class AsyncDraftsResource(AsyncResource):
         note: Union[str, NotGiven] = NOT_GIVEN,
         comments: Union[List[DraftsRequestChangesCommentsItem], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> ContentDraft:
         """Ask the creator to change a draft.
 
         Sends the draft back with a note or comments (optionally at a second of the video); the creator answers with a new version. Allowed `config.approval.maxRevisions` times per draft, then it must be approved or rejected (409).
 
-        Operation ``drafts.request_changes`` (``POST /api/v1/drafts/{id}/request-changes``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``drafts.request_changes`` (``POST /api/v1/drafts/{id}/request-changes``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: What the creator reads
@@ -1426,6 +1929,7 @@ class AsyncDraftsResource(AsyncResource):
             body={"note": note, "comments": comments},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ContentDraft,
         )
@@ -1437,13 +1941,14 @@ class AsyncDraftsResource(AsyncResource):
         note: Union[str, NotGiven] = NOT_GIVEN,
         comments: Union[List[DraftsRejectCommentsItem], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> ContentDraft:
         """Reject a draft.
 
         Ends this draft with a reason the creator reads. The creator can send a different draft.
 
-        Operation ``drafts.reject`` (``POST /api/v1/drafts/{id}/reject``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``drafts.reject`` (``POST /api/v1/drafts/{id}/reject``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: What the creator reads
@@ -1455,6 +1960,7 @@ class AsyncDraftsResource(AsyncResource):
             body={"note": note, "comments": comments},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ContentDraft,
         )
@@ -1467,13 +1973,14 @@ class AsyncDraftsResource(AsyncResource):
         note: Union[str, NotGiven] = NOT_GIVEN,
         comments: Union[List[DraftsBulkReviewCommentsItem], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> DraftsBulkReviewResponse:
         """Give several drafts the same answer.
 
         Approves, sends back or rejects up to 100 pending drafts of the organization in one call, with one note for all (required unless approving). Each draft is answered by itself: `results` says which went through and why another did not (already answered, the revision limit); an id that is not one of the organization's drafts fails the whole call with 404. Approving pays a campaign's sample fee where one is set.
 
-        Operation ``drafts.bulk_review`` (``POST /api/v1/drafts/bulk-review``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``drafts.bulk_review`` (``POST /api/v1/drafts/bulk-review``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             note: What the creator reads
@@ -1484,8 +1991,95 @@ class AsyncDraftsResource(AsyncResource):
             body={"note": note, "comments": comments, "draftIds": draft_ids, "decision": decision},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=DraftsBulkReviewResponse,
+        )
+
+
+class AsyncPublicationsAdCodesResource(AsyncResource):
+    """``client.publications.ad_codes``."""
+
+    async def list(self, *, campaign_id: Union[str, NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> AdCodeBoard:
+        """The status board of ad codes.
+
+        Every verified clip in the organization's campaigns that run clips as paid ads (`config.rights.paidAds`), with where its ad code (a TikTok Spark Ads code, a Meta partnership ad code) stands, and the count per status. The creator is asked for the code when the clip is verified and reminded once, three days later, if none arrived. What needs doing comes first: missing, expired, expiring, received, used. `campaignId` narrows to one campaign. Reads only.
+
+        Operation ``publications.ad_codes.list`` (``GET /api/v1/publications/ad-codes``). Audience: business. Scopes: publications:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/publications/ad-codes",
+            query={"campaignId": campaign_id},
+            idempotent=True,
+            options=request_options,
+            cast_to=AdCodeBoard,
+        )
+
+
+class AsyncPublicationsAdCodeResource(AsyncResource):
+    """``client.publications.ad_code``."""
+
+    async def mark_used(
+        self,
+        id: str,
+        *,
+        used: bool,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicationsAdCodeMarkUsedResponse:
+        """Mark a clip's ad code as used, or take the mark back.
+
+        Records that the organization has put the clip's ad code into an ad, so the board (publications.ad_codes.list) stops listing it as waiting; `used: false` takes the mark back. Refused (409) while the creator has given no code. A new code from the creator clears the mark. Needs a member who reviews content. Moves no money.
+
+        Operation ``publications.ad_code.mark_used`` (``PUT /api/v1/publications/{id}/ad-code/used``). Audience: business. Scopes: publications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/publications/{id}/ad-code/used",
+            path_params={"id": id},
+            body={"used": used},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=PublicationsAdCodeMarkUsedResponse,
+        )
+
+
+class AsyncPublicationsViewsResource(AsyncResource):
+    """``client.publications.views``."""
+
+    async def approve(
+        self,
+        id: str,
+        *,
+        views: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> PublicationsViewsApproveResponse:
+        """Approve a clip's views so they earn.
+
+        For a campaign whose `config.controls` hold a creator's views for review (`views: review`): lets the clip's views up to `views` earn (all it has now when absent) and settles it. `approvedViews` on the publication is what was approved; views beyond it wait for the next approval. On a clip whose views are not held this changes nothing.
+
+        Operation ``publications.views.approve`` (``POST /api/v1/publications/{id}/views/approve``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            views: Approve views up to this count; the clip's current count when absent
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/publications/{id}/views/approve",
+            path_params={"id": id},
+            body={"views": views},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=PublicationsViewsApproveResponse,
         )
 
 
@@ -1493,13 +2087,19 @@ class AsyncPublicationsMetricsResource(AsyncResource):
     """``client.publications.metrics``."""
 
     async def record(
-        self, id: str, *, views: int, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        views: int,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> PublicationsMetricsRecordResponse:
         """Record a publication's view count by hand.
 
         For a clip whose platform cannot be synced: stores the view count a reviewer read off the post as a manual snapshot and settles the clip, so views above what was already paid earn from the campaign budget at the campaign's rate. Returns what was credited now and the clip's total. What is credited counts against the token's daily cap; passing it undoes the call.
 
-        Operation ``publications.metrics.record`` (``POST /api/v1/publications/{id}/metrics``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``publications.metrics.record`` (``POST /api/v1/publications/{id}/metrics``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -1508,6 +2108,7 @@ class AsyncPublicationsMetricsResource(AsyncResource):
             body={"views": views},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=PublicationsMetricsRecordResponse,
         )
@@ -1516,10 +2117,16 @@ class AsyncPublicationsMetricsResource(AsyncResource):
 class AsyncPublicationsResource(AsyncResource):
     """``client.publications``."""
 
+    ad_codes: AsyncPublicationsAdCodesResource
+    ad_code: AsyncPublicationsAdCodeResource
+    views: AsyncPublicationsViewsResource
     metrics: AsyncPublicationsMetricsResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
+        self.ad_codes = AsyncPublicationsAdCodesResource(client)
+        self.ad_code = AsyncPublicationsAdCodeResource(client)
+        self.views = AsyncPublicationsViewsResource(client)
         self.metrics = AsyncPublicationsMetricsResource(client)
 
     async def list(
@@ -1547,7 +2154,7 @@ class AsyncPublicationsResource(AsyncResource):
         Args:
             campaign_id: One campaign; the whole organization when absent
             creator_id: Library only: one creator's clips
-            angle: Library only: clips that take this one of the brief's angles
+            angle: Clips that take this one of the brief's angles, by its id
             sort: Library only; newest when absent
         """
         return await self._client._request(
@@ -1570,6 +2177,22 @@ class AsyncPublicationsResource(AsyncResource):
             paged=True,
         )
 
+    async def by_angle(self, *, campaign_id: str, request_options: Optional[RequestOptions] = None) -> List[AngleTotals]:
+        """A campaign's verified clips totalled by angle.
+
+        For comparing the brief's angles: per angle (`brief.angles[].id`) the number of verified clips, their views and what they earned, most viewed first, and within each angle the same per hook (`hooks`) for the clips whose creator said which hook they used. Clips that named no angle are the row whose `angle` is null. The clips themselves: publications.list with `angle`. Reads only.
+
+        Operation ``publications.by_angle`` (``GET /api/v1/publications/by-angle``). Audience: business. Scopes: publications:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/publications/by-angle",
+            query={"campaignId": campaign_id},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[AngleTotals],
+        )
+
     async def review(
         self,
         id: str,
@@ -1577,13 +2200,14 @@ class AsyncPublicationsResource(AsyncResource):
         decision: Literal["approve", "reject", "request_changes", "flag"],
         note: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> PublicationsReviewResponse:
         """Approve, reject, flag or send back a publication.
 
         Decides on a submitted clip. `approve` verifies it, so its views earn from the campaign budget; `reject` ends it; `request_changes` sends it back to the creator; `flag` raises it for a fraud check. Every decision except `approve` needs a note the creator can read. What an approval credits at once counts against the token's daily cap; passing it undoes the call.
 
-        Operation ``publications.review`` (``POST /api/v1/publications/{id}/review``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``publications.review`` (``POST /api/v1/publications/{id}/review``). Audience: business. Scopes: publications:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -1592,6 +2216,7 @@ class AsyncPublicationsResource(AsyncResource):
             body={"decision": decision, "note": note},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=PublicationsReviewResponse,
         )
@@ -1826,13 +2451,14 @@ class AsyncDisputesResource(AsyncResource):
         category: Literal["invalid_submission", "suspicious_views", "ineligible_conversion", "rule_violation"],
         reason: str,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Dispute:
         """Dispute a publication or a conversion.
 
         Asks the platform to review a record of one of the organization's campaigns: a publication (invalid_submission, suspicious_views, rule_violation) or a conversion (ineligible_conversion, rule_violation). The platform's team decides and both sides see the decision; no money moves by opening a dispute. One open dispute per record: a second answers 409.
 
-        Operation ``disputes.open`` (``POST /api/v1/disputes``). Audience: business. Scopes: finance:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``disputes.open`` (``POST /api/v1/disputes``). Audience: business. Scopes: finance:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             subject_id: A publication id (publications.list) or a conversion id (conversions.events.list)
@@ -1843,6 +2469,7 @@ class AsyncDisputesResource(AsyncResource):
             body={"subjectType": subject_type, "subjectId": subject_id, "category": category, "reason": reason},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Dispute,
         )
@@ -1859,8 +2486,56 @@ class AsyncDisputesResource(AsyncResource):
         )
 
 
+class AsyncAnalyticsCampaignFunnelResource(AsyncResource):
+    """``client.analytics.campaign.funnel``."""
+
+    async def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> CampaignFunnel:
+        """Funnel per creator, angle and platform, with CAC and ROAS.
+
+        The clip funnel of analytics.campaign.clips.get added up: `totals`, and one row per creator, per angle and per platform, each most viewed first, from views to clicks, sign-ups, paying customers and revenue, with `cacCents` (cost per paying customer) and `roas` (revenue per unit spent) where both sides are known and null otherwise. Customers reach a clip through Click Ambassador's own attribution (a program on another platform, reported with the click id) or, for a Referalli program, through the clip id its link carries as the sub-ID, read back from Referalli within the hour; `customersByClip` says whether they are known yet. For a clipping campaign with a linked referral program. Reads only.
+
+        Operation ``analytics.campaign.funnel.get`` (``GET /api/v1/analytics/campaigns/{id}/funnel``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/analytics/campaigns/{id}/funnel",
+            path_params={"id": id},
+            idempotent=True,
+            options=request_options,
+            cast_to=CampaignFunnel,
+        )
+
+
+class AsyncAnalyticsCampaignClipsResource(AsyncResource):
+    """``client.analytics.campaign.clips``."""
+
+    async def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> ClipFunnel:
+        """Funnel per clip.
+
+        For a clipping campaign with a linked referral program (`config.referralCampaignId`): every clip, most viewed first, from views to clicks on its own referral link to sign-ups, paying customers and revenue, with its creator and angle, so cost per paying customer can be compared per clip, angle and creator. Numbers that are not known are null; see `customersByClip`. Reads only.
+
+        Operation ``analytics.campaign.clips.get`` (``GET /api/v1/analytics/campaigns/{id}/clips``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/analytics/campaigns/{id}/clips",
+            path_params={"id": id},
+            idempotent=True,
+            options=request_options,
+            cast_to=ClipFunnel,
+        )
+
+
 class AsyncAnalyticsCampaignResource(AsyncResource):
     """``client.analytics.campaign``."""
+
+    funnel: AsyncAnalyticsCampaignFunnelResource
+    clips: AsyncAnalyticsCampaignClipsResource
+
+    def __init__(self, client: "AsyncClickAmbassador") -> None:
+        super().__init__(client)
+        self.funnel = AsyncAnalyticsCampaignFunnelResource(client)
+        self.clips = AsyncAnalyticsCampaignClipsResource(client)
 
     async def get(
         self,
@@ -1995,6 +2670,336 @@ class AsyncAnalyticsResource(AsyncResource):
         self.organization = AsyncAnalyticsOrganizationResource(client)
 
 
+class AsyncReportsCampaignsResource(AsyncResource):
+    """``client.reports.campaigns``."""
+
+    async def get(
+        self,
+        *,
+        from_: Union[Union[str, date], NotGiven] = NOT_GIVEN,
+        to: Union[Union[str, date], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[CampaignReportRow]:
+        """The campaign report: spend, views, clips, creators and referral totals per campaign.
+
+        One row per published campaign over a date range (default: the last seven full days, UTC): what was charged to its budget, views gained on verified clips, how many clips and creators, referral clicks, conversions, attributed revenue and commission. This is the table the weekly report mails (reports.schedule.set). Send `Accept: text/csv` for it as a CSV file. Reads only.
+
+        Operation ``reports.campaigns.get`` (``GET /api/v1/reports/campaigns``). Audience: business. Scopes: analytics:read.
+
+        Args:
+            from_: First calendar day, UTC, included
+            to: Last calendar day, UTC, included
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/reports/campaigns",
+            query={"from": from_, "to": to},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[CampaignReportRow],
+        )
+
+    async def get_csv(
+        self,
+        *,
+        from_: Union[Union[str, date], NotGiven] = NOT_GIVEN,
+        to: Union[Union[str, date], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> str:
+        """The campaign report: spend, views, clips, creators and referral totals per campaign.
+
+        One row per published campaign over a date range (default: the last seven full days, UTC): what was charged to its budget, views gained on verified clips, how many clips and creators, referral clicks, conversions, attributed revenue and commission. This is the table the weekly report mails (reports.schedule.set). Send `Accept: text/csv` for it as a CSV file. Reads only.
+
+        This variant sends ``Accept: text/csv`` and returns the report as CSV text.
+
+        Operation ``reports.campaigns.get`` (``GET /api/v1/reports/campaigns``). Audience: business. Scopes: analytics:read.
+
+        Args:
+            from_: First calendar day, UTC, included
+            to: Last calendar day, UTC, included
+        """
+        return await self._client._request(
+            "GET", "/api/v1/reports/campaigns", query={"from": from_, "to": to}, idempotent=True, options=request_options, accept="text/csv"
+        )
+
+
+class AsyncReportsSettingsResource(AsyncResource):
+    """``client.reports.settings``."""
+
+    async def get(self, *, request_options: Optional[RequestOptions] = None) -> ReportingSettings:
+        """What the organization has scheduled: weekly report, daily digest, data push.
+
+        The weekly report's day and recipients, the daily Slack or Discord digest (which service, the hour, when it last went out and why it last failed) and the bucket the weekly data push goes to. Secrets (the webhook address, the bucket's secret key) are never returned. Needs a member who manages the organization. Reads only.
+
+        Operation ``reports.settings.get`` (``GET /api/v1/reports/settings``). Audience: business. Scopes: organization:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/reports/settings", idempotent=True, options=request_options, cast_to=ReportingSettings
+        )
+
+
+class AsyncReportsScheduleResource(AsyncResource):
+    """``client.reports.schedule``."""
+
+    async def set(
+        self,
+        *,
+        enabled: Union[bool, NotGiven] = NOT_GIVEN,
+        weekday: Union[int, NotGiven] = NOT_GIVEN,
+        recipients: Union[List[str], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ReportingSettings:
+        """Schedule the weekly report by email, or switch it off.
+
+        Every week on `weekday` (UTC) the recipients are mailed the organization's campaign report for the seven days before, with a link to the same table as a CSV file (reports.campaigns.get returns it on demand). Recipients are members of the organization; left out, the report goes to the token's holder. The first report goes out the next time the weekday comes round; each week is sent once. `enabled: false` switches it off. Needs a member who manages the organization. Free.
+
+        Operation ``reports.schedule.set`` (``PUT /api/v1/reports/schedule``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            weekday: 0 = Sunday to 6 = Saturday, UTC
+            recipients: User ids of members (members.list); the token's holder when absent
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/reports/schedule",
+            body={"enabled": enabled, "weekday": weekday, "recipients": recipients},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+
+class AsyncReportsDigestResource(AsyncResource):
+    """``client.reports.digest``."""
+
+    async def set(
+        self,
+        *,
+        url: Optional[str],
+        hour_utc: Union[int, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ReportingSettings:
+        """Send a daily digest to Slack or Discord, or switch it off.
+
+        Once a day, from `hourUtc` on, the last 24 hours are posted to the incoming webhook: new applications, drafts waiting for review, spend and the clip that gained the most views. A day in which nothing happened posts nothing; a post that fails is not repeated that day and is shown as `lastError` in reports.settings.get. `url` must be a Slack incoming webhook (https://hooks.slack.com/services/...) or a Discord webhook (https://discord.com/api/webhooks/...): no other address is accepted. It is stored encrypted and never returned. `url: null` switches the digest off. Try the address with reports.digest.test. Needs a member who manages the organization. Free.
+
+        Operation ``reports.digest.set`` (``PUT /api/v1/reports/digest``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            url: The Slack or Discord webhook address; null switches the digest off
+            hour_utc: The hour of the day, UTC, from which the digest is posted; 13 when never set
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/reports/digest",
+            body={"url": url, "hourUtc": hour_utc},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+    async def test(
+        self,
+        *,
+        url: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ReportsDigestTestResponse:
+        """Post a test line to the digest's webhook.
+
+        Posts one line to the saved Slack or Discord webhook now, or to `url` to try an address before saving it (same rule: Slack's or Discord's webhook host only), and answers whether it was accepted (`ok`) or what came back (`error`). It counts as no digest and saves nothing. Answers `conflict` when no webhook is saved and none is sent. It really posts, so there is no dry run.
+
+        Operation ``reports.digest.test`` (``POST /api/v1/reports/digest/test``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            url: An address to try instead of the saved one
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/reports/digest/test",
+            body={"url": url},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ReportsDigestTestResponse,
+        )
+
+
+class AsyncReportsResource(AsyncResource):
+    """``client.reports``."""
+
+    campaigns: AsyncReportsCampaignsResource
+    settings: AsyncReportsSettingsResource
+    schedule: AsyncReportsScheduleResource
+    digest: AsyncReportsDigestResource
+
+    def __init__(self, client: "AsyncClickAmbassador") -> None:
+        super().__init__(client)
+        self.campaigns = AsyncReportsCampaignsResource(client)
+        self.settings = AsyncReportsSettingsResource(client)
+        self.schedule = AsyncReportsScheduleResource(client)
+        self.digest = AsyncReportsDigestResource(client)
+
+
+class AsyncExportsBucketResource(AsyncResource):
+    """``client.exports.bucket``."""
+
+    async def set(
+        self,
+        *,
+        endpoint: str,
+        bucket: str,
+        access_key_id: str,
+        region: Union[str, NotGiven] = NOT_GIVEN,
+        secret_access_key: Union[str, NotGiven] = NOT_GIVEN,
+        prefix: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ReportingSettings:
+        """Save the organization's own bucket for the weekly data push.
+
+        Every week (from Monday, UTC) the four datasets of exports.get are written to this S3-compatible bucket (Amazon S3, Cloudflare R2, MinIO and the like), as `<prefix>/<Monday>/<dataset>.csv`. The endpoint is a public https address; the key needs permission to put objects under the prefix and nothing else. The secret key is stored encrypted and never returned; leave it out to keep the saved one. Saving does not contact the bucket: exports.create with `destination: "bucket"` pushes now and proves the settings. A push that fails is told to the organization's managers and shown as `lastError`. Needs a member who manages the organization. Free.
+
+        Operation ``exports.bucket.set`` (``PUT /api/v1/exports/bucket``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            endpoint: Like https://s3.eu-west-1.amazonaws.com or https://<account>.r2.cloudflarestorage.com
+            region: us-east-1 when absent; `auto` for R2
+            secret_access_key: Required the first time
+            prefix: Folder inside the bucket; `clickambassador` when absent
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/exports/bucket",
+            body={
+                "endpoint": endpoint,
+                "bucket": bucket,
+                "region": region,
+                "accessKeyId": access_key_id,
+                "secretAccessKey": secret_access_key,
+                "prefix": prefix,
+            },
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+    async def remove(
+        self, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> ReportingSettings:
+        """Forget the organization's bucket and stop the weekly push.
+
+        Deletes the saved bucket settings and its secret key. Nothing more is pushed; files already in the bucket are not touched.
+
+        Operation ``exports.bucket.remove`` (``DELETE /api/v1/exports/bucket``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "DELETE",
+            "/api/v1/exports/bucket",
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+
+class AsyncExportsResource(AsyncResource):
+    """``client.exports``."""
+
+    bucket: AsyncExportsBucketResource
+
+    def __init__(self, client: "AsyncClickAmbassador") -> None:
+        super().__init__(client)
+        self.bucket = AsyncExportsBucketResource(client)
+
+    async def get(
+        self,
+        dataset: Literal["publications", "earnings", "participations", "conversions"],
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> DatasetExport:
+        """Export one dataset of the organization as CSV.
+
+        Every row the organization has of one kind: `publications` (each clip with views and what it earned), `participations`, `conversions`, or `earnings` (the ledger: gross, fee and net per earning; needs the scope finance:read and the finance.manage permission). Ids are stable, money is integer cents, times are ISO 8601 UTC. Send `Accept: text/csv` for the file itself; otherwise the same text arrives as `csv`. For a download address instead, or a push to your own bucket, see exports.create. Reads only.
+
+        Operation ``exports.get`` (``GET /api/v1/exports/{dataset}``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/exports/{dataset}",
+            path_params={"dataset": dataset},
+            idempotent=True,
+            options=request_options,
+            cast_to=DatasetExport,
+        )
+
+    async def get_csv(
+        self,
+        dataset: Literal["publications", "earnings", "participations", "conversions"],
+        *,
+        request_options: Optional[RequestOptions] = None,
+    ) -> str:
+        """Export one dataset of the organization as CSV.
+
+        Every row the organization has of one kind: `publications` (each clip with views and what it earned), `participations`, `conversions`, or `earnings` (the ledger: gross, fee and net per earning; needs the scope finance:read and the finance.manage permission). Ids are stable, money is integer cents, times are ISO 8601 UTC. Send `Accept: text/csv` for the file itself; otherwise the same text arrives as `csv`. For a download address instead, or a push to your own bucket, see exports.create. Reads only.
+
+        This variant sends ``Accept: text/csv`` and returns the report as CSV text.
+
+        Operation ``exports.get`` (``GET /api/v1/exports/{dataset}``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/exports/{dataset}",
+            path_params={"dataset": dataset},
+            idempotent=True,
+            options=request_options,
+            accept="text/csv",
+        )
+
+    async def create(
+        self,
+        *,
+        datasets: Union[List[Literal["publications", "earnings", "participations", "conversions"]], NotGiven] = NOT_GIVEN,
+        destination: Union[Literal["link", "bucket"], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ExportResult:
+        """Export datasets as download links, or push them to the organization's bucket now.
+
+        Needs a member who manages the organization. `destination: "link"` (default) writes each chosen dataset to Click Ambassador's file storage and answers one download address per file, good for 15 minutes (`unsupported` on a server without file storage: use exports.get). `destination: "bucket"` writes all four datasets to the bucket saved with exports.bucket.set, as `<prefix>/<Monday of this week>/<dataset>.csv`, replacing an earlier push of the week: the same push that runs by itself every week; it answers `conflict` without a saved bucket. `earnings` needs the scope finance:read and the finance.manage permission. Files are written for real, so there is no dry run. Direct delivery to BigQuery is not offered: load the CSV files from your bucket.
+
+        Operation ``exports.create`` (``POST /api/v1/exports``). Audience: business. Scopes: analytics:read. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+
+        Args:
+            datasets: For `link`; a bucket push always writes all four
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/exports",
+            body={"datasets": datasets, "destination": destination},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=ExportResult,
+        )
+
+
 class AsyncCreatorsNotesResource(AsyncResource):
     """``client.creators.notes``."""
 
@@ -2006,23 +3011,38 @@ class AsyncCreatorsNotesResource(AsyncResource):
         tags: Union[List[str], NotGiven] = NOT_GIVEN,
         source: Union[Optional[str], NotGiven] = NOT_GIVEN,
         preferred_compensation: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        owner_user_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        custom_fields: Union[Dict[str, Optional[str]], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorRelationship:
         """Edit the organization's private notes about a creator.
 
-        Sets notes, tags, where the creator was found and the pay they prefer. Only the fields sent change; the first call starts the organization's record of the creator as a prospect. The creator never sees any of it. Free.
+        Sets notes, tags, where the creator was found, the pay they prefer, the member who owns the relationship and the values of your custom fields (creator_fields.set defines them). Only the fields sent change; the first call starts the organization's record of the creator as a prospect. The creator never sees any of it. Free.
 
-        Operation ``creators.notes.update`` (``PATCH /api/v1/creators/{creatorId}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creators.notes.update`` (``PATCH /api/v1/creators/{creatorId}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            owner_user_id: A member of the organization (members.list); null: nobody
+            custom_fields: By field id; only the ids sent change, null clears one. A number field takes a number, a date field YYYY-MM-DD
         """
         return await self._client._request(
             "PATCH",
             "/api/v1/creators/{creatorId}",
             path_params={"creatorId": creator_id},
-            body={"notes": notes, "tags": tags, "source": source, "preferredCompensation": preferred_compensation},
+            body={
+                "notes": notes,
+                "tags": tags,
+                "source": source,
+                "preferredCompensation": preferred_compensation,
+                "ownerUserId": owner_user_id,
+                "customFields": custom_fields,
+            },
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorRelationship,
         )
@@ -2039,13 +3059,14 @@ class AsyncCreatorsPipelineResource(AsyncResource):
             "prospect", "contacted", "interested", "invitation_sent", "registered", "application_received", "approved", "active", "inactive"
         ],
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorRelationship:
         """Move a creator to a recruiting pipeline status.
 
         Sets where the creator stands in this organization's recruiting pipeline, forwards or backwards. Invitations, applications and approvals also advance it on their own. Private to the organization. Free.
 
-        Operation ``creators.pipeline.set`` (``PUT /api/v1/creators/{creatorId}/pipeline``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creators.pipeline.set`` (``PUT /api/v1/creators/{creatorId}/pipeline``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -2055,6 +3076,7 @@ class AsyncCreatorsPipelineResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorRelationship,
         )
@@ -2100,6 +3122,7 @@ class AsyncCreatorsResource(AsyncResource):
         country: Union[str, NotGiven] = NOT_GIVEN,
         audience_country: Union[str, NotGiven] = NOT_GIVEN,
         min_audience_percent: Union[int, NotGiven] = NOT_GIVEN,
+        verified_audience: Union[bool, NotGiven] = NOT_GIVEN,
         language: Union[str, NotGiven] = NOT_GIVEN,
         verified: Union[bool, NotGiven] = NOT_GIVEN,
         min_verified_views: Union[int, NotGiven] = NOT_GIVEN,
@@ -2117,6 +3140,7 @@ class AsyncCreatorsResource(AsyncResource):
         Args:
             audience_country: Creators who say part of their audience is in this country (self-reported)
             min_audience_percent: With audienceCountry: at least this percent there; 1 when absent
+            verified_audience: Only creators whose audience figures were read from a connected account's own analytics (`audience.verified`), not stated by the creator. With audienceCountry, the country filter then runs on verified figures only
         """
         return await self._client._request(
             "GET",
@@ -2131,6 +3155,7 @@ class AsyncCreatorsResource(AsyncResource):
                 "country": country,
                 "audienceCountry": audience_country,
                 "minAudiencePercent": min_audience_percent,
+                "verifiedAudience": verified_audience,
                 "language": language,
                 "verified": verified,
                 "minVerifiedViews": min_verified_views,
@@ -2162,13 +3187,19 @@ class AsyncCreatorsResource(AsyncResource):
         )
 
     async def save(
-        self, creator_id: str, *, saved: bool, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        creator_id: str,
+        *,
+        saved: bool,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> CreatorsSaveResponse:
         """Save a creator for later, or remove them from Saved.
 
         Puts the creator on the organization's Saved list (created on first use) or takes them off it. Saving also starts the organization's record of the creator as a prospect. Free.
 
-        Operation ``creators.save`` (``PUT /api/v1/creators/{creatorId}/saved``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creators.save`` (``PUT /api/v1/creators/{creatorId}/saved``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -2178,8 +3209,72 @@ class AsyncCreatorsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorsSaveResponse,
+        )
+
+    async def similar(
+        self,
+        *,
+        creator_id: Union[str, NotGiven] = NOT_GIVEN,
+        handle: Union[str, NotGiven] = NOT_GIVEN,
+        limit: Union[int, NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorsSimilarResponse:
+        """Creators like @x.
+
+        Ranks the directory by likeness to one creator, named by `creatorId` or by `handle` (their username here or a social handle). `similarity` is 0 to 100, the points earned as a percent of the points possible, from what Click Ambassador holds: shared categories (30), shared platforms (15), the same follower band by their largest known count (20), the same level (10), and, only when both creators' audience figures were read from the platform's own analytics, the overlap of their audience countries (15), the same largest age group (5) and the share of women (5). A part that cannot be compared has max 0. It does not look at the content of their videos or at engagement: we hold neither. Creators with nothing in common are left out. Reads only.
+
+        Operation ``creators.similar`` (``GET /api/v1/similar-creators``). Audience: business. Scopes: creators:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/similar-creators",
+            query={"creatorId": creator_id, "handle": handle, "limit": limit},
+            idempotent=True,
+            options=request_options,
+            cast_to=CreatorsSimilarResponse,
+        )
+
+    async def export(self, *, request_options: Optional[RequestOptions] = None) -> CreatorsExportResponse:
+        """Export the organization's creator records as CSV.
+
+        Every creator the organization tracks, one row each: username, displayName, platform and handle of their largest account, pipelineStatus, tags (separated by semicolons), notes, source, preferredCompensation, owner (the member's email) and one column per custom field. The `email` column is for importing and is always empty: a creator's address is not given out. Send `Accept: text/csv` for the file itself; otherwise the text comes in `data.csv`. Reads only.
+
+        Operation ``creators.export`` (``GET /api/v1/creators-export``). Audience: business. Scopes: creators:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/creators-export", idempotent=True, options=request_options, cast_to=CreatorsExportResponse
+        )
+
+    async def import_(
+        self,
+        *,
+        content: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorsImportResponse:
+        """Update the organization's creator records from CSV.
+
+        Takes CSV text with a header row: the columns of creators.export, any subset in any order. Each row is matched to a creator already on Click Ambassador by `platform` and `handle`, else by `username`, else by `email`; a row that matches nobody is listed in `unmatched` and nothing is created for it (no accounts, no invitations: use invitations.create with emails or handles for people who are not here yet). Empty cells change nothing; `tags` replace the creator's tags; `owner` is a member's email. Up to 2,000 rows and 900 KB per call. Private to the organization. Free.
+
+        Operation ``creators.import`` (``POST /api/v1/creators-import``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            content: The CSV text
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/creators-import",
+            body={"content": content},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CreatorsImportResponse,
         )
 
 
@@ -2202,13 +3297,19 @@ class AsyncCreatorListsMembersResource(AsyncResource):
     """``client.creator_lists.members``."""
 
     async def add(
-        self, id: str, creator_id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        creator_id: str,
+        *,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> CreatorListsMembersAddResponse:
         """Add a creator to a list.
 
         Puts the creator on the list; adding one who is already there changes nothing. Also starts the organization's record of the creator as a prospect. Free.
 
-        Operation ``creator_lists.members.add`` (``PUT /api/v1/creator-lists/{id}/members/{creatorId}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creator_lists.members.add`` (``PUT /api/v1/creator-lists/{id}/members/{creatorId}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -2217,18 +3318,25 @@ class AsyncCreatorListsMembersResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorListsMembersAddResponse,
         )
 
     async def remove(
-        self, id: str, creator_id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        creator_id: str,
+        *,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> CreatorListsMembersRemoveResponse:
         """Remove a creator from a list.
 
         Takes the creator off the list. Their notes and pipeline status stay.
 
-        Operation ``creator_lists.members.remove`` (``DELETE /api/v1/creator-lists/{id}/members/{creatorId}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creator_lists.members.remove`` (``DELETE /api/v1/creator-lists/{id}/members/{creatorId}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -2237,6 +3345,7 @@ class AsyncCreatorListsMembersResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorListsMembersRemoveResponse,
         )
@@ -2263,13 +3372,13 @@ class AsyncCreatorListsResource(AsyncResource):
         )
 
     async def create(
-        self, *, name: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, *, name: str, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> CreatorList:
         """Create a creator list.
 
         Makes an empty named list to collect creators in, for example a shortlist to invite together (read its members and pass their ids to invitations.create). Free.
 
-        Operation ``creator_lists.create`` (``POST /api/v1/creator-lists``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creator_lists.create`` (``POST /api/v1/creator-lists``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -2277,6 +3386,7 @@ class AsyncCreatorListsResource(AsyncResource):
             body={"name": name},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorList,
         )
@@ -2298,13 +3408,19 @@ class AsyncCreatorListsResource(AsyncResource):
         )
 
     async def rename(
-        self, id: str, *, name: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        name: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> CreatorList:
         """Rename a creator list.
 
         Changes the list's name; its members stay.
 
-        Operation ``creator_lists.rename`` (``PATCH /api/v1/creator-lists/{id}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creator_lists.rename`` (``PATCH /api/v1/creator-lists/{id}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PATCH",
@@ -2314,18 +3430,19 @@ class AsyncCreatorListsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorList,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> CreatorListsDeleteResponse:
         """Delete a creator list.
 
         Removes the list and its memberships for good. The creators themselves, and the organization's notes and pipeline status for them, stay.
 
-        Operation ``creator_lists.delete`` (``DELETE /api/v1/creator-lists/{id}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``creator_lists.delete`` (``DELETE /api/v1/creator-lists/{id}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -2334,6 +3451,7 @@ class AsyncCreatorListsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CreatorListsDeleteResponse,
         )
@@ -2360,13 +3478,14 @@ class AsyncSavedSearchesResource(AsyncResource):
         params: Dict[str, str],
         notify: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> SavedSearch:
         """Save a creator search.
 
         Stores a set of creator-search filters under a name, optionally with notifications when new creators match (checked about hourly). A member keeps at most 20 saved searches. Free.
 
-        Operation ``saved_searches.create`` (``POST /api/v1/saved-searches``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``saved_searches.create`` (``POST /api/v1/saved-searches``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             params: Filters as the search page spells them: q, platform, category, country, language, minFollowers, maxFollowers, minViews, minCompleted, verified (on), verifiedFollowers (on)
@@ -2377,18 +3496,25 @@ class AsyncSavedSearchesResource(AsyncResource):
             body={"name": name, "params": params, "notify": notify},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=SavedSearch,
         )
 
     async def update(
-        self, id: str, *, notify: bool, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        notify: bool,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> SavedSearch:
         """Turn a saved search's notifications on or off.
 
         Switches whether the member is told about new matches. Turning it on starts from now: nothing published before is announced.
 
-        Operation ``saved_searches.update`` (``PATCH /api/v1/saved-searches/{id}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``saved_searches.update`` (``PATCH /api/v1/saved-searches/{id}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PATCH",
@@ -2398,18 +3524,19 @@ class AsyncSavedSearchesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=SavedSearch,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> SavedSearchesDeleteResponse:
         """Delete a saved search.
 
         Removes the stored search and its notifications for good.
 
-        Operation ``saved_searches.delete`` (``DELETE /api/v1/saved-searches/{id}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``saved_searches.delete`` (``DELETE /api/v1/saved-searches/{id}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -2418,8 +3545,162 @@ class AsyncSavedSearchesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=SavedSearchesDeleteResponse,
+        )
+
+
+class AsyncCreatorFieldsResource(AsyncResource):
+    """``client.creator_fields``."""
+
+    async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[CreatorField]:
+        """The organization's custom fields on creators.
+
+        The fields your organization added to its own records about creators (up to 20), each text, number or date. Their values are on creators.get under `customFields`, by field id. Reads only.
+
+        Operation ``creator_fields.list`` (``GET /api/v1/creator-fields``). Audience: business. Scopes: creators:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/creator-fields", idempotent=True, options=request_options, cast_to=List[CreatorField]
+        )
+
+    async def set(
+        self,
+        *,
+        definitions: List[CreatorFieldsSetDefinitionsItem],
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[CreatorField]:
+        """Replace the organization's custom fields on creators.
+
+        Sets the whole list of field definitions. Send a field with its `id` to keep it (and its values) under a new label; leave `id` out to add one. A field left out is removed and its values are no longer shown. Labels must differ: they are the column names of the CSV export and import. Private to the organization; creators never see these. Free.
+
+        Operation ``creator_fields.set`` (``PUT /api/v1/creator-fields``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "PUT",
+            "/api/v1/creator-fields",
+            body={"definitions": definitions},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=List[CreatorField],
+        )
+
+
+class AsyncCreatorTasksResource(AsyncResource):
+    """``client.creator_tasks``."""
+
+    async def list(
+        self,
+        *,
+        creator_id: Union[str, NotGiven] = NOT_GIVEN,
+        open: Union[bool, NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[CreatorTaskWithCreator]:
+        """The organization's tasks about creators.
+
+        To-dos your team keeps on creators, soonest due first and undated last, each with the creator's name. Filter to one creator or to the ones still open. Reads only.
+
+        Operation ``creator_tasks.list`` (``GET /api/v1/creator-tasks``). Audience: business. Scopes: creators:read.
+
+        Args:
+            open: true: only tasks not done yet
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/creator-tasks",
+            query={"creatorId": creator_id, "open": open},
+            idempotent=True,
+            options=request_options,
+            cast_to=List[CreatorTaskWithCreator],
+        )
+
+    async def create(
+        self,
+        *,
+        creator_id: str,
+        title: str,
+        due_at: Union[Union[str, datetime], NotGiven] = NOT_GIVEN,
+        assignee_user_id: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorTask:
+        """Add a task about a creator.
+
+        Records something a member has to do about a creator, with an optional due time. When it falls due and is not done, the assignee (the token holder when nobody is assigned) gets one notification and email. Starts the organization's record of the creator as a prospect when there is none. Private to the organization. Free.
+
+        Operation ``creator_tasks.create`` (``POST /api/v1/creator-tasks``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            assignee_user_id: A member of the organization; absent: you
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/creator-tasks",
+            body={"creatorId": creator_id, "title": title, "dueAt": due_at, "assigneeUserId": assignee_user_id},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CreatorTask,
+        )
+
+    async def update(
+        self,
+        id: str,
+        *,
+        title: Union[str, NotGiven] = NOT_GIVEN,
+        due_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
+        assignee_user_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        done: Union[bool, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> CreatorTask:
+        """Edit a task, or mark it done.
+
+        Changes the title, due time or assignee, or sets `done`. Only the fields sent change. A new due time is reminded about again; a done task never is.
+
+        Operation ``creator_tasks.update`` (``PATCH /api/v1/creator-tasks/{id}``). Audience: business. Scopes: creators:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "PATCH",
+            "/api/v1/creator-tasks/{id}",
+            path_params={"id": id},
+            body={"title": title, "dueAt": due_at, "assigneeUserId": assignee_user_id, "done": done},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CreatorTask,
+        )
+
+    async def delete(
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> CreatorTasksDeleteResponse:
+        """Delete a task.
+
+        Removes one of the organization's tasks about a creator for good, done or not; no reminder is sent for it afterwards. To keep it as history, mark it done with creator_tasks.update instead.
+
+        Operation ``creator_tasks.delete`` (``DELETE /api/v1/creator-tasks/{id}``). Audience: business. Scopes: creators:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "DELETE",
+            "/api/v1/creator-tasks/{id}",
+            path_params={"id": id},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=CreatorTasksDeleteResponse,
         )
 
 
@@ -2452,13 +3733,14 @@ class AsyncRulesResource(AsyncResource):
         config: Union[AutomationRuleConfigParam, NotGiven] = NOT_GIVEN,
         enabled: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> AutomationRule:
         """Add an automation rule to a campaign.
 
         Adds a rule that runs from now on. `auto_approve` accepts applicants as they apply, with the creating member's permissions. `view_milestone` pays `bonusCents` from the campaign budget each time a verified publication reaches `views`, once per publication: that is a standing commitment of money, so creating or changing such a rule needs the scope `money:write` and `bonusCents` within the token's daily cap. The other triggers only notify. View-based triggers are for clipping campaigns.
 
-        Operation ``rules.create`` (``POST /api/v1/rules``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``rules.create`` (``POST /api/v1/rules``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -2466,6 +3748,7 @@ class AsyncRulesResource(AsyncResource):
             body={"campaignId": campaign_id, "trigger": trigger, "config": config, "enabled": enabled},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=AutomationRule,
         )
@@ -2477,13 +3760,14 @@ class AsyncRulesResource(AsyncResource):
         enabled: Union[bool, NotGiven] = NOT_GIVEN,
         config: Union[AutomationRuleConfigParam, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> AutomationRule:
         """Switch a rule on or off, or change its settings.
 
         Changes `enabled`, `config` (replaces the rule's settings; the trigger cannot change), or both. A switched-off rule does nothing until switched on again. Thresholds already announced are not announced again.
 
-        Operation ``rules.update`` (``PATCH /api/v1/rules/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``rules.update`` (``PATCH /api/v1/rules/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PATCH",
@@ -2493,18 +3777,19 @@ class AsyncRulesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=AutomationRule,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> RulesDeleteResponse:
         """Delete an automation rule.
 
         Removes the rule for good; it stops acting at once. What it already did (approvals, bonuses) stays. To pause a rule instead, use rules.update with enabled false.
 
-        Operation ``rules.delete`` (``DELETE /api/v1/rules/{id}``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``rules.delete`` (``DELETE /api/v1/rules/{id}``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -2513,6 +3798,7 @@ class AsyncRulesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=RulesDeleteResponse,
         )
@@ -2572,25 +3858,35 @@ class AsyncWebhooksResource(AsyncResource):
             List[
                 Literal[
                     "campaign.created",
+                    "campaign.updated",
                     "campaign.published",
                     "campaign.status_changed",
+                    "campaign.paused",
+                    "campaign.terms_changed",
                     "campaign.budget_threshold",
+                    "campaign.budget_low",
                     "campaign.topup_failed",
                     "invoice.issued",
                     "invoice.paid",
                     "invoice.overdue",
                     "creator.invited",
                     "creator.applied",
+                    "application.scored",
                     "creator.approved",
                     "creator.rejected",
+                    "creator.waitlisted",
                     "participation.activated",
                     "participation.suspended",
+                    "participation.quota_reminder",
                     "draft.submitted",
                     "draft.decided",
+                    "draft.sla_warning",
                     "publication.submitted",
                     "publication.verified",
                     "publication.rejected",
                     "publication.metrics.updated",
+                    "publication.top_performer",
+                    "publication.ad_code_reminder",
                     "referral.link.created",
                     "conversion.recorded",
                     "commission.approved",
@@ -2610,6 +3906,7 @@ class AsyncWebhooksResource(AsyncResource):
                     "fraud.alert_opened",
                     "dispute.opened",
                     "dispute.resolved",
+                    "social_account.verification_lapsed",
                 ]
             ],
             NotGiven,
@@ -2646,25 +3943,35 @@ class AsyncWebhooksResource(AsyncResource):
             List[
                 Literal[
                     "campaign.created",
+                    "campaign.updated",
                     "campaign.published",
                     "campaign.status_changed",
+                    "campaign.paused",
+                    "campaign.terms_changed",
                     "campaign.budget_threshold",
+                    "campaign.budget_low",
                     "campaign.topup_failed",
                     "invoice.issued",
                     "invoice.paid",
                     "invoice.overdue",
                     "creator.invited",
                     "creator.applied",
+                    "application.scored",
                     "creator.approved",
                     "creator.rejected",
+                    "creator.waitlisted",
                     "participation.activated",
                     "participation.suspended",
+                    "participation.quota_reminder",
                     "draft.submitted",
                     "draft.decided",
+                    "draft.sla_warning",
                     "publication.submitted",
                     "publication.verified",
                     "publication.rejected",
                     "publication.metrics.updated",
+                    "publication.top_performer",
+                    "publication.ad_code_reminder",
                     "referral.link.created",
                     "conversion.recorded",
                     "commission.approved",
@@ -2684,19 +3991,21 @@ class AsyncWebhooksResource(AsyncResource):
                     "fraud.alert_opened",
                     "dispute.opened",
                     "dispute.resolved",
+                    "social_account.verification_lapsed",
                 ]
             ],
             NotGiven,
         ] = NOT_GIVEN,
         enabled: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> WebhooksUpdateResponse:
         """Change, pause or resume a webhook address.
 
         Another https address, other event types (an empty list means all), or `enabled`: false pauses the address, true resumes it and starts its failure count again. An address is paused by itself after 25 failed attempts in a row (`disabledAt`, `disabledReason`); events that happened while it was paused are not sent later.
 
-        Operation ``webhooks.update`` (``PATCH /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``webhooks.update`` (``PATCH /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PATCH",
@@ -2705,18 +4014,19 @@ class AsyncWebhooksResource(AsyncResource):
             body={"url": url, "events": events, "enabled": enabled},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=WebhooksUpdateResponse,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> WebhooksDeleteResponse:
         """Stop sending events to an address.
 
         Removes the address; events already queued for it are dropped. 404 when it is not the organization's.
 
-        Operation ``webhooks.delete`` (``DELETE /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``webhooks.delete`` (``DELETE /api/v1/webhooks/{id}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -2725,6 +4035,7 @@ class AsyncWebhooksResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=WebhooksDeleteResponse,
         )
@@ -2837,7 +4148,7 @@ class AsyncSandboxDraftsResource(AsyncResource):
         Operation ``sandbox.drafts.submit`` (``POST /api/v1/sandbox/drafts``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
-            url: Any address: nothing is fetched
+            url: Any address. Where it is a video file at a public https address, it is fetched once: its frames are kept to compare the post with, and what is said in it is checked against the brief
         """
         return await self._client._request(
             "POST",
@@ -2872,6 +4183,7 @@ class AsyncSandboxPublicationsResource(AsyncResource):
         platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"],
         views: Union[int, NotGiven] = NOT_GIVEN,
         draft_id: Union[str, NotGiven] = NOT_GIVEN,
+        video_url: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> SandboxPublicationsSubmitResponse:
@@ -2884,11 +4196,19 @@ class AsyncSandboxPublicationsResource(AsyncResource):
         Args:
             views: 0 when absent
             draft_id: The approved draft this clip was made from; when absent, the creator's newest approved draft without a post is used
+            video_url: The video as it was posted, a file at a public https address: its frames and what is said in it are compared with the approved draft (`postMatch` on the draft). Post a different video than the approved one to see the clip held
         """
         return await self._client._request(
             "POST",
             "/api/v1/sandbox/publications",
-            body={"campaignId": campaign_id, "creatorId": creator_id, "platform": platform, "views": views, "draftId": draft_id},
+            body={
+                "campaignId": campaign_id,
+                "creatorId": creator_id,
+                "platform": platform,
+                "views": views,
+                "draftId": draft_id,
+                "videoUrl": video_url,
+            },
             mutates=True,
             idempotency_key=idempotency_key,
             options=request_options,
@@ -2980,7 +4300,7 @@ class AsyncAssetsResource(AsyncResource):
     ) -> AsyncPage[Asset]:
         """The content library and campaign assets.
 
-        Files and copy the organization gives creators to work with (videos, images, logos, captions), newest first. Without a filter: everything. `campaignId`: one campaign's assets. `library=true`: only assets not tied to a campaign. Reads only.
+        Files and copy the organization gives creators to work with (videos, images, logos, captions), newest first. Without a filter: everything. `campaignId`: one campaign's assets. `library=true`: only assets not tied to a campaign. An asset with `angleId` or `platform` belongs to the kit of that angle or platform of its campaign. Reads only.
 
         Operation ``assets.list`` (``GET /api/v1/assets``). Audience: business. Scopes: content:read.
 
@@ -3006,27 +4326,42 @@ class AsyncAssetsResource(AsyncResource):
         access: Union[Literal["downloadable", "view_only", "participants_only"], NotGiven] = NOT_GIVEN,
         usage_notes: Union[Optional[str], NotGiven] = NOT_GIVEN,
         campaign_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        angle_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        platform: Union[Optional[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Asset:
         """Add an asset by its address.
 
         Adds a file or a piece of copy to the library, or to one campaign when `campaignId` is given; creators with access see it at once. The asset is linked by URL; to store the file here first, see assets.upload_url. Free.
 
-        Operation ``assets.create`` (``POST /api/v1/assets``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``assets.create`` (``POST /api/v1/assets``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             url: The file's address: one you host, or the `url` assets.upload_url returned after you sent the file there
             access: `downloadable`: anyone who may see the campaign, and they may download it; `view_only`: the same people, without download; `participants_only`: accepted creators only
             usage_notes: How creators may use the asset
             campaign_id: The campaign the asset belongs to; null keeps it in the organization's library
+            angle_id: The id of one of the campaign's brief angles: the asset is part of that angle's kit, and creators who pick the angle get it. Null: for every angle. Needs `campaignId`
+            platform: The platform the asset is cut for (a 9:16 cut for TikTok, a 16:9 one for YouTube); null: for any
         """
         return await self._client._request(
             "POST",
             "/api/v1/assets",
-            body={"name": name, "kind": kind, "url": url, "access": access, "usageNotes": usage_notes, "campaignId": campaign_id},
+            body={
+                "name": name,
+                "kind": kind,
+                "url": url,
+                "access": access,
+                "usageNotes": usage_notes,
+                "campaignId": campaign_id,
+                "angleId": angle_id,
+                "platform": platform,
+            },
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Asset,
         )
@@ -3064,41 +4399,56 @@ class AsyncAssetsResource(AsyncResource):
         access: Union[Literal["downloadable", "view_only", "participants_only"], NotGiven] = NOT_GIVEN,
         usage_notes: Union[Optional[str], NotGiven] = NOT_GIVEN,
         campaign_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        angle_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        platform: Union[Optional[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Asset:
         """Edit an asset.
 
         Changes the fields sent and leaves the rest. Setting `campaignId` moves the asset between the library (null) and a campaign of this organization.
 
-        Operation ``assets.update`` (``PATCH /api/v1/assets/{id}``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``assets.update`` (``PATCH /api/v1/assets/{id}``). Audience: business. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             url: The file's address: one you host, or the `url` assets.upload_url returned after you sent the file there
             access: `downloadable`: anyone who may see the campaign, and they may download it; `view_only`: the same people, without download; `participants_only`: accepted creators only
             usage_notes: How creators may use the asset
             campaign_id: The campaign the asset belongs to; null keeps it in the organization's library
+            angle_id: The id of one of the campaign's brief angles: the asset is part of that angle's kit, and creators who pick the angle get it. Null: for every angle. Needs `campaignId`
+            platform: The platform the asset is cut for (a 9:16 cut for TikTok, a 16:9 one for YouTube); null: for any
         """
         return await self._client._request(
             "PATCH",
             "/api/v1/assets/{id}",
             path_params={"id": id},
-            body={"name": name, "kind": kind, "url": url, "access": access, "usageNotes": usage_notes, "campaignId": campaign_id},
+            body={
+                "name": name,
+                "kind": kind,
+                "url": url,
+                "access": access,
+                "usageNotes": usage_notes,
+                "campaignId": campaign_id,
+                "angleId": angle_id,
+                "platform": platform,
+            },
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Asset,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> AssetsDeleteResponse:
         """Delete an asset.
 
         Removes the asset from the library and from its campaign; creators can no longer open it here. The file at its address is not touched. Cannot be undone.
 
-        Operation ``assets.delete`` (``DELETE /api/v1/assets/{id}``). Audience: business. Scopes: content:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``assets.delete`` (``DELETE /api/v1/assets/{id}``). Audience: business. Scopes: content:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -3107,6 +4457,7 @@ class AsyncAssetsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=AssetsDeleteResponse,
         )
@@ -3143,13 +4494,14 @@ class AsyncConversationsResource(AsyncResource):
         creator_id: str,
         subject: Union[Union[ConversationsStartSubjectDirect, ConversationsStartSubjectVariant2], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Conversation:
         """Find or open the conversation with a creator about a subject.
 
         Returns the thread between the organization and one creator about `subject` (direct when absent), creating it when it does not exist. A subject must be between this organization and this creator: a campaign the creator takes part in, an invitation or application of theirs, or an order from them. Nothing is sent and the creator sees nothing until messages.send. Free.
 
-        Operation ``conversations.start`` (``POST /api/v1/conversations``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``conversations.start`` (``POST /api/v1/conversations``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3158,6 +4510,7 @@ class AsyncConversationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Conversation,
         )
@@ -3185,13 +4538,13 @@ class AsyncConversationsResource(AsyncResource):
         )
 
     async def mark_read(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> ConversationsMarkReadResponse:
         """Mark a conversation read.
 
         Records that the token holder has read the thread up to now and clears its message notifications. Read state is per member: colleagues still see it unread. Free.
 
-        Operation ``conversations.mark_read`` (``POST /api/v1/conversations/{id}/read``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``conversations.mark_read`` (``POST /api/v1/conversations/{id}/read``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3200,18 +4553,25 @@ class AsyncConversationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ConversationsMarkReadResponse,
         )
 
     async def block(
-        self, id: str, *, blocked: bool, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        blocked: bool,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> ConversationsBlockResponse:
         """Block or unblock the creator.
 
         With `blocked` true the creator can no longer write to the organization in any thread (they can still read what was sent), and the organization cannot write to them until it unblocks. Reversible with `blocked` false.
 
-        Operation ``conversations.block`` (``PUT /api/v1/conversations/{id}/block``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``conversations.block`` (``PUT /api/v1/conversations/{id}/block``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -3221,18 +4581,25 @@ class AsyncConversationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ConversationsBlockResponse,
         )
 
     async def report(
-        self, id: str, *, reason: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        reason: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> ConversationsReportResponse:
         """Report a conversation to the platform's moderators.
 
         Flags the thread for the platform's team, who will read it. Use it for abuse, spam or attempts to move payment off the platform. The creator is not told. A new report reopens one that was resolved.
 
-        Operation ``conversations.report`` (``POST /api/v1/conversations/{id}/report``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``conversations.report`` (``POST /api/v1/conversations/{id}/report``). Audience: business. Scopes: messages:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3242,6 +4609,7 @@ class AsyncConversationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ConversationsReportResponse,
         )
@@ -3290,13 +4658,19 @@ class AsyncRepliesResource(AsyncResource):
         return await self._client._request("GET", "/api/v1/replies", idempotent=True, options=request_options, cast_to=List[SavedReply])
 
     async def create(
-        self, *, title: str, body: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        *,
+        title: str,
+        body: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> List[SavedReply]:
         """Add a saved reply.
 
         Stores a reusable message text for the whole organization. At most 30: delete one first when full. Free.
 
-        Operation ``replies.create`` (``POST /api/v1/replies``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``replies.create`` (``POST /api/v1/replies``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3304,6 +4678,7 @@ class AsyncRepliesResource(AsyncResource):
             body={"title": title, "body": body},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=List[SavedReply],
         )
@@ -3315,13 +4690,14 @@ class AsyncRepliesResource(AsyncResource):
         title: str,
         body: str,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> List[SavedReply]:
         """Replace a saved reply.
 
         Replaces the title and body of the saved reply with this id (creates it when the id is unknown). Returns every saved reply.
 
-        Operation ``replies.update`` (``PUT /api/v1/replies/{replyId}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``replies.update`` (``PUT /api/v1/replies/{replyId}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -3331,18 +4707,24 @@ class AsyncRepliesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=List[SavedReply],
         )
 
     async def delete(
-        self, reply_id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        reply_id: str,
+        *,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> List[SavedReply]:
         """Delete a saved reply.
 
         Removes the saved reply for the whole organization. Messages already sent with it are untouched. Returns the replies that remain.
 
-        Operation ``replies.delete`` (``DELETE /api/v1/replies/{replyId}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``replies.delete`` (``DELETE /api/v1/replies/{replyId}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -3351,6 +4733,7 @@ class AsyncRepliesResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=List[SavedReply],
         )
@@ -3589,13 +4972,19 @@ class AsyncOrdersResource(AsyncResource):
         )
 
     async def request_revision(
-        self, id: str, *, note: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        note: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> Order:
         """Send a delivery back for changes.
 
         Asks the creator to revise a delivered order, with a note saying what should change. Uses one of the revisions the package includes; when none are left the call answers 409 and the choice is to approve or to contact the creator. Free.
 
-        Operation ``orders.request_revision`` (``POST /api/v1/orders/{id}/revision``). Audience: business. Scopes: orders:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``orders.request_revision`` (``POST /api/v1/orders/{id}/revision``). Audience: business. Scopes: orders:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3604,6 +4993,7 @@ class AsyncOrdersResource(AsyncResource):
             body={"note": note},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Order,
         )
@@ -3647,13 +5037,14 @@ class AsyncReviewsResource(AsyncResource):
         body: str,
         private_note: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Review:
         """Review a creator after finished work.
 
         Rates a creator from 1 to 5 with a written review, once per completed participation or completed order. It becomes public on the creator's profile once the creator has reviewed the organization too, or after 14 days, so neither side can answer the other's rating; it cannot be edited afterwards. `privateNote` goes to the platform only. A second review of the same work answers 409.
 
-        Operation ``reviews.create`` (``POST /api/v1/reviews``). Audience: business. Scopes: reviews:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``reviews.create`` (``POST /api/v1/reviews``). Audience: business. Scopes: reviews:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3661,18 +5052,25 @@ class AsyncReviewsResource(AsyncResource):
             body={"subject": subject, "rating": rating, "body": body, "privateNote": private_note},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Review,
         )
 
     async def report(
-        self, id: str, *, reason: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        reason: str,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
     ) -> ReviewsReportResponse:
         """Report a review about the organization.
 
         Flags a review a creator wrote about the organization for the platform's team, with the reason. The review stays visible until an administrator decides. Needs a member who manages the organization.
 
-        Operation ``reviews.report`` (``POST /api/v1/reviews/{id}/report``). Audience: business. Scopes: reviews:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``reviews.report`` (``POST /api/v1/reviews/{id}/report``). Audience: business. Scopes: reviews:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3682,6 +5080,7 @@ class AsyncReviewsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=ReviewsReportResponse,
         )
@@ -3714,13 +5113,14 @@ class AsyncNotificationsResource(AsyncResource):
         *,
         ids: Union[List[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> NotificationsMarkReadResponse:
         """Mark notifications read.
 
         Marks the given notifications read, or every unread business notification of the token holder when `ids` is absent. Returns how many changed. Free.
 
-        Operation ``notifications.mark_read`` (``POST /api/v1/notifications/read``). Audience: business. Scopes: notifications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``notifications.mark_read`` (``POST /api/v1/notifications/read``). Audience: business. Scopes: notifications:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "POST",
@@ -3729,6 +5129,7 @@ class AsyncNotificationsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=NotificationsMarkReadResponse,
         )
@@ -3740,6 +5141,7 @@ class AsyncOrganizationPageResource(AsyncResource):
     async def update(
         self,
         *,
+        slug: Union[str, NotGiven] = NOT_GIVEN,
         tagline: Union[Optional[str], NotGiven] = NOT_GIVEN,
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         industry: Union[Optional[str], NotGiven] = NOT_GIVEN,
@@ -3749,19 +5151,41 @@ class AsyncOrganizationPageResource(AsyncResource):
         accent_color: Union[Optional[str], NotGiven] = NOT_GIVEN,
         social_links: Union[List[OrganizationPageUpdateSocialLinksItem], NotGiven] = NOT_GIVEN,
         featured_campaign_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        sections: Union[Optional[OrganizationPageUpdateSections], NotGiven] = NOT_GIVEN,
+        about: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        values: Union[Optional[List[OrganizationPageUpdateValuesItem]], NotGiven] = NOT_GIVEN,
+        faq: Union[Optional[List[OrganizationPageUpdateFaqItem]], NotGiven] = NOT_GIVEN,
+        gallery: Union[Optional[List[OrganizationPageUpdateGalleryItem]], NotGiven] = NOT_GIVEN,
+        press: Union[Optional[List[OrganizationPageUpdatePressItem]], NotGiven] = NOT_GIVEN,
+        contact: Union[Optional[List[OrganizationPageUpdateContactItem]], NotGiven] = NOT_GIVEN,
+        featured_campaign_ids: Union[Optional[List[str]], NotGiven] = NOT_GIVEN,
+        stats: Union[Optional[List[Literal["totalPaid", "clipsVerified", "averageCpm", "payoutDays", "draftSla"]]], NotGiven] = NOT_GIVEN,
+        video_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        secondary_color: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        logo_dark_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        cover_mobile_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
+        theme: Union[Optional[OrganizationPageUpdateTheme], NotGiven] = NOT_GIVEN,
+        cover_focus: Union[Optional[OrganizationPageUpdateCoverFocus], NotGiven] = NOT_GIVEN,
+        seo: Union[Optional[OrganizationPageUpdateSeo], NotGiven] = NOT_GIVEN,
+        guidelines: Union[Optional[OrganizationPageUpdateGuidelines], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Organization:
         """Edit the public company page.
 
-        Changes what creators see on the organization's public page: tagline, description, industry, website, logo and cover (as addresses), accent colour (#rrggbb), up to 8 links and the featured campaign (one of this organization's). Only the fields sent change; send null to clear one. Public at once.
+        Changes what creators see on the organization's public page, which is at /companies/<slug> and at the short /<slug>; `slug` changes that address. The header: tagline, description, industry, website, logo and cover (as addresses), accent colour (#rrggbb), up to 8 links. The page itself: `sections` (their order, and which are hidden), `about`, `values` (3 to 6 cards), `faq`, `gallery` (images and videos), `press`, `contact`, `guidelines` (do's, don'ts, approved and banned claims), `featuredCampaignIds` (pinned, in order; `featuredCampaignId` is the single form of the same thing), `stats` (which figures computed by Click Ambassador the page shows), `videoUrl`, `secondaryColor`, `logoDarkUrl`, `coverFocus`, `coverMobileUrl` (a crop for phones), `theme` (button corners and heading style, from fixed lists) and `seo` (title, description and image of a shared link; `noindex`). An address is one you host or the `url` assets.upload_url returned. Only the fields sent change, each as a whole; send null to clear one. Public at once.
 
-        Operation ``organization.page.update`` (``PATCH /api/v1/organization/page``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``organization.page.update`` (``PATCH /api/v1/organization/page``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            slug: The company's address: the page is at /companies/<slug> and at the short /<slug>. Lowercase letters, digits and hyphens, 2 to 48 characters, not a name Click Ambassador uses itself (`invalid`) or another company has (`conflict`). The old address redirects to the new one for good and stays reserved for this organization (`previousSlugs`)
         """
         return await self._client._request(
             "PATCH",
             "/api/v1/organization/page",
             body={
+                "slug": slug,
                 "tagline": tagline,
                 "description": description,
                 "industry": industry,
@@ -3771,12 +5195,95 @@ class AsyncOrganizationPageResource(AsyncResource):
                 "accentColor": accent_color,
                 "socialLinks": social_links,
                 "featuredCampaignId": featured_campaign_id,
+                "sections": sections,
+                "about": about,
+                "values": values,
+                "faq": faq,
+                "gallery": gallery,
+                "press": press,
+                "contact": contact,
+                "featuredCampaignIds": featured_campaign_ids,
+                "stats": stats,
+                "videoUrl": video_url,
+                "secondaryColor": secondary_color,
+                "logoDarkUrl": logo_dark_url,
+                "coverMobileUrl": cover_mobile_url,
+                "theme": theme,
+                "coverFocus": cover_focus,
+                "seo": seo,
+                "guidelines": guidelines,
             },
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Organization,
+        )
+
+    async def sources(self, *, request_options: Optional[RequestOptions] = None) -> List[PageSource]:
+        """Recruiting links: visits and applications per source.
+
+        A link to the company page or to a campaign listing with `?ref=<source>` (letters, digits, - and _, like `?ref=tiktok-bio`) is counted under that source, and a creator who arrives by it and applies or joins keeps it on the application. Per source: `visits` (openings of the company page and of listings, one per visitor, page and day; bots are left out), `uniqueVisitors` (different visitors among them, told apart per day by a hash of address and browser that is not kept beyond it), `applicationsStarted` (join forms opened) and `applications` (creators who applied or joined). The row with `source` null counts openings without a ref. Most visited first. Reads only.
+
+        Operation ``organization.page.sources`` (``GET /api/v1/organization/page/sources``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/organization/page/sources", idempotent=True, options=request_options, cast_to=List[PageSource]
+        )
+
+    async def analytics(self, *, request_options: Optional[RequestOptions] = None) -> PageAnalytics:
+        """Company page and listings in figures.
+
+        Over the company page and the organization's campaign listings together: `views` and `uniqueVisitors` (counted as in organization.page.sources), `applicationsStarted` (join forms opened by signed-in creators) and `applicationsFinished` (creators who applied or joined, by any way in), `sections` (for each part of the company page, in how many visits it scrolled into view) and `sources` (the rows of organization.page.sources). Counted from the day visitors were first told apart; earlier openings are in `views` only. Reads only.
+
+        Operation ``organization.page.analytics`` (``GET /api/v1/organization/page/analytics``). Audience: business. Scopes: analytics:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/organization/page/analytics", idempotent=True, options=request_options, cast_to=PageAnalytics
+        )
+
+
+class AsyncOrganizationVerificationResource(AsyncResource):
+    """``client.organization.verification``."""
+
+    async def start(
+        self, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> VerificationRecord:
+        """Start verifying the organization by its website's domain.
+
+        Returns a DNS TXT record to create on the domain of the organization's website (set `website` first). Once it is there, call organization.verification.check. Calling this again for the same domain returns the same record; changing the website afterwards ends the check and a verification made this way. The only method here is DNS. Needs a member who manages the organization. Free.
+
+        Operation ``organization.verification.start`` (``POST /api/v1/organization/verification``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/organization/verification",
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=VerificationRecord,
+        )
+
+    async def check(
+        self, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> OrganizationVerification:
+        """Look for the verification record and verify the organization.
+
+        Looks up the TXT record organization.verification.start issued. Found: the organization is `verified` and its page and campaign cards carry the Verified badge. Not found yet: still `pending` (a new DNS record can take up to an hour to be seen); call again later. `unverified` when no check was started.
+
+        Operation ``organization.verification.check`` (``POST /api/v1/organization/verification/check``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/organization/verification/check",
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=OrganizationVerification,
         )
 
 
@@ -3804,13 +5311,14 @@ class AsyncOrganizationCampaignDefaultsResource(AsyncResource):
         hold_days: Union[int, NotGiven] = NOT_GIVEN,
         eligibility: Union[OrganizationCampaignDefaultsUpdateEligibility, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> CampaignDefaults:
         """Replace the organization's campaign defaults.
 
         Replaces the whole set with what is sent; a field left out is no longer a default. Affects only drafts created afterwards with useDefaults, never an existing campaign.
 
-        Operation ``organization.campaign_defaults.update`` (``PUT /api/v1/organization/campaign-defaults``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``organization.campaign_defaults.update`` (``PUT /api/v1/organization/campaign-defaults``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "PUT",
@@ -3826,6 +5334,7 @@ class AsyncOrganizationCampaignDefaultsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=CampaignDefaults,
         )
@@ -3858,13 +5367,13 @@ class AsyncOrganizationAiKeyResource(AsyncResource):
         )
 
     async def remove(
-        self, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> OrganizationAiKeyRemoveResponse:
         """Remove the organization's Anthropic API key.
 
         Deletes the stored key. From then on drafts are checked for prohibited claims word for word only, and nothing more is billed to the key. Checks already made stay on their drafts.
 
-        Operation ``organization.ai_key.remove`` (``DELETE /api/v1/organization/ai-key``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``organization.ai_key.remove`` (``DELETE /api/v1/organization/ai-key``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -3872,6 +5381,7 @@ class AsyncOrganizationAiKeyResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=OrganizationAiKeyRemoveResponse,
         )
@@ -3881,19 +5391,21 @@ class AsyncOrganizationResource(AsyncResource):
     """``client.organization``."""
 
     page: AsyncOrganizationPageResource
+    verification: AsyncOrganizationVerificationResource
     campaign_defaults: AsyncOrganizationCampaignDefaultsResource
     ai_key: AsyncOrganizationAiKeyResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
         self.page = AsyncOrganizationPageResource(client)
+        self.verification = AsyncOrganizationVerificationResource(client)
         self.campaign_defaults = AsyncOrganizationCampaignDefaultsResource(client)
         self.ai_key = AsyncOrganizationAiKeyResource(client)
 
     async def get(self, *, request_options: Optional[RequestOptions] = None) -> Organization:
         """The token's organization.
 
-        The organization's profile and public company page (tagline, cover, accent colour, links, featured campaign), its platform fee in basis points when it has its own, whether it is verified or suspended, the token holder's role and its public rating. Reads only.
+        The organization's profile and public company page (tagline, cover, accent colour, links, featured campaigns, and `page`: its sections, media, theme, sharing and brand guidelines), its `verification` (status, method and when), its platform fee in basis points when it has its own, whether it is verified or suspended, the token holder's role and its public rating. Reads only.
 
         Operation ``organization.get`` (``GET /api/v1/organization``). Audience: business. Scopes: organization:read.
         """
@@ -3909,13 +5421,14 @@ class AsyncOrganizationResource(AsyncResource):
         country: Union[Optional[str], NotGiven] = NOT_GIVEN,
         contact_email: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Organization:
         """Edit the organization profile.
 
         Changes the fields sent (website, industry, description, logo address, country, contact email) and leaves the rest; send null to clear one. The name cannot be changed here: it mirrors the sign-in platform. Needs a member who manages the organization.
 
-        Operation ``organization.update`` (``PATCH /api/v1/organization``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``organization.update`` (``PATCH /api/v1/organization``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             country: ISO 3166-1 alpha-2
@@ -3934,6 +5447,7 @@ class AsyncOrganizationResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Organization,
         )
@@ -3959,13 +5473,14 @@ class AsyncBrandsResource(AsyncResource):
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         logo_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Brand:
         """Add a brand.
 
         Adds a brand campaigns can run under, with its website, description and logo address. Needs a member who manages the organization. Free.
 
-        Operation ``brands.create`` (``POST /api/v1/brands``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``brands.create`` (``POST /api/v1/brands``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             logo_url: The logo's address; files are linked, not uploaded
@@ -3976,6 +5491,7 @@ class AsyncBrandsResource(AsyncResource):
             body={"name": name, "website": website, "description": description, "logoUrl": logo_url},
             mutates=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Brand,
         )
@@ -3989,13 +5505,14 @@ class AsyncBrandsResource(AsyncResource):
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         logo_url: Union[Optional[str], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> Brand:
         """Replace a brand's details.
 
         Replaces the brand's name, website, description and logo address with what is sent; a field left out is cleared. Campaigns under the brand show the change at once.
 
-        Operation ``brands.update`` (``PUT /api/v1/brands/{id}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``brands.update`` (``PUT /api/v1/brands/{id}``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             logo_url: The logo's address; files are linked, not uploaded
@@ -4008,18 +5525,19 @@ class AsyncBrandsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=Brand,
         )
 
     async def delete(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self, id: str, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
     ) -> BrandsDeleteResponse:
         """Delete a brand.
 
         Removes the brand for good. Campaigns that used it keep running without a brand.
 
-        Operation ``brands.delete`` (``DELETE /api/v1/brands/{id}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        Operation ``brands.delete`` (``DELETE /api/v1/brands/{id}``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
         """
         return await self._client._request(
             "DELETE",
@@ -4028,6 +5546,7 @@ class AsyncBrandsResource(AsyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
+            dry_run=dry_run,
             options=request_options,
             cast_to=BrandsDeleteResponse,
         )
@@ -4116,6 +5635,21 @@ class AsyncMembersResource(AsyncResource):
         )
 
 
+class AsyncProfileReferralsResource(AsyncResource):
+    """``client.profile.referrals``."""
+
+    async def get(self, *, request_options: Optional[RequestOptions] = None) -> CreatorReferrals:
+        """The creator's invite link for other creators, and what it earned.
+
+        `url` is the creator's own link to share with creators who are not on Click Ambassador yet; whoever signs up through it within 30 days counts as invited by them. A clipping campaign whose terms carry `creatorReferralBonusCents` pays that bonus to the inviter, from its budget and once per invited creator, when the invited creator gets a first clip verified there; it is held like any earning, and not paid when both accounts are one person. `invited` counts sign-ups; `bonuses` what was earned per currency, reversed ones left out. Reads only.
+
+        Operation ``profile.referrals.get`` (``GET /api/v1/creator/profile/referrals``). Audience: creator. Scopes: profile:read.
+        """
+        return await self._client._request(
+            "GET", "/api/v1/creator/profile/referrals", idempotent=True, options=request_options, cast_to=CreatorReferrals
+        )
+
+
 class AsyncProfileTrustResource(AsyncResource):
     """``client.profile.trust``."""
 
@@ -4173,11 +5707,13 @@ class AsyncProfilePortfolioResource(AsyncResource):
 class AsyncProfileResource(AsyncResource):
     """``client.profile``."""
 
+    referrals: AsyncProfileReferralsResource
     trust: AsyncProfileTrustResource
     portfolio: AsyncProfilePortfolioResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
+        self.referrals = AsyncProfileReferralsResource(client)
         self.trust = AsyncProfileTrustResource(client)
         self.portfolio = AsyncProfilePortfolioResource(client)
 
@@ -4214,12 +5750,13 @@ class AsyncProfileResource(AsyncResource):
         preferred_platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
         creator_types: Union[List[Literal["clipper", "influencer", "affiliate", "ambassador", "ugc", "publisher"]], NotGiven] = NOT_GIVEN,
         listed_publicly: Union[bool, NotGiven] = NOT_GIVEN,
+        showcase_clips: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorProfile:
         """Edit the creator's profile.
 
-        Changes only the fields sent; the public page (when listed) shows them at once. Images are given as https URLs: files cannot be uploaded through the API. `listedPublicly: false` removes the creator from the public directory. A taken or reserved username answers 409 or 422.
+        Changes only the fields sent; the public page (when listed) shows them at once. Images are given as https URLs: files cannot be uploaded through the API. `listedPublicly: false` removes the creator from the public directory. `showcaseClips: true` lets the companies the creator worked with show their verified clips on public pages (with an earnings band, never the amount); false takes them down at once. A taken or reserved username answers 409 or 422.
 
         Operation ``profile.update`` (``PATCH /api/v1/creator/profile``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
@@ -4252,6 +5789,7 @@ class AsyncProfileResource(AsyncResource):
                 "preferredPlatforms": preferred_platforms,
                 "creatorTypes": creator_types,
                 "listedPublicly": listed_publicly,
+                "showcaseClips": showcase_clips,
             },
             mutates=True,
             idempotent=True,
@@ -4304,6 +5842,50 @@ class AsyncSocialAccountsVerificationResource(AsyncResource):
         )
 
 
+class AsyncSocialAccountsMessageCodeResource(AsyncResource):
+    """``client.social_accounts.message_code``."""
+
+    async def send(
+        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> SocialAccountsMessageCodeSendResponse:
+        """Send a code to the account as a direct message.
+
+        Sends a code to the account as a direct message from Click Ambassador's own account on that platform (Instagram today); the creator reads it there and gives it to social_accounts.message_code.confirm. It arrives within a few minutes and may land in message requests. The code is never returned here. A new one can be sent every two minutes (429 before that), and it lasts 30 minutes. Platforms where no message can be sent answer 422 `unsupported`: use the bio code or sign-in.
+
+        Operation ``social_accounts.message_code.send`` (``POST /api/v1/creator/social-accounts/{id}/message-code``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/creator/social-accounts/{id}/message-code",
+            path_params={"id": id},
+            mutates=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=SocialAccountsMessageCodeSendResponse,
+        )
+
+    async def confirm(
+        self, id: str, *, code: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+    ) -> SocialAccountsMessageCodeConfirmResponse:
+        """Confirm the code received by direct message.
+
+        `verified: true` proves the account is the creator's (`ownershipProof: dm_code`); the follower count stays self-reported. `false` means the code is wrong; five wrong tries void it and a new one must be sent.
+
+        Operation ``social_accounts.message_code.confirm`` (``POST /api/v1/creator/social-accounts/{id}/message-code/confirm``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
+        """
+        return await self._client._request(
+            "POST",
+            "/api/v1/creator/social-accounts/{id}/message-code/confirm",
+            path_params={"id": id},
+            body={"code": code},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            options=request_options,
+            cast_to=SocialAccountsMessageCodeConfirmResponse,
+        )
+
+
 class AsyncSocialAccountsConnectResource(AsyncResource):
     """``client.social_accounts.connect``."""
 
@@ -4336,11 +5918,13 @@ class AsyncSocialAccountsResource(AsyncResource):
     """``client.social_accounts``."""
 
     verification: AsyncSocialAccountsVerificationResource
+    message_code: AsyncSocialAccountsMessageCodeResource
     connect: AsyncSocialAccountsConnectResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
         self.verification = AsyncSocialAccountsVerificationResource(client)
+        self.message_code = AsyncSocialAccountsMessageCodeResource(client)
         self.connect = AsyncSocialAccountsConnectResource(client)
 
     async def list(self, *, request_options: Optional[RequestOptions] = None) -> List[CreatorSocialAccount]:
@@ -4780,20 +6364,51 @@ class AsyncCreatorSavedSearchesResource(AsyncResource):
 class AsyncCreatorCampaignsAssetsResource(AsyncResource):
     """``client.creator.campaigns.assets``."""
 
-    async def list(self, id: str, *, request_options: Optional[RequestOptions] = None) -> List[CreatorCampaignAsset]:
+    async def list(
+        self,
+        id: str,
+        *,
+        angle: Union[str, NotGiven] = NOT_GIVEN,
+        platform: Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], NotGiven] = NOT_GIVEN,
+        request_options: Optional[RequestOptions] = None,
+    ) -> List[CreatorCampaignAsset]:
         """A campaign's source material.
 
-        The files and links the business provides for a campaign (footage, logos, guidelines). Accepted participants get everything; anyone else who may view the campaign gets only the assets open to them. `canDownload` is false for view-only assets. Reads only.
+        The files and links the business provides for a campaign (footage, logos, guidelines). Accepted participants get everything; anyone else who may view the campaign gets only the assets open to them. `canDownload` is false for view-only assets. An asset may be made for one of the brief's angles (`angleId`) or one platform (`platform`); `angle` and `platform` narrow the list to that kit, which always includes the assets made for every angle and platform. Reads only.
 
         Operation ``creator.campaigns.assets.list`` (``GET /api/v1/creator/campaigns/{id}/assets``). Audience: creator. Scopes: applications:read.
+
+        Args:
+            angle: An angle of the brief, by id or name
         """
         return await self._client._request(
             "GET",
             "/api/v1/creator/campaigns/{id}/assets",
             path_params={"id": id},
+            query={"angle": angle, "platform": platform},
             idempotent=True,
             options=request_options,
             cast_to=List[CreatorCampaignAsset],
+        )
+
+
+class AsyncCreatorCampaignsClipsResource(AsyncResource):
+    """``client.creator.campaigns.clips``."""
+
+    async def funnel(self, id: str, *, request_options: Optional[RequestOptions] = None) -> ClipFunnel:
+        """The creator's clips with their referral links.
+
+        For a clipping campaign that also enters its creators in a referral program: each of the creator's clips with its own referral link (put it in the caption or bio of that clip), its views, the clicks on the link and, where known, the sign-ups, paying customers and commission it brought. Numbers that are not known are null. Reads only.
+
+        Operation ``creator.campaigns.clips.funnel`` (``GET /api/v1/creator/campaigns/{id}/clips/funnel``). Audience: creator. Scopes: content:read.
+        """
+        return await self._client._request(
+            "GET",
+            "/api/v1/creator/campaigns/{id}/clips/funnel",
+            path_params={"id": id},
+            idempotent=True,
+            options=request_options,
+            cast_to=ClipFunnel,
         )
 
 
@@ -4801,10 +6416,12 @@ class AsyncCreatorCampaignsResource(AsyncResource):
     """``client.creator.campaigns``."""
 
     assets: AsyncCreatorCampaignsAssetsResource
+    clips: AsyncCreatorCampaignsClipsResource
 
     def __init__(self, client: "AsyncClickAmbassador") -> None:
         super().__init__(client)
         self.assets = AsyncCreatorCampaignsAssetsResource(client)
+        self.clips = AsyncCreatorCampaignsClipsResource(client)
 
     async def list(
         self,
@@ -4830,17 +6447,23 @@ class AsyncCreatorCampaignsResource(AsyncResource):
             paged=True,
         )
 
-    async def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> CreatorCampaignOffer:
+    async def get(
+        self, id: str, *, locale: Union[str, NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None
+    ) -> CreatorCampaignOffer:
         """A campaign's offer as this creator sees it.
 
         The full offer: brief, what it pays, requirements, application questions and perks, plus this creator's participation and whether they qualify (with the reasons when not). Works for campaigns the public cannot see but this creator can: their invite-only and paused ones. A campaign the creator may not see reads as not found. Reads only.
 
         Operation ``creator.campaigns.get`` (``GET /api/v1/creator/campaigns/{id}``). Audience: creator. Scopes: applications:read.
+
+        Args:
+            locale: The language to read the listing in, like `es`; left out: the first of the creator's profile languages the business wrote a translation for
         """
         return await self._client._request(
             "GET",
             "/api/v1/creator/campaigns/{id}",
             path_params={"id": id},
+            query={"locale": locale},
             idempotent=True,
             options=request_options,
             cast_to=CreatorCampaignOffer,
@@ -4853,6 +6476,7 @@ class AsyncCreatorCampaignsResource(AsyncResource):
         application_note: Union[str, NotGiven] = NOT_GIVEN,
         social_account_ids: Union[List[str], NotGiven] = NOT_GIVEN,
         answers: Union[Dict[str, str], NotGiven] = NOT_GIVEN,
+        ref: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
@@ -4866,12 +6490,13 @@ class AsyncCreatorCampaignsResource(AsyncResource):
         Args:
             social_account_ids: The creator's accounts to promote with; default: all theirs on the campaign's platforms
             answers: Answers to the application questions, by question id
+            ref: The `?ref=` of the recruiting link the creator came by, kept on the participation as `source`
         """
         return await self._client._request(
             "POST",
             "/api/v1/creator/campaigns/{id}/join",
             path_params={"id": id},
-            body={"applicationNote": application_note, "socialAccountIds": social_account_ids, "answers": answers},
+            body={"applicationNote": application_note, "socialAccountIds": social_account_ids, "answers": answers, "ref": ref},
             mutates=True,
             idempotency_key=idempotency_key,
             dry_run=dry_run,
@@ -4983,6 +6608,8 @@ class AsyncCreatorDraftsResource(AsyncResource):
         duration_seconds: Union[float, NotGiven] = NOT_GIVEN,
         width: Union[int, NotGiven] = NOT_GIVEN,
         height: Union[int, NotGiven] = NOT_GIVEN,
+        angle: Union[str, NotGiven] = NOT_GIVEN,
+        hook: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> CreatorDraft:
@@ -4999,6 +6626,8 @@ class AsyncCreatorDraftsResource(AsyncResource):
             duration_seconds: Length of the video in seconds; needed when the brief sets minSeconds or maxSeconds
             width: Frame width in pixels; with height, needed when the brief sets aspectRatio
             platform: Where it will be posted
+            angle: Which of the brief's `angles` the clip will take, by id or name; the clip made from the draft takes it too, and earns at the angle's `cpmPercent` when it has one
+            hook: The hook of the angle's library (`brief.angles[].hooks`) the clip opens with, as written there. Named without `angle`, it brings the one angle that has it. The business compares hooks in publications.by_angle
         """
         return await self._client._request(
             "POST",
@@ -5013,6 +6642,8 @@ class AsyncCreatorDraftsResource(AsyncResource):
                 "height": height,
                 "campaignId": campaign_id,
                 "platform": platform,
+                "angle": angle,
+                "hook": hook,
             },
             mutates=True,
             idempotency_key=idempotency_key,
@@ -5108,22 +6739,29 @@ class AsyncCreatorPublicationsAdCodeResource(AsyncResource):
     """``client.creator.publications.ad_code``."""
 
     async def set(
-        self, id: str, *, code: Optional[str], idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
+        self,
+        id: str,
+        *,
+        code: Optional[str],
+        expires_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        request_options: Optional[RequestOptions] = None,
     ) -> CreatorPublicationsAdCodeSetResponse:
         """Give the brand the ad code of a clip, or withdraw it.
 
-        In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it as `code`; send null to withdraw it. The brand reads it on the publication. Refused (422) where the campaign does not run ads. Moves no money.
+        In a campaign whose rights include paid ads (`rights.paidAds` on the publication), the brand needs the creator's authorization to run each clip as an ad: on TikTok the Spark Ads code (the clip's Ad settings, Generate code), on Instagram and Facebook the partnership ad code. Send it as `code`, with `expiresAt` when the platform gave the code an end date (a TikTok Spark code is generated for 7, 30, 60 or 365 days), so the brand is warned before it lapses; send null to withdraw it. The creator is asked for it when the clip is verified and reminded once if none arrives. The brand reads it on the publication. Refused (422) where the campaign does not run ads. Moves no money.
 
         Operation ``creator.publications.ad_code.set`` (``PUT /api/v1/creator/publications/{id}/ad-code``). Audience: creator. Scopes: content:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
             code: The code exactly as the platform shows it; null withdraws it
+            expires_at: When the platform stops honouring the code, if it has an end; must be in the future
         """
         return await self._client._request(
             "PUT",
             "/api/v1/creator/publications/{id}/ad-code",
             path_params={"id": id},
-            body={"code": code},
+            body={"code": code, "expiresAt": expires_at},
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
@@ -5177,6 +6815,7 @@ class AsyncCreatorPublicationsResource(AsyncResource):
         description: Union[str, NotGiven] = NOT_GIVEN,
         evidence_url: Union[str, NotGiven] = NOT_GIVEN,
         angle: Union[str, NotGiven] = NOT_GIVEN,
+        hook: Union[str, NotGiven] = NOT_GIVEN,
         draft_id: Union[str, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         dry_run: bool = False,
@@ -5192,7 +6831,8 @@ class AsyncCreatorPublicationsResource(AsyncResource):
             social_account_id: The creator's account the clip was published from (social_accounts.list)
             url: The full link to the published clip
             evidence_url: A link that supports the submission, such as an analytics screenshot
-            angle: Which of the brief's `angles` the clip takes; must be one of them when the brief lists any
+            angle: Which of the brief's `angles` the clip takes, by id or name; must be one of them when the brief lists any. Absent: the angle of the draft it was made from. An angle with a `cpmPercent` earns at that rate
+            hook: The hook of the angle's library (`brief.angles[].hooks`) the clip opens with, as written there. Named without `angle`, it brings the one angle that has it. Absent: the hook of the draft it was made from. The business compares hooks in publications.by_angle
             draft_id: The approved draft this clip was made from. Required when the campaign approves every publication first, or the creator's first one (422 says so)
         """
         return await self._client._request(
@@ -5205,6 +6845,7 @@ class AsyncCreatorPublicationsResource(AsyncResource):
                 "description": description,
                 "evidenceUrl": evidence_url,
                 "angle": angle,
+                "hook": hook,
                 "draftId": draft_id,
             },
             mutates=True,
@@ -6268,17 +7909,23 @@ class AsyncPublicCampaignsResource(AsyncResource):
             page_param="page",
         )
 
-    async def get(self, id: str, *, request_options: Optional[RequestOptions] = None) -> PublicCampaign:
+    async def get(
+        self, id: str, *, locale: Union[str, NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None
+    ) -> PublicCampaign:
         """One public campaign: brief, terms and requirements.
 
         The offer page of a listed campaign: the brief, what a creator earns, who qualifies, application questions and perks. A campaign that is not publicly listed reads as not found. Needs no credentials.
 
         Operation ``public.campaigns.get`` (``GET /api/v1/public/campaigns/{id}``). Needs no credentials.
+
+        Args:
+            locale: The language to read the listing in, like `es` or `pt-BR`: picks among the translations the business wrote (`presentation.translations`). Left out: the listing as first written
         """
         return await self._client._request(
             "GET",
             "/api/v1/public/campaigns/{id}",
             path_params={"id": id},
+            query={"locale": locale},
             public=True,
             idempotent=True,
             options=request_options,
@@ -6339,7 +7986,7 @@ class AsyncPublicCompaniesResource(AsyncResource):
     ) -> PublicCompany:
         """One company page.
 
-        A company's public page: description, brands, visible reviews by creators and its open campaigns (`page` pages those). A suspended company or one without an open campaign reads as not found. Needs no credentials.
+        A company's public page: description, its sections (about, value cards, results, top creators, gallery, questions, press, brand guidelines, contact), featured campaigns, `trust` figures computed from records, brands, visible reviews by creators and its open campaigns (`page` pages those). A suspended company or one without an open campaign reads as not found. Needs no credentials.
 
         Operation ``public.companies.get`` (``GET /api/v1/public/companies/{slug}``). Needs no credentials.
 
@@ -6509,6 +8156,7 @@ class AsyncRootResource(AsyncResource):
     operations: AsyncOperationsResource
     campaigns: AsyncCampaignsResource
     participations: AsyncParticipationsResource
+    rate_cards: AsyncRateCardsResource
     invitations: AsyncInvitationsResource
     drafts: AsyncDraftsResource
     publications: AsyncPublicationsResource
@@ -6518,10 +8166,14 @@ class AsyncRootResource(AsyncResource):
     invoices: AsyncInvoicesResource
     disputes: AsyncDisputesResource
     analytics: AsyncAnalyticsResource
+    reports: AsyncReportsResource
+    exports: AsyncExportsResource
     creators: AsyncCreatorsResource
     pipeline: AsyncPipelineResource
     creator_lists: AsyncCreatorListsResource
     saved_searches: AsyncSavedSearchesResource
+    creator_fields: AsyncCreatorFieldsResource
+    creator_tasks: AsyncCreatorTasksResource
     rules: AsyncRulesResource
     webhooks: AsyncWebhooksResource
     sandbox: AsyncSandboxResource
@@ -6558,6 +8210,7 @@ class AsyncRootResource(AsyncResource):
         self.operations = AsyncOperationsResource(client)
         self.campaigns = AsyncCampaignsResource(client)
         self.participations = AsyncParticipationsResource(client)
+        self.rate_cards = AsyncRateCardsResource(client)
         self.invitations = AsyncInvitationsResource(client)
         self.drafts = AsyncDraftsResource(client)
         self.publications = AsyncPublicationsResource(client)
@@ -6567,10 +8220,14 @@ class AsyncRootResource(AsyncResource):
         self.invoices = AsyncInvoicesResource(client)
         self.disputes = AsyncDisputesResource(client)
         self.analytics = AsyncAnalyticsResource(client)
+        self.reports = AsyncReportsResource(client)
+        self.exports = AsyncExportsResource(client)
         self.creators = AsyncCreatorsResource(client)
         self.pipeline = AsyncPipelineResource(client)
         self.creator_lists = AsyncCreatorListsResource(client)
         self.saved_searches = AsyncSavedSearchesResource(client)
+        self.creator_fields = AsyncCreatorFieldsResource(client)
+        self.creator_tasks = AsyncCreatorTasksResource(client)
         self.rules = AsyncRulesResource(client)
         self.webhooks = AsyncWebhooksResource(client)
         self.sandbox = AsyncSandboxResource(client)

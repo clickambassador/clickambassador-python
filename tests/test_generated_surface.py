@@ -1,6 +1,7 @@
 """Every operation of the API document, called through its generated method against the schema-derived mock."""
 
 import json
+import keyword
 from typing import Any, Dict
 
 import pytest
@@ -23,7 +24,7 @@ def arguments(op: Dict[str, Any]) -> Dict[str, Any]:
 def method_of(client: Any, operation_id: str) -> Any:
     target = client
     for part in operation_id.split("."):
-        target = getattr(target, part)
+        target = getattr(target, part + "_" if keyword.iskeyword(part) else part)  # creators.import is client.creators.import_
     return target
 
 
