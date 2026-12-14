@@ -1303,10 +1303,12 @@ class CampaignsDiffListingQuestionsItem(TypedDict):
 
 
 class CampaignsDiffListing(TypedDict):
-    """The whole listing, as campaigns.listing.update takes it"""
+    """The whole listing, as campaigns.listing.update takes it; with `partial`, the fields of it to compare"""
 
     sections: NotRequired[CampaignsDiffListingSections]
     language: NotRequired[str]
+    headline: NotRequired[str]
+    summary: NotRequired[str]
     translations: NotRequired[Dict[str, CampaignsDiffListingTranslationsValue]]
     coverUrl: NotRequired[str]
     gallery: NotRequired[List[Union[str, CampaignsDiffListingGalleryItemVariant2]]]

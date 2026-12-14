@@ -3,6 +3,39 @@
 All notable changes to this package are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the package follows [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-14
+
+Regenerated from the current API document (279 operations; the previous release had 280). Operations are named here by
+their API id.
+
+### Removed
+
+- `social_accounts.connect.start`, `social_accounts.message_code.send` and `social_accounts.message_code.confirm`: a
+  social account is verified by the code in its bio only (`social_accounts.verification.start`, then
+  `social_accounts.verification.check`).
+- `oauthConnected` and `messageCodeSentAt` on a social account.
+- The dry run of `organization.verification.start`: the DNS record it answers has to be stored to be checked.
+
+### Added
+
+- BigQuery as an export destination: `exports.bigquery.set` and `exports.bigquery.remove`, `exports.create` with
+  `destination: "bigquery"`, and `exportBigquery` on a report schedule.
+- `listed` on a campaign (`campaigns.create`, `campaigns.update`): an unlisted campaign keeps running and its direct
+  link opens, but it leaves the marketplace, search and the company page.
+- `partOf` on `campaigns.get`: the clipping campaign a linked referral program is shown inside.
+- `headline` and `summary` on a campaign's listing (`campaigns.listing.get`, `campaigns.listing.update`).
+- `campaigns.diff` takes `partial: true` to compare only the fields sent.
+- `campaigns.cancel` with `refund` and `campaigns.refund` answer `refunds`: each refund's provider id and status.
+
+### Changed
+
+- The generator handles a schema that refers to itself.
+- Every schema in the API document now has a type: campaign `config`, `eligibility`, `brief` and `presentation`, terms
+  versions, rate card terms, the company page and an organization's verification are typed where they were untyped.
+  The values in a campaign diff and in a terms change are any JSON value (`JsonValue` in the document).
+- A creator's audience `verified` is `"youtube"` or `"manual"` (figures checked by Click Ambassador against the
+  creator's own analytics), no longer only `"youtube"`.
+
 ## [0.1.1] - 2026-12-14
 
 Regenerated from the current API document (280 operations; the previous release had 206). Operations are named
@@ -60,5 +93,6 @@ First release. Generated from version 1.0.0 of the Click Ambassador API document
 - `clickambassador.tools`: the operations as tool definitions for the Anthropic and OpenAI formats, and `call_tool`.
 - `clickambassador.device`: device login (RFC 8628).
 
+[0.1.2]: https://github.com/clickambassador/clickambassador-python/releases/tag/v0.1.2
 [0.1.1]: https://github.com/clickambassador/clickambassador-python/releases/tag/v0.1.1
 [0.1.0]: https://github.com/clickambassador/clickambassador-python/releases/tag/v0.1.0

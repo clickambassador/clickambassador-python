@@ -1469,7 +1469,7 @@
       "scope": "analytics:read",
       "method": "POST",
       "path": "/api/v1/exports",
-      "summary": "Export datasets as download links, or push them to the organization's bucket now",
+      "summary": "Export datasets as download links, or push them to the organization's bucket or BigQuery dataset now",
       "flags": {
         "mutates": true,
         "idempotent": false,
@@ -1504,6 +1504,40 @@
       "method": "DELETE",
       "path": "/api/v1/exports/bucket",
       "summary": "Forget the organization's bucket and stop the weekly push",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": true,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "exports.bigquery.set",
+      "audience": "business",
+      "area": "exports",
+      "scope": "organization:write",
+      "method": "PUT",
+      "path": "/api/v1/exports/bigquery",
+      "summary": "Save the organization's BigQuery dataset for the weekly data load",
+      "flags": {
+        "mutates": true,
+        "idempotent": true,
+        "destructive": false,
+        "moneyMovement": false
+      },
+      "dryRun": true,
+      "public": false
+    },
+    {
+      "id": "exports.bigquery.remove",
+      "audience": "business",
+      "area": "exports",
+      "scope": "organization:write",
+      "method": "DELETE",
+      "path": "/api/v1/exports/bigquery",
+      "summary": "Forget the organization's BigQuery dataset and stop the weekly load",
       "flags": {
         "mutates": true,
         "idempotent": true,
@@ -2853,7 +2887,7 @@
         "destructive": false,
         "moneyMovement": false
       },
-      "dryRun": true,
+      "dryRun": false,
       "public": false
     },
     {
@@ -3255,57 +3289,6 @@
       "method": "POST",
       "path": "/api/v1/creator/social-accounts/{id}/verification/check",
       "summary": "Check the bio for the verification code",
-      "flags": {
-        "mutates": true,
-        "idempotent": true,
-        "destructive": false,
-        "moneyMovement": false
-      },
-      "dryRun": false,
-      "public": false
-    },
-    {
-      "id": "social_accounts.message_code.send",
-      "audience": "creator",
-      "area": "social_accounts",
-      "scope": "profile:write",
-      "method": "POST",
-      "path": "/api/v1/creator/social-accounts/{id}/message-code",
-      "summary": "Send a code to the account as a direct message",
-      "flags": {
-        "mutates": true,
-        "idempotent": false,
-        "destructive": false,
-        "moneyMovement": false
-      },
-      "dryRun": false,
-      "public": false
-    },
-    {
-      "id": "social_accounts.message_code.confirm",
-      "audience": "creator",
-      "area": "social_accounts",
-      "scope": "profile:write",
-      "method": "POST",
-      "path": "/api/v1/creator/social-accounts/{id}/message-code/confirm",
-      "summary": "Confirm the code received by direct message",
-      "flags": {
-        "mutates": true,
-        "idempotent": true,
-        "destructive": false,
-        "moneyMovement": false
-      },
-      "dryRun": false,
-      "public": false
-    },
-    {
-      "id": "social_accounts.connect.start",
-      "audience": "creator",
-      "area": "social_accounts",
-      "scope": "profile:write",
-      "method": "POST",
-      "path": "/api/v1/creator/social-accounts/connect",
-      "summary": "Start connecting an account by signing in with the platform",
       "flags": {
         "mutates": true,
         "idempotent": true,

@@ -182,9 +182,6 @@ from .models import (
     SavedReply,
     SavedSearch,
     SavedSearchesDeleteResponse,
-    SocialAccountsConnectStartResponse,
-    SocialAccountsMessageCodeConfirmResponse,
-    SocialAccountsMessageCodeSendResponse,
     SocialAccountsRemoveResponse,
     SocialAccountsVerificationCheckResponse,
     SocialAccountsVerificationStartResponse,
@@ -690,6 +687,8 @@ class CampaignsListingResource(SyncResource):
         *,
         sections: Union[CampaignsListingUpdateSections, NotGiven] = NOT_GIVEN,
         language: Union[str, NotGiven] = NOT_GIVEN,
+        headline: Union[str, NotGiven] = NOT_GIVEN,
+        summary: Union[str, NotGiven] = NOT_GIVEN,
         translations: Union[Dict[str, CampaignsListingUpdateTranslationsValue], NotGiven] = NOT_GIVEN,
         cover_url: Union[str, NotGiven] = NOT_GIVEN,
         gallery: Union[List[Union[str, CampaignsListingUpdateGalleryItemVariant2]], NotGiven] = NOT_GIVEN,
@@ -705,12 +704,14 @@ class CampaignsListingResource(SyncResource):
     ) -> CampaignListing:
         """Replace a campaign's listing.
 
-        Replaces the whole listing with what is sent (read it first with campaigns.listing.get and send it back changed). Images are given as https addresses: cover and up to 8 gallery images. Allowed in every status except archived, also while the campaign runs; it never changes the terms creators agreed to. Free.
+        Replaces the whole listing with what is sent (read it first with campaigns.listing.get and send it back changed). `headline` and `summary` are shown on the card and the campaign page in place of the campaign's name and description. Images are given as https addresses: cover and up to 8 gallery images. Allowed in every status except archived, also while the campaign runs; it never changes the terms creators agreed to. Free.
 
         Operation ``campaigns.listing.update`` (``PUT /api/v1/campaigns/{id}/listing``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
             language: The language the listing's own text is written in
+            headline: The listing's title on cards and the campaign page, in place of the campaign name
+            summary: The listing's description on cards and the campaign page, in place of the campaign description
             translations: The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine
             gallery: Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link
             live_stats: Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero
@@ -722,6 +723,8 @@ class CampaignsListingResource(SyncResource):
             body={
                 "sections": sections,
                 "language": language,
+                "headline": headline,
+                "summary": summary,
                 "translations": translations,
                 "coverUrl": cover_url,
                 "gallery": gallery,
@@ -885,6 +888,7 @@ class CampaignsResource(SyncResource):
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         brand_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         access_mode: Union[Literal["public", "application", "invite_only"], NotGiven] = NOT_GIVEN,
+        listed: Union[bool, NotGiven] = NOT_GIVEN,
         starts_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
@@ -906,6 +910,8 @@ class CampaignsResource(SyncResource):
         Operation ``campaigns.create`` (``POST /api/v1/campaigns``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
+            access_mode: Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only
+            listed: Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign
             industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
             eligibility: Who may join. Every field is optional; an empty object lets anyone in
             config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
@@ -921,6 +927,7 @@ class CampaignsResource(SyncResource):
                 "description": description,
                 "brandId": brand_id,
                 "accessMode": access_mode,
+                "listed": listed,
                 "startsAt": starts_at,
                 "endsAt": ends_at,
                 "platforms": platforms,
@@ -959,6 +966,7 @@ class CampaignsResource(SyncResource):
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         brand_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         access_mode: Union[Literal["public", "application", "invite_only"], NotGiven] = NOT_GIVEN,
+        listed: Union[bool, NotGiven] = NOT_GIVEN,
         starts_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
@@ -974,11 +982,13 @@ class CampaignsResource(SyncResource):
     ) -> Campaign:
         """Update a draft, paused or budget-exhausted campaign.
 
-        Changes the fields sent and leaves the rest. Only a draft, paused or budget-exhausted campaign can be edited; a running one must be paused first (campaigns.pause). After publishing, `config` is fixed here: rates, caps and the other money terms of a clipping campaign change with campaigns.terms.update, on a running campaign too. The one exception is `{"config": {"onBudgetExhausted": "pause" | "end"}}` sent alone: it changes on any published campaign, running too, and `end` on a campaign whose budget is already used up completes it at once. Two more travel alone the same way: `{"config": {"funding": {"autoTopUp": {belowCents, amountCents, maxPerMonthCents?}}}}` (or `autoTopUp: null` to switch it off) changes the automatic top-up of a rolling-funded campaign in any published status, running too, and nothing else of `funding`; `{"config": {"controls": [...]}}` replaces the rules of a published ambassador campaign while it is paused or budget-exhausted (a clipping campaign's controls change with campaigns.terms.update). A connected program's credentials cannot be written here.
+        Changes the fields sent and leaves the rest. Only a draft, paused or budget-exhausted campaign can be edited; a running one must be paused first (campaigns.pause). After publishing, `config` is fixed here: rates, caps and the other money terms of a clipping campaign change with campaigns.terms.update, on a running campaign too. The one exception is `{"config": {"onBudgetExhausted": "pause" | "end"}}` sent alone: it changes on any published campaign, running too, and `end` on a campaign whose budget is already used up completes it at once. Two more travel alone the same way: `{"config": {"funding": {"autoTopUp": {belowCents, amountCents, maxPerMonthCents?}}}}` (or `autoTopUp: null` to switch it off) changes the automatic top-up of a rolling-funded campaign in any published status, running too, and nothing else of `funding`; `{"config": {"controls": [...]}}` replaces the rules of a published ambassador campaign while it is paused or budget-exhausted (a clipping campaign's controls change with campaigns.terms.update). Not terms, so they change on a scheduled or running campaign too, alone or together: `name`, `description`, `listed`, and `accessMode` when the change tightens access (public to application or invite_only, application to invite_only; loosening is refused); creators who joined keep their place and pending applications stay pending. A connected program's credentials cannot be written here.
 
         Operation ``campaigns.update`` (``PATCH /api/v1/campaigns/{id}``). Audience: business. Scopes: campaigns:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
+            access_mode: Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only
+            listed: Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign
             industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
             eligibility: Who may join. Every field is optional; an empty object lets anyone in
             config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
@@ -994,6 +1004,7 @@ class CampaignsResource(SyncResource):
                 "description": description,
                 "brandId": brand_id,
                 "accessMode": access_mode,
+                "listed": listed,
                 "startsAt": starts_at,
                 "endsAt": ends_at,
                 "platforms": platforms,
@@ -1020,6 +1031,7 @@ class CampaignsResource(SyncResource):
         description: Union[Optional[str], NotGiven] = NOT_GIVEN,
         brand_id: Union[Optional[str], NotGiven] = NOT_GIVEN,
         access_mode: Union[Literal["public", "application", "invite_only"], NotGiven] = NOT_GIVEN,
+        listed: Union[bool, NotGiven] = NOT_GIVEN,
         starts_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         ends_at: Union[Optional[Union[str, datetime]], NotGiven] = NOT_GIVEN,
         platforms: Union[List[Literal["tiktok", "instagram", "youtube", "facebook", "x"]], NotGiven] = NOT_GIVEN,
@@ -1030,23 +1042,27 @@ class CampaignsResource(SyncResource):
         currency: Union[str, NotGiven] = NOT_GIVEN,
         budget_cents: Union[int, NotGiven] = NOT_GIVEN,
         listing: Union[CampaignsDiffListing, NotGiven] = NOT_GIVEN,
+        partial: Union[bool, NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         dry_run: bool = False,
         request_options: Optional[RequestOptions] = None,
     ) -> CampaignDiff:
         """Compare a campaign document with the live campaign, changing nothing.
 
-        Send the campaign as you want it (the fields of campaigns.update, and `listing` as campaigns.listing.update takes it); the answer lists every field that differs, with its value now (`from`), in the document (`to`) and the operation that would make the change (`via`): campaigns.update, campaigns.terms.update for the money terms of a published clipping campaign, campaigns.listing.update, campaigns.fund or campaigns.budget.lower for the budget of a published one. Only the fields sent are compared; an object sent (`config`, `eligibility`, `brief`, `listing`) stands for the whole object, so a field it leaves out reads as removed (`to: null`). Defaults, key order and date spelling make no difference. A connected referral program is not part of the document. Needs the permission to manage campaigns. Nothing is changed, with or without dry_run; a change the campaign's status would refuse is still listed, and its operation's own dry run says so.
+        Send the campaign as you want it (the fields of campaigns.update, and `listing` as campaigns.listing.update takes it); the answer lists every field that differs, with its value now (`from`), in the document (`to`) and the operation that would make the change (`via`): campaigns.update, campaigns.terms.update for the money terms of a published clipping campaign, campaigns.listing.update, campaigns.fund or campaigns.budget.lower for the budget of a published one. Only the fields sent are compared; an object sent (`config`, `eligibility`, `brief`, `listing`) stands for the whole object, so a field it leaves out reads as removed (`to: null`). With `partial: true` the document is a patch instead: inside `config`, `eligibility`, `brief` and `listing` too only the fields sent are compared, down through nested objects (path `config.cpmCentsByPlatform.tiktok`), a field left out is never a difference, and `null` asks for a field's removal; the operation in `via` still takes the whole object or field, so send it the merged value. Defaults, key order and date spelling make no difference. A connected referral program is not part of the document. Needs the permission to manage campaigns. Nothing is changed, with or without dry_run; a change the campaign's status would refuse is still listed, and its operation's own dry run says so.
 
         Operation ``campaigns.diff`` (``POST /api/v1/campaigns/{id}/diff``). Audience: business. Scopes: campaigns:read. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
         Args:
+            access_mode: Who may join. After publishing it can only be tightened: public to application or invite_only, application to invite_only
+            listed: Default true. False keeps the campaign out of the marketplace, search, recommendations, the company page and the sitemap, while it runs as before: its address and invite links still open it, and linked campaigns still enter creators in it. A referral program that is part of a listed clipping campaign (campaigns.referral.link) is never listed on its own, whatever this says: it is shown inside that campaign
             industry: A category slug from public.categories.list, like `ecommerce`; other text is kept as written
             eligibility: Who may join. Every field is optional; an empty object lets anyone in
             config: Pay rules, by campaign type. Clipping: `cpmCents` is required to publish. Ambassador: `destinationUrl`, `conversionEvent`, `model` and `product.name` are; its `program` is set with campaigns.program.connect, not here. Amounts are integer cents, rates basis points (2000 = 20%)
             brief: The creative brief creators work from. Publishing needs `objective`
             budget_cents: Integer cents
-            listing: The whole listing, as campaigns.listing.update takes it
+            listing: The whole listing, as campaigns.listing.update takes it; with `partial`, the fields of it to compare
+            partial: Compare only the fields present in the document, at every depth of `config`, `eligibility`, `brief` and `listing`
         """
         return self._client._request(
             "POST",
@@ -1057,6 +1073,7 @@ class CampaignsResource(SyncResource):
                 "description": description,
                 "brandId": brand_id,
                 "accessMode": access_mode,
+                "listed": listed,
                 "startsAt": starts_at,
                 "endsAt": ends_at,
                 "platforms": platforms,
@@ -1067,6 +1084,7 @@ class CampaignsResource(SyncResource):
                 "currency": currency,
                 "budgetCents": budget_cents,
                 "listing": listing,
+                "partial": partial,
             },
             mutates=True,
             idempotent=True,
@@ -1168,7 +1186,7 @@ class CampaignsResource(SyncResource):
     ) -> CampaignsCancelResponse:
         """Cancel a campaign, optionally refunding its unspent budget at once.
 
-        Calls a campaign off before or while it runs. Creators are told, nothing more is earned, and earnings already recorded stay owed. Cannot be undone. The unspent budget returns by itself once no earning is still waiting out its hold; with `refund: true` (needs the finance.manage permission) what is unspent now is sent back in the same call and the answer's `refund` says how much and by which route. Money reserved for earnings on hold is not part of it: what remains of it after the holds returns by itself. A card refund is sent at once; the bank usually shows it within 5 to 10 business days. dry_run=true answers what would be refunded.
+        Calls a campaign off before or while it runs. Creators are told, nothing more is earned, and earnings already recorded stay owed. Cannot be undone. The unspent budget returns by itself once no earning is still waiting out its hold; with `refund: true` (needs the finance.manage permission) what is unspent now is sent back in the same call and the answer's `refund` says how much and by which route. Money reserved for earnings on hold is not part of it: what remains of it after the holds returns by itself. A card refund is sent at once; the bank usually shows it within 5 to 10 business days, and the payment provider gives no arrival date, so none is returned: `refund.refunds` carries what it did answer for each payment refunded, its refund id (`providerRefundId`) and `status` at that moment. dry_run=true answers what would be refunded.
 
         Operation ``campaigns.cancel`` (``POST /api/v1/campaigns/{id}/cancel``). Audience: business. Scopes: campaigns:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
 
@@ -1275,7 +1293,7 @@ class CampaignsResource(SyncResource):
     ) -> CampaignsRefundResponse:
         """Return a finished campaign's unspent budget to the business.
 
-        For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. This also happens by itself once no earning of the campaign is still waiting out its hold, so calling it is only needed to get the money sooner. Answers refundedCents 0 when nothing is left. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required.
+        For a completed or cancelled campaign: sends the money paid in and not earned by creators back to the original payment methods, newest payment first, and lowers the budget by the same amount. This also happens by itself once no earning of the campaign is still waiting out its hold, so calling it is only needed to get the money sooner. Answers refundedCents 0 when nothing is left. `refunds` carries the payment provider's refund id and status for each payment refunded; it gives no arrival date, so none is returned. Money returns to the business, so nothing counts against the daily spending cap, but money:write is still required.
 
         Operation ``campaigns.refund`` (``POST /api/v1/campaigns/{id}/refund``). Audience: business. Scopes: finance:write, money:write. Moves money: counts against the token's daily spending cap. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
@@ -1452,7 +1470,7 @@ class ParticipationsResource(SyncResource):
     ) -> SyncPage[ParticipationsListResponseItem]:
         """List a campaign's participants and applications.
 
-        Everyone who joined, applied to or was invited into one campaign, with the creator's public identity. Filter by status (`applied` and `pending_approval` are the ones waiting for a decision; `waitlisted` ones are accepted and waiting for a seat under eligibility.maxActiveCreators) and by `shortlisted`. Each row carries a `score`, 0 to 100, computed when read from records only (verified audience 20, verified views 25, approval rate 25, completed campaigns 15, a category the campaign asks for 15), with its parts; `sort=score` puts the strongest first. Reads only.
+        Everyone who joined, applied to or was invited into one campaign, with the creator's public identity. Filter by status (`applied` and `pending_approval` are the ones waiting for a decision; `waitlisted` ones are accepted and waiting for a seat under eligibility.maxActiveCreators) and by `shortlisted`. Each row carries a `score`, 0 to 100, computed when read from records only (verified audience 20, which no creator can newly earn: platform analytics are no longer read; verified views 25, approval rate 25, completed campaigns 15, a category the campaign asks for 15), with its parts; `sort=score` puts the strongest first. Reads only.
 
         Operation ``participations.list`` (``GET /api/v1/participations``). Audience: business. Scopes: participations:read.
 
@@ -2729,7 +2747,7 @@ class ReportsSettingsResource(SyncResource):
     def get(self, *, request_options: Optional[RequestOptions] = None) -> ReportingSettings:
         """What the organization has scheduled: weekly report, daily digest, data push.
 
-        The weekly report's day and recipients, the daily Slack or Discord digest (which service, the hour, when it last went out and why it last failed) and the bucket the weekly data push goes to. Secrets (the webhook address, the bucket's secret key) are never returned. Needs a member who manages the organization. Reads only.
+        The weekly report's day and recipients, the daily Slack or Discord digest (which service, the hour, when it last went out and why it last failed) and the bucket and the BigQuery dataset the weekly data push goes to. Secrets (the webhook address, the bucket's secret key, the service account's key) are never returned. Needs a member who manages the organization. Reads only.
 
         Operation ``reports.settings.get`` (``GET /api/v1/reports/settings``). Audience: business. Scopes: organization:read.
         """
@@ -2917,14 +2935,73 @@ class ExportsBucketResource(SyncResource):
         )
 
 
+class ExportsBigqueryResource(SyncResource):
+    """``client.exports.bigquery``."""
+
+    def set(
+        self,
+        *,
+        project_id: str,
+        dataset: str,
+        service_account_key: Union[str, NotGiven] = NOT_GIVEN,
+        idempotency_key: Optional[str] = None,
+        dry_run: bool = False,
+        request_options: Optional[RequestOptions] = None,
+    ) -> ReportingSettings:
+        """Save the organization's BigQuery dataset for the weekly data load.
+
+        Every week (from Monday, UTC) each dataset of exports.get that has rows is loaded into this BigQuery dataset, into the table of its name (`publications`, `earnings`, `participations`, `conversions`): a load job per table that replaces the table's rows, with the column types detected by BigQuery from the CSV. `serviceAccountKey` is the key file (JSON) of a Google service account that may create load jobs in the project (role BigQuery Job User) and write the dataset's tables (BigQuery Data Editor on the dataset); the dataset must exist. Only its `client_email` and `private_key` are kept, encrypted, and the key is never returned; leave it out to keep the saved one. Click Ambassador calls oauth2.googleapis.com and bigquery.googleapis.com and no other address, whatever the key file names. Saving does not contact Google: exports.create with `destination: "bigquery"` loads now and proves the settings. A load that fails is told to the organization's managers and shown as `lastError`. Click Ambassador has not yet run this load against a real BigQuery project: the requests follow Google's documentation and are tested against a stand-in, so try it with exports.create before relying on the weekly run. Needs a member who manages the organization. Free.
+
+        Operation ``exports.bigquery.set`` (``PUT /api/v1/exports/bigquery``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+
+        Args:
+            project_id: The Google Cloud project id, like acme-analytics
+            dataset: The BigQuery dataset, which must exist
+            service_account_key: The service account's key file, the JSON text as Google gave it. Required the first time
+        """
+        return self._client._request(
+            "PUT",
+            "/api/v1/exports/bigquery",
+            body={"projectId": project_id, "dataset": dataset, "serviceAccountKey": service_account_key},
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+    def remove(
+        self, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
+    ) -> ReportingSettings:
+        """Forget the organization's BigQuery dataset and stop the weekly load.
+
+        Deletes the saved project, dataset and service-account key. Nothing more is loaded; tables already in BigQuery are not touched.
+
+        Operation ``exports.bigquery.remove`` (``DELETE /api/v1/exports/bigquery``). Audience: business. Scopes: organization:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        """
+        return self._client._request(
+            "DELETE",
+            "/api/v1/exports/bigquery",
+            mutates=True,
+            idempotent=True,
+            idempotency_key=idempotency_key,
+            dry_run=dry_run,
+            options=request_options,
+            cast_to=ReportingSettings,
+        )
+
+
 class ExportsResource(SyncResource):
     """``client.exports``."""
 
     bucket: ExportsBucketResource
+    bigquery: ExportsBigqueryResource
 
     def __init__(self, client: "ClickAmbassador") -> None:
         super().__init__(client)
         self.bucket = ExportsBucketResource(client)
+        self.bigquery = ExportsBigqueryResource(client)
 
     def get(
         self,
@@ -2974,18 +3051,18 @@ class ExportsResource(SyncResource):
         self,
         *,
         datasets: Union[List[Literal["publications", "earnings", "participations", "conversions"]], NotGiven] = NOT_GIVEN,
-        destination: Union[Literal["link", "bucket"], NotGiven] = NOT_GIVEN,
+        destination: Union[Literal["link", "bucket", "bigquery"], NotGiven] = NOT_GIVEN,
         idempotency_key: Optional[str] = None,
         request_options: Optional[RequestOptions] = None,
     ) -> ExportResult:
-        """Export datasets as download links, or push them to the organization's bucket now.
+        """Export datasets as download links, or push them to the organization's bucket or BigQuery dataset now.
 
-        Needs a member who manages the organization. `destination: "link"` (default) writes each chosen dataset to Click Ambassador's file storage and answers one download address per file, good for 15 minutes (`unsupported` on a server without file storage: use exports.get). `destination: "bucket"` writes all four datasets to the bucket saved with exports.bucket.set, as `<prefix>/<Monday of this week>/<dataset>.csv`, replacing an earlier push of the week: the same push that runs by itself every week; it answers `conflict` without a saved bucket. `earnings` needs the scope finance:read and the finance.manage permission. Files are written for real, so there is no dry run. Direct delivery to BigQuery is not offered: load the CSV files from your bucket.
+        Needs a member who manages the organization. `destination: "link"` (default) writes each chosen dataset to Click Ambassador's file storage and answers one download address per file, good for 15 minutes (`unsupported` on a server without file storage: use exports.get). `destination: "bucket"` writes all four datasets to the bucket saved with exports.bucket.set, as `<prefix>/<Monday of this week>/<dataset>.csv`, replacing an earlier push of the week: the same push that runs by itself every week; it answers `conflict` without a saved bucket. `earnings` needs the scope finance:read and the finance.manage permission. `destination: "bigquery"` loads every dataset that has rows into the BigQuery dataset saved with exports.bigquery.set, each into the table of its name (`publications`, `earnings`, `participations`, `conversions`), replacing the table's rows, with one load job per table; `loaded.tables` gives each job's id and its state when it was read once (`PENDING`, `RUNNING` or `DONE`). An error BigQuery reports at once fails the call; a job still running can fail afterwards, which only BigQuery's job history shows. It answers `conflict` without a saved dataset. Click Ambassador has not yet run this load against a real BigQuery project: the requests follow Google's documentation and are tested against a stand-in, so try it with exports.create before relying on the weekly run. Files are written for real, so there is no dry run.
 
         Operation ``exports.create`` (``POST /api/v1/exports``). Audience: business. Scopes: analytics:read. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
         Args:
-            datasets: For `link`; a bucket push always writes all four
+            datasets: For `link`; a bucket push always writes all four, a BigQuery load every one that has rows
         """
         return self._client._request(
             "POST",
@@ -3138,7 +3215,7 @@ class CreatorsResource(SyncResource):
         Args:
             audience_country: Creators who say part of their audience is in this country (self-reported)
             min_audience_percent: With audienceCountry: at least this percent there; 1 when absent
-            verified_audience: Only creators whose audience figures were read from a connected account's own analytics (`audience.verified`), not stated by the creator. With audienceCountry, the country filter then runs on verified figures only
+            verified_audience: Only creators whose audience figures were read from a platform's own analytics (`audience.verified`), not stated by the creator. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it. With audienceCountry, the country filter then runs on verified figures only
         """
         return self._client._request(
             "GET",
@@ -5239,14 +5316,12 @@ class OrganizationPageResource(SyncResource):
 class OrganizationVerificationResource(SyncResource):
     """``client.organization.verification``."""
 
-    def start(
-        self, *, idempotency_key: Optional[str] = None, dry_run: bool = False, request_options: Optional[RequestOptions] = None
-    ) -> VerificationRecord:
+    def start(self, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None) -> VerificationRecord:
         """Start verifying the organization by its website's domain.
 
-        Returns a DNS TXT record to create on the domain of the organization's website (set `website` first). Once it is there, call organization.verification.check. Calling this again for the same domain returns the same record; changing the website afterwards ends the check and a verification made this way. The only method here is DNS. Needs a member who manages the organization. Free.
+        Returns a DNS TXT record to create on the domain of the organization's website (set `website` first). Once it is there, call organization.verification.check. Calling this again for the same domain returns the same record; changing the website afterwards ends the check and a verification made this way. The only method here is DNS. Needs a member who manages the organization. Free. There is no dry run: the record's value is made and stored by this call, and one from a call that stores nothing would never verify.
 
-        Operation ``organization.verification.start`` (``POST /api/v1/organization/verification``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one). ``dry_run=True`` validates and answers as the real call would, changing nothing.
+        Operation ``organization.verification.start`` (``POST /api/v1/organization/verification``). Audience: business. Scopes: organization:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
         return self._client._request(
             "POST",
@@ -5254,7 +5329,6 @@ class OrganizationVerificationResource(SyncResource):
             mutates=True,
             idempotent=True,
             idempotency_key=idempotency_key,
-            dry_run=dry_run,
             options=request_options,
             cast_to=VerificationRecord,
         )
@@ -5830,95 +5904,19 @@ class SocialAccountsVerificationResource(SyncResource):
         )
 
 
-class SocialAccountsMessageCodeResource(SyncResource):
-    """``client.social_accounts.message_code``."""
-
-    def send(
-        self, id: str, *, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
-    ) -> SocialAccountsMessageCodeSendResponse:
-        """Send a code to the account as a direct message.
-
-        Sends a code to the account as a direct message from Click Ambassador's own account on that platform (Instagram today); the creator reads it there and gives it to social_accounts.message_code.confirm. It arrives within a few minutes and may land in message requests. The code is never returned here. A new one can be sent every two minutes (429 before that), and it lasts 30 minutes. Platforms where no message can be sent answer 422 `unsupported`: use the bio code or sign-in.
-
-        Operation ``social_accounts.message_code.send`` (``POST /api/v1/creator/social-accounts/{id}/message-code``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
-        """
-        return self._client._request(
-            "POST",
-            "/api/v1/creator/social-accounts/{id}/message-code",
-            path_params={"id": id},
-            mutates=True,
-            idempotency_key=idempotency_key,
-            options=request_options,
-            cast_to=SocialAccountsMessageCodeSendResponse,
-        )
-
-    def confirm(
-        self, id: str, *, code: str, idempotency_key: Optional[str] = None, request_options: Optional[RequestOptions] = None
-    ) -> SocialAccountsMessageCodeConfirmResponse:
-        """Confirm the code received by direct message.
-
-        `verified: true` proves the account is the creator's (`ownershipProof: dm_code`); the follower count stays self-reported. `false` means the code is wrong; five wrong tries void it and a new one must be sent.
-
-        Operation ``social_accounts.message_code.confirm`` (``POST /api/v1/creator/social-accounts/{id}/message-code/confirm``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
-        """
-        return self._client._request(
-            "POST",
-            "/api/v1/creator/social-accounts/{id}/message-code/confirm",
-            path_params={"id": id},
-            body={"code": code},
-            mutates=True,
-            idempotent=True,
-            idempotency_key=idempotency_key,
-            options=request_options,
-            cast_to=SocialAccountsMessageCodeConfirmResponse,
-        )
-
-
-class SocialAccountsConnectResource(SyncResource):
-    """``client.social_accounts.connect``."""
-
-    def start(
-        self,
-        *,
-        platform: Literal["tiktok", "instagram", "youtube", "facebook", "x"],
-        idempotency_key: Optional[str] = None,
-        request_options: Optional[RequestOptions] = None,
-    ) -> SocialAccountsConnectStartResponse:
-        """Start connecting an account by signing in with the platform.
-
-        Returns the URL where the creator signs in with TikTok, Instagram, YouTube, Facebook or X. A person must open it in a browser where they are signed in to Click Ambassador as this creator; an agent cannot finish this step. It expires after a few minutes. Afterwards social_accounts.list shows the account with `oauthConnected: true`. Changes nothing until the person completes it; answers 501 for a platform that is not configured.
-
-        Operation ``social_accounts.connect.start`` (``POST /api/v1/creator/social-accounts/connect``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
-        """
-        return self._client._request(
-            "POST",
-            "/api/v1/creator/social-accounts/connect",
-            body={"platform": platform},
-            mutates=True,
-            idempotent=True,
-            idempotency_key=idempotency_key,
-            options=request_options,
-            cast_to=SocialAccountsConnectStartResponse,
-        )
-
-
 class SocialAccountsResource(SyncResource):
     """``client.social_accounts``."""
 
     verification: SocialAccountsVerificationResource
-    message_code: SocialAccountsMessageCodeResource
-    connect: SocialAccountsConnectResource
 
     def __init__(self, client: "ClickAmbassador") -> None:
         super().__init__(client)
         self.verification = SocialAccountsVerificationResource(client)
-        self.message_code = SocialAccountsMessageCodeResource(client)
-        self.connect = SocialAccountsConnectResource(client)
 
     def list(self, *, request_options: Optional[RequestOptions] = None) -> List[CreatorSocialAccount]:
         """The creator's social accounts and their verification state.
 
-        Each account with whether ownership is proven and how, whether the follower count is the platform's own, and the pending bio code if verification was started. Also the status read after social_accounts.connect.start: `oauthConnected` turns true once the creator finished signing in. Reads only.
+        Each account with whether ownership is proven and how, whether the follower count is the platform's own, and the pending bio code if verification was started. Reads only.
 
         Operation ``social_accounts.list`` (``GET /api/v1/creator/social-accounts``). Audience: creator. Scopes: profile:read.
         """
@@ -5937,7 +5935,7 @@ class SocialAccountsResource(SyncResource):
     ) -> CreatorSocialAccount:
         """Add a social account.
 
-        Adds an account from a handle or profile link. Ownership starts unproven and a follower count given here is self-reported; prove ownership with social_accounts.verification.start (bio code) or social_accounts.connect.start (platform sign-in). An account another creator has verified answers 409.
+        Adds an account from a handle or profile link. Ownership starts unproven and a follower count given here is self-reported; prove ownership with social_accounts.verification.start (a code in the bio). An account another creator has verified answers 409.
 
         Operation ``social_accounts.add`` (``POST /api/v1/creator/social-accounts``). Audience: creator. Scopes: profile:write. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
 
@@ -5960,7 +5958,7 @@ class SocialAccountsResource(SyncResource):
     ) -> SocialAccountsRemoveResponse:
         """Remove a social account.
 
-        Deletes one of the creator's social accounts with its verification and stored platform sign-in. Publications already submitted from it stay. Adding it again starts unverified.
+        Deletes one of the creator's social accounts with its verification. Publications already submitted from it stay. Adding it again starts unverified.
 
         Operation ``social_accounts.remove`` (``DELETE /api/v1/creator/social-accounts/{id}``). Audience: creator. Scopes: profile:write. Destructive. An Idempotency-Key is sent with every call (``idempotency_key``, or a generated one).
         """
@@ -7753,7 +7751,7 @@ class PayoutProfileResource(SyncResource):
             details: For example { "paypalEmail": "me@example.com" }; stored encrypted and only ever returned masked
             payout_currency: ISO 4217
             min_threshold_cents: Not below the platform minimum (creator.balance.get)
-            schedule: on_request: only creator.payouts.request pays. weekly: Mondays. monthly: the 1st
+            schedule: on_request (the default): earnings from every campaign wait in one balance until creator.payouts.request withdraws them. weekly: withdrawn automatically on Mondays. monthly: on the 1st. Nothing below the minimum goes out either way
         """
         return self._client._request(
             "PUT",
@@ -7860,7 +7858,7 @@ class PublicCampaignsResource(SyncResource):
     ) -> SyncPage[PublicCampaignCard]:
         """Browse campaigns open to creators.
 
-        The public marketplace: running campaigns anyone may join or apply to, from organizations in good standing. Invite-only and unpublished campaigns never appear. Needs no credentials. A creator token gets the same list with its own participation status and more filters from marketplace.campaigns.search.
+        The public marketplace: running campaigns anyone may join or apply to, from organizations in good standing. Invite-only, unpublished and unlisted campaigns never appear, and a referral program that is part of a clipping campaign is shown inside that one (`headline.referral`), not as its own entry. Needs no credentials. A creator token gets the same list with its own participation status and more filters from marketplace.campaigns.search.
 
         Operation ``public.campaigns.list`` (``GET /api/v1/public/campaigns``). Needs no credentials.
 
@@ -7892,7 +7890,7 @@ class PublicCampaignsResource(SyncResource):
     def get(self, id: str, *, locale: Union[str, NotGiven] = NOT_GIVEN, request_options: Optional[RequestOptions] = None) -> PublicCampaign:
         """One public campaign: brief, terms and requirements.
 
-        The offer page of a listed campaign: the brief, what a creator earns, who qualifies, application questions and perks. A campaign that is not publicly listed reads as not found. Needs no credentials.
+        The offer page of a listed campaign: the brief, what a creator earns, who qualifies, application questions and perks. Also opens an unlisted campaign (`listed: false`) and a referral program shown inside a clipping campaign (`headline.partOf`). A campaign that is not running, or is invite-only, reads as not found. Needs no credentials.
 
         Operation ``public.campaigns.get`` (``GET /api/v1/public/campaigns/{id}``). Needs no credentials.
 

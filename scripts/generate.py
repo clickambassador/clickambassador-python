@@ -135,6 +135,8 @@ class Emitter:
     def ref(self, ref: str) -> str:
         name = ref.rsplit("/", 1)[-1]
         cls = self.component_name(name)
+        if not self.is_class(self.components[name]) and ref in json.dumps(self.components[name]):
+            return "Any"  # an alias that refers to itself (JsonValue: any JSON value)
         if cls not in self.classes and cls not in self.building:
             self.building.add(cls)
             schema = self.components[name]
@@ -248,20 +250,25 @@ class Emitter:
         return "\n\n".join(self.classes.values())
 
 
-def deref(spec: Schema, schema: Any, depth: int = 0) -> Any:
-    """The schema with every ``$ref`` replaced by what it points to (for self-contained tool schemas)."""
-    if depth > 40:
-        raise RuntimeError("Recursive schema: tool schemas cannot inline it")
+def deref(spec: Schema, schema: Any, inside: Tuple[str, ...] = ()) -> Any:
+    """The schema with every ``$ref`` replaced by what it points to (for self-contained tool schemas).
+
+    A schema that refers to itself (``JsonValue``) cannot be inlined: where it recurs it becomes the schema that
+    accepts anything, which is what it describes.
+    """
     if isinstance(schema, list):
-        return [deref(spec, item, depth + 1) for item in schema]
+        return [deref(spec, item, inside) for item in schema]
     if not isinstance(schema, dict):
         return schema
     if "$ref" in schema:
+        ref = schema["$ref"]
         target: Any = spec
-        for part in schema["$ref"].lstrip("#/").split("/"):
+        for part in ref.lstrip("#/").split("/"):
             target = target[part]
-        return deref(spec, target, depth + 1)
-    return {key: deref(spec, value, depth + 1) for key, value in schema.items()}
+        if ref in inside:
+            return {"description": target["description"]} if "description" in target else {}
+        return deref(spec, target, (*inside, ref))
+    return {key: deref(spec, value, inside) for key, value in schema.items()}
 
 
 class Param:

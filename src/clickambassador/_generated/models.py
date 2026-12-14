@@ -64,6 +64,121 @@ class Me(Model):
     limits: MeLimits
 
 
+class AccountOrganizationPageSections(Model):
+    order: Optional[
+        List[Union[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"], str]]
+    ] = None
+    """Sections in the order the page shows them; ones left out follow in the usual order"""
+    hidden: Optional[
+        List[Union[Literal["campaigns", "about", "values", "results", "creators", "gallery", "faq", "press", "guidelines", "contact"], str]]
+    ] = None
+    """Sections the page leaves out. `campaigns` is always shown"""
+
+
+class AccountOrganizationPageValuesItem(Model):
+    icon: Union[Literal["dollar", "bolt", "clock", "shield", "heart", "star", "users", "chart", "message", "globe"], str]
+    title: str
+    text: str
+
+
+class AccountOrganizationPageFaqItem(Model):
+    question: str
+    answer: str
+
+
+class AccountOrganizationPageGalleryItem(Model):
+    type: Optional[Union[Literal["image", "video"], str]] = None
+    url: str
+    """An address you host, or the `url` assets.upload_url returned. A video: an uploaded file, or a YouTube or TikTok link"""
+    caption: Optional[str] = None
+
+
+class AccountOrganizationPagePressItem(Model):
+    name: str
+    url: str
+    logo_url: Optional[str] = Field(default=None, alias="logoUrl")
+
+
+class AccountOrganizationPageContactItem(Model):
+    label: str
+    """Like Email or Discord"""
+    value: str
+    """An email address or a link"""
+
+
+class AccountOrganizationPageCoverFocus(Model):
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+
+    x: int
+    y: int
+
+
+class AccountOrganizationPageTheme(Model):
+    buttons: Optional[Union[Literal["rounded", "pill", "square"], str]] = None
+    """Corners of the page's buttons: rounded, pill or square"""
+    headings: Optional[Union[Literal["heavy", "medium", "caps"], str]] = None
+    """How the page's headings are set in the one font the site ships: heavy (extra bold), medium (semibold) or caps (capitals)"""
+
+
+class AccountOrganizationPageSeo(Model):
+    title: Optional[str] = None
+    description: Optional[str] = None
+    image_url: Optional[str] = Field(default=None, alias="imageUrl")
+    """The picture a shared link shows; the cover otherwise"""
+    noindex: Optional[bool] = None
+    """Asks search engines not to list the company page"""
+
+
+class AccountOrganizationPageGuidelines(Model):
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+    dos: Optional[List[str]] = None
+    donts: Optional[List[str]] = None
+    approved_claims: Optional[List[str]] = Field(default=None, alias="approvedClaims")
+    banned_claims: Optional[List[str]] = Field(default=None, alias="bannedClaims")
+
+
+class AccountOrganizationPage(Model):
+    """The company page's sections, media, theme, sharing settings and brand guidelines"""
+
+    sections: Optional[AccountOrganizationPageSections] = None
+    about: Optional[str] = None
+    """Plain text. A blank line starts a paragraph; a line starting with `## ` is a heading"""
+    values: Optional[List[AccountOrganizationPageValuesItem]] = None
+    """Why creators work with the company: none, or 3 to 6 cards"""
+    faq: Optional[List[AccountOrganizationPageFaqItem]] = None
+    gallery: Optional[List[AccountOrganizationPageGalleryItem]] = None
+    press: Optional[List[AccountOrganizationPagePressItem]] = None
+    """"As seen on": where the company was written about"""
+    contact: Optional[List[AccountOrganizationPageContactItem]] = None
+    featured_campaign_ids: Optional[List[str]] = Field(default=None, alias="featuredCampaignIds")
+    """Campaigns of this organization pinned to the top of the page, in this order, while they are listed"""
+    stats: Optional[List[Union[Literal["totalPaid", "clipsVerified", "averageCpm", "payoutDays", "draftSla"], str]]] = None
+    """Which computed figures the page shows. Each appears only once there are enough records behind it"""
+    video_url: Optional[str] = Field(default=None, alias="videoUrl")
+    """A video in place of the cover: an uploaded MP4 (assets.upload_url), or a YouTube or TikTok link"""
+    secondary_color: Optional[str] = Field(default=None, alias="secondaryColor")
+    """With the accent colour, shades the band behind the page header"""
+    logo_dark_url: Optional[str] = Field(default=None, alias="logoDarkUrl")
+    """The logo shown to visitors whose device uses a dark theme"""
+    cover_focus: Optional[AccountOrganizationPageCoverFocus] = Field(default=None, alias="coverFocus")
+    """The point of the cover image that stays in view when it is cropped, in percent from the left and from the top"""
+    cover_mobile_url: Optional[str] = Field(default=None, alias="coverMobileUrl")
+    """A cover cropped for phones, shown in place of the cover on screens narrower than 640 px"""
+    theme: Optional[AccountOrganizationPageTheme] = None
+    seo: Optional[AccountOrganizationPageSeo] = None
+    guidelines: Optional[AccountOrganizationPageGuidelines] = None
+    """Brand guidelines, shown on the company page and linked from every campaign's brief"""
+
+
+class AccountOrganizationVerification(Model):
+    """A domain check that was started; `verifiedAt` says whether it passed"""
+
+    method: Optional[Union[Literal["dns"], str]] = None
+    domain: Optional[str] = None
+    token: Optional[str] = None
+
+
 class AccountOrganization(Model):
     id: str
     kind: Union[Literal["business", "agency"], str]
@@ -78,8 +193,9 @@ class AccountOrganization(Model):
     tagline: Optional[str]
     accent_color: Optional[str] = Field(alias="accentColor")
     featured_campaign_id: Optional[str] = Field(alias="featuredCampaignId")
-    page: Any
-    verification: Any
+    page: AccountOrganizationPage
+    """The company page's sections, media, theme, sharing settings and brand guidelines"""
+    verification: Optional[AccountOrganizationVerification]
     country: Optional[str]
     contact_email: Optional[str] = Field(alias="contactEmail")
     platform_fee_bps: Optional[int] = Field(alias="platformFeeBps")
@@ -141,6 +257,591 @@ class Pagination(Model):
     total: int
 
 
+class CampaignEligibility(Model):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: Optional[List[str]] = None
+    """ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Platforms a creator needs a connected account on; empty means the campaign's platforms"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers needed on one connected account; 0, null or absent means no minimum"""
+    categories: Optional[List[str]] = None
+    """Category slugs from public.categories.list the creator must work in; empty means any"""
+    require_verified_account: Optional[bool] = Field(default=None, alias="requireVerifiedAccount")
+    """Only creators with a verified social account"""
+    require_approval: Optional[bool] = Field(default=None, alias="requireApproval")
+    """Public campaigns: hold joiners until a member approves them"""
+    auto_approve: Optional[bool] = Field(default=None, alias="autoApprove")
+    """Application campaigns: accept eligible applicants without review"""
+    max_active_creators: Optional[int] = Field(default=None, alias="maxActiveCreators")
+    """The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit"""
+
+
+class CampaignConfigVariant1ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class CampaignConfigVariant1ControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class CampaignConfigVariant1ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignConfigVariant1ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignConfigVariant1ControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
+class CampaignConfigVariant1Approval(Model):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: Optional[Union[Literal["off", "audition", "first_post", "every_post"], str]] = None
+    """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
+    max_revisions: Optional[int] = Field(default=None, alias="maxRevisions")
+    """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
+    sla_hours: Optional[int] = Field(default=None, alias="slaHours")
+    """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
+
+
+class CampaignConfigVariant1FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignConfigVariant1FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignConfigVariant1FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignConfigVariant1FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignConfigVariant1FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignConfigVariant1TiersItem(Model):
+    from_views: int = Field(alias="fromViews")
+    cpm_cents: int = Field(alias="cpmCents")
+
+
+class CampaignConfigVariant1Rights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: Optional[bool] = Field(default=None, alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: Optional[bool] = Field(default=None, alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
+class CampaignConfigVariant1MilestonesItem(Model):
+    views: int
+    bonus_cents: int = Field(alias="bonusCents")
+
+
+class CampaignConfigVariant1BoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class CampaignConfigVariant1PoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignConfigVariant1CpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: Optional[int] = Field(default=None, alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class CampaignConfigVariant1Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignConfigVariant1(Model):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    controls: Optional[List[CampaignConfigVariant1ControlsItem]] = None
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
+    approval: Optional[CampaignConfigVariant1Approval] = None
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+    funding: Optional[
+        Union[CampaignConfigVariant1FundingEscrow, CampaignConfigVariant1FundingRolling, CampaignConfigVariant1FundingPostpaid]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    cpm_cents: Optional[int] = Field(default=None, alias="cpmCents")
+    """Required to publish. Cents paid per 1,000 verified views"""
+    tiers: Optional[List[CampaignConfigVariant1TiersItem]] = None
+    """A different rate from a view count upward, ascending by fromViews"""
+    cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
+    """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[CampaignConfigVariant1Rights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
+    view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
+    """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
+    min_qualifying_views: Optional[int] = Field(default=None, alias="minQualifyingViews")
+    """A publication earns nothing below this many views"""
+    max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
+    """The most one publication can earn, in cents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most one creator can earn in the campaign, in cents"""
+    publication_bonus_cents: Optional[int] = Field(default=None, alias="publicationBonusCents")
+    """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
+    milestones: Optional[List[CampaignConfigVariant1MilestonesItem]] = None
+    """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[CampaignConfigVariant1BoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[CampaignConfigVariant1PoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[CampaignConfigVariant1CpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[CampaignConfigVariant1Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days earnings wait before they can be paid out (0 to 365)"""
+
+
+class CampaignConfigVariant2ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+
+
+class CampaignConfigVariant2ControlsItemThen(Model):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+
+
+class CampaignConfigVariant2ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignConfigVariant2ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignConfigVariant2ControlsItemThen
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+
+class CampaignConfigVariant2ModelPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignConfigVariant2ModelFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignConfigVariant2ModelRecurring(Model):
+    type: Literal["recurring"]
+    rate_bps: int = Field(alias="rateBps")
+    duration_months: Optional[int] = Field(default=None, alias="durationMonths")
+
+
+class CampaignConfigVariant2ModelTieredTiersItem(Model):
+    from_conversions: int = Field(alias="fromConversions")
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignConfigVariant2ModelTiered(Model):
+    type: Literal["tiered"]
+    tiers: List[CampaignConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignConfigVariant2ModelLead(Model):
+    type: Literal["lead"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignConfigVariant2ModelHybridCommissionPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignConfigVariant2ModelHybridCommissionFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignConfigVariant2ModelHybrid(Model):
+    type: Literal["hybrid"]
+    activity_amount_cents: int = Field(alias="activityAmountCents")
+    commission: Union[CampaignConfigVariant2ModelHybridCommissionPercent, CampaignConfigVariant2ModelHybridCommissionFixed]
+
+
+class CampaignConfigVariant2FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignConfigVariant2FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignConfigVariant2FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignConfigVariant2FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignConfigVariant2FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignConfigVariant2Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignConfigVariant2Product(Model):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: Optional[str] = None
+    target_audience: Optional[str] = Field(default=None, alias="targetAudience")
+    url: Optional[str] = None
+
+
+class CampaignConfigVariant2(Model):
+    """An ambassador campaign: paid per referred conversion"""
+
+    controls: Optional[List[CampaignConfigVariant2ControlsItem]] = None
+    """Who gets in, as a waterfall of rules read top to bottom, by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate or rating. Example: [{"when":{"verifiedAudience":true,"audienceCountry":"US","minAudiencePercent":50,"minFollowers":1000},"then":{"application":"approve"}},{"when":{"notCountries":["US","CA"]},"then":{"application":"reject"}},{"then":{"application":"review"}}]"""
+    destination_url: Optional[str] = Field(default=None, alias="destinationUrl")
+    """Required to publish. Where referral links send people"""
+    conversion_event: Optional[str] = Field(default=None, alias="conversionEvent")
+    """Required to publish. What counts as a conversion: purchase, signup, lead, subscription"""
+    model: Optional[
+        Union[
+            CampaignConfigVariant2ModelPercent,
+            CampaignConfigVariant2ModelFixed,
+            CampaignConfigVariant2ModelRecurring,
+            CampaignConfigVariant2ModelTiered,
+            CampaignConfigVariant2ModelLead,
+            CampaignConfigVariant2ModelHybrid,
+        ]
+    ] = None
+    """Required to publish. What a creator earns per conversion. One of: {type:percent, rateBps} (2000 = 20% of the sale); {type:fixed, amountCents}; {type:recurring, rateBps, durationMonths?} (every billing period when absent); {type:tiered, tiers:[{fromConversions, amountCents}]} (starts at conversion 1); {type:lead, amountCents}; {type:hybrid, activityAmountCents, commission: percent or fixed}"""
+    funding: Optional[
+        Union[CampaignConfigVariant2FundingEscrow, CampaignConfigVariant2FundingRolling, CampaignConfigVariant2FundingPostpaid]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    attribution_window_days: Optional[int] = Field(default=None, alias="attributionWindowDays")
+    """Days after a click during which a conversion counts"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days a commission waits before it can be paid out (0 to 365)"""
+    payout: Optional[CampaignConfigVariant2Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    product: Optional[CampaignConfigVariant2Product] = None
+    """Required to publish (name). What creators promote"""
+
+
+class CampaignBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: Optional[List[str]] = None
+    """Approved opening lines creators can use"""
+    beats: Optional[List[str]] = None
+    """What the clip must show or say, in order"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
+
+
+class CampaignBrief(Model):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: Optional[str] = None
+    """Required to publish. What the content should achieve"""
+    messaging: Optional[str] = None
+    """Key points to get across"""
+    required_mentions: Optional[List[str]] = Field(default=None, alias="requiredMentions")
+    """Accounts or names every publication must mention"""
+    spoken_mentions: Optional[List[str]] = Field(default=None, alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
+    hashtags: Optional[List[str]] = None
+    """Hashtags every publication must carry"""
+    prohibited_claims: Optional[List[str]] = Field(default=None, alias="prohibitedClaims")
+    """Things creators must not say"""
+    angles: Optional[List[Union[CampaignBriefAnglesItemVariant1, str]]] = None
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
+    length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
+    """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
+    editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
+    """Captions, format, watermark and similar rules"""
+    platform_notes: Optional[Dict[str, str]] = Field(default=None, alias="platformNotes")
+    """A note per platform, keyed by platform name"""
+    disclosure: Optional[str] = None
+    """The ad disclosure creators must use, like #ad"""
+    publication_instructions: Optional[str] = Field(default=None, alias="publicationInstructions")
+    """How and when to post"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Links to content that shows the style wanted"""
+
+
+class CampaignPresentationSections(Model):
+    order: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class CampaignPresentationTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignPresentationTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignPresentationTranslationsValueFaqItem]] = None
+
+
+class CampaignPresentationGalleryItemVariant2(Model):
+    url: str
+    type: Optional[Union[Literal["image", "video"], str]] = None
+    caption: Optional[str] = None
+
+
+class CampaignPresentationFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignPresentationQuestionsItem(Model):
+    id: str
+    label: str
+    type: Union[Literal["short_text", "long_text", "single_choice", "link", "file"], str]
+    options: Optional[List[str]] = None
+    required: Optional[bool] = None
+
+
+class CampaignPresentation(Model):
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
+
+    sections: Optional[CampaignPresentationSections] = None
+    language: Optional[str] = None
+    """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
+    translations: Optional[Dict[str, CampaignPresentationTranslationsValue]] = None
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
+    cover_url: Optional[str] = Field(default=None, alias="coverUrl")
+    gallery: Optional[List[Union[str, CampaignPresentationGalleryItemVariant2]]] = None
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: Optional[List[Union[Literal["creators", "clips", "paid"], str]]] = Field(default=None, alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignPresentationFaqItem]] = None
+    questions: Optional[List[CampaignPresentationQuestionsItem]] = None
+    welcome_message: Optional[str] = Field(default=None, alias="welcomeMessage")
+    perks: Optional[List[str]] = None
+
+
 class Campaign(Model):
     id: str
     org_id: str = Field(alias="orgId")
@@ -153,15 +854,19 @@ class Campaign(Model):
     ]
     sandbox: bool
     access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
+    listed: bool
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     platforms: List[str]
     industry: Optional[str]
-    eligibility: Dict[str, Any]
-    config: Dict[str, Any]
-    """Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server"""
-    brief: Dict[str, Any]
-    presentation: Dict[str, Any]
+    eligibility: CampaignEligibility
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+    config: Union[CampaignConfigVariant1, CampaignConfigVariant2]
+    """Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server"""
+    brief: CampaignBrief
+    """The creative brief creators work from. Publishing needs `objective`"""
+    presentation: CampaignPresentation
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
     currency: str
     budget_cents: int = Field(alias="budgetCents")
     earned_cents: int = Field(alias="earnedCents")
@@ -189,7 +894,7 @@ class Brand(Model):
 
 class CampaignDiffChangesItem(Model):
     path: str
-    """`name`, or `config.cpmCents` for a field of an object"""
+    """`name`, or `config.cpmCents` for a field of an object; deeper with `partial`, like `config.cpmCentsByPlatform.tiktok`"""
     from_: Optional[Union[float, str, bool, Dict[str, Any], List[Union[float, str, bool, Dict[str, Any]]]]] = Field(alias="from")
     """On the campaign now; null when absent"""
     to: Optional[Union[float, str, bool, Dict[str, Any], List[Union[float, str, bool, Dict[str, Any]]]]]
@@ -236,6 +941,423 @@ class ProgramCheck(Model):
     missing_scopes: List[str] = Field(alias="missingScopes")
 
 
+class CampaignTermsVersionConfigVariant1ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class CampaignTermsVersionConfigVariant1ControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class CampaignTermsVersionConfigVariant1ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignTermsVersionConfigVariant1ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignTermsVersionConfigVariant1ControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
+class CampaignTermsVersionConfigVariant1Approval(Model):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: Optional[Union[Literal["off", "audition", "first_post", "every_post"], str]] = None
+    """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
+    max_revisions: Optional[int] = Field(default=None, alias="maxRevisions")
+    """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
+    sla_hours: Optional[int] = Field(default=None, alias="slaHours")
+    """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
+
+
+class CampaignTermsVersionConfigVariant1FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignTermsVersionConfigVariant1FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignTermsVersionConfigVariant1FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignTermsVersionConfigVariant1FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignTermsVersionConfigVariant1FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignTermsVersionConfigVariant1TiersItem(Model):
+    from_views: int = Field(alias="fromViews")
+    cpm_cents: int = Field(alias="cpmCents")
+
+
+class CampaignTermsVersionConfigVariant1Rights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: Optional[bool] = Field(default=None, alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: Optional[bool] = Field(default=None, alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
+class CampaignTermsVersionConfigVariant1MilestonesItem(Model):
+    views: int
+    bonus_cents: int = Field(alias="bonusCents")
+
+
+class CampaignTermsVersionConfigVariant1BoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class CampaignTermsVersionConfigVariant1PoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignTermsVersionConfigVariant1CpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: Optional[int] = Field(default=None, alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class CampaignTermsVersionConfigVariant1Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignTermsVersionConfigVariant1(Model):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    controls: Optional[List[CampaignTermsVersionConfigVariant1ControlsItem]] = None
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
+    approval: Optional[CampaignTermsVersionConfigVariant1Approval] = None
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+    funding: Optional[
+        Union[
+            CampaignTermsVersionConfigVariant1FundingEscrow,
+            CampaignTermsVersionConfigVariant1FundingRolling,
+            CampaignTermsVersionConfigVariant1FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    cpm_cents: Optional[int] = Field(default=None, alias="cpmCents")
+    """Required to publish. Cents paid per 1,000 verified views"""
+    tiers: Optional[List[CampaignTermsVersionConfigVariant1TiersItem]] = None
+    """A different rate from a view count upward, ascending by fromViews"""
+    cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
+    """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[CampaignTermsVersionConfigVariant1Rights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
+    view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
+    """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
+    min_qualifying_views: Optional[int] = Field(default=None, alias="minQualifyingViews")
+    """A publication earns nothing below this many views"""
+    max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
+    """The most one publication can earn, in cents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most one creator can earn in the campaign, in cents"""
+    publication_bonus_cents: Optional[int] = Field(default=None, alias="publicationBonusCents")
+    """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
+    milestones: Optional[List[CampaignTermsVersionConfigVariant1MilestonesItem]] = None
+    """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[CampaignTermsVersionConfigVariant1BoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[CampaignTermsVersionConfigVariant1PoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[CampaignTermsVersionConfigVariant1CpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[CampaignTermsVersionConfigVariant1Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days earnings wait before they can be paid out (0 to 365)"""
+
+
+class CampaignTermsVersionConfigVariant2ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+
+
+class CampaignTermsVersionConfigVariant2ControlsItemThen(Model):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+
+
+class CampaignTermsVersionConfigVariant2ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignTermsVersionConfigVariant2ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignTermsVersionConfigVariant2ControlsItemThen
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+
+class CampaignTermsVersionConfigVariant2ModelPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignTermsVersionConfigVariant2ModelFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignTermsVersionConfigVariant2ModelRecurring(Model):
+    type: Literal["recurring"]
+    rate_bps: int = Field(alias="rateBps")
+    duration_months: Optional[int] = Field(default=None, alias="durationMonths")
+
+
+class CampaignTermsVersionConfigVariant2ModelTieredTiersItem(Model):
+    from_conversions: int = Field(alias="fromConversions")
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignTermsVersionConfigVariant2ModelTiered(Model):
+    type: Literal["tiered"]
+    tiers: List[CampaignTermsVersionConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignTermsVersionConfigVariant2ModelLead(Model):
+    type: Literal["lead"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignTermsVersionConfigVariant2ModelHybridCommissionPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignTermsVersionConfigVariant2ModelHybridCommissionFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignTermsVersionConfigVariant2ModelHybrid(Model):
+    type: Literal["hybrid"]
+    activity_amount_cents: int = Field(alias="activityAmountCents")
+    commission: Union[
+        CampaignTermsVersionConfigVariant2ModelHybridCommissionPercent, CampaignTermsVersionConfigVariant2ModelHybridCommissionFixed
+    ]
+
+
+class CampaignTermsVersionConfigVariant2FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignTermsVersionConfigVariant2FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignTermsVersionConfigVariant2FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignTermsVersionConfigVariant2FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignTermsVersionConfigVariant2FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignTermsVersionConfigVariant2Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignTermsVersionConfigVariant2Product(Model):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: Optional[str] = None
+    target_audience: Optional[str] = Field(default=None, alias="targetAudience")
+    url: Optional[str] = None
+
+
+class CampaignTermsVersionConfigVariant2(Model):
+    """An ambassador campaign: paid per referred conversion"""
+
+    controls: Optional[List[CampaignTermsVersionConfigVariant2ControlsItem]] = None
+    """Who gets in, as a waterfall of rules read top to bottom, by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate or rating. Example: [{"when":{"verifiedAudience":true,"audienceCountry":"US","minAudiencePercent":50,"minFollowers":1000},"then":{"application":"approve"}},{"when":{"notCountries":["US","CA"]},"then":{"application":"reject"}},{"then":{"application":"review"}}]"""
+    destination_url: Optional[str] = Field(default=None, alias="destinationUrl")
+    """Required to publish. Where referral links send people"""
+    conversion_event: Optional[str] = Field(default=None, alias="conversionEvent")
+    """Required to publish. What counts as a conversion: purchase, signup, lead, subscription"""
+    model: Optional[
+        Union[
+            CampaignTermsVersionConfigVariant2ModelPercent,
+            CampaignTermsVersionConfigVariant2ModelFixed,
+            CampaignTermsVersionConfigVariant2ModelRecurring,
+            CampaignTermsVersionConfigVariant2ModelTiered,
+            CampaignTermsVersionConfigVariant2ModelLead,
+            CampaignTermsVersionConfigVariant2ModelHybrid,
+        ]
+    ] = None
+    """Required to publish. What a creator earns per conversion. One of: {type:percent, rateBps} (2000 = 20% of the sale); {type:fixed, amountCents}; {type:recurring, rateBps, durationMonths?} (every billing period when absent); {type:tiered, tiers:[{fromConversions, amountCents}]} (starts at conversion 1); {type:lead, amountCents}; {type:hybrid, activityAmountCents, commission: percent or fixed}"""
+    funding: Optional[
+        Union[
+            CampaignTermsVersionConfigVariant2FundingEscrow,
+            CampaignTermsVersionConfigVariant2FundingRolling,
+            CampaignTermsVersionConfigVariant2FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    attribution_window_days: Optional[int] = Field(default=None, alias="attributionWindowDays")
+    """Days after a click during which a conversion counts"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days a commission waits before it can be paid out (0 to 365)"""
+    payout: Optional[CampaignTermsVersionConfigVariant2Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    product: Optional[CampaignTermsVersionConfigVariant2Product] = None
+    """Required to publish (name). What creators promote"""
+
+
 class CampaignTermsVersionChangesValue(Model):
     from_: Optional[Union[float, str, bool, Dict[str, Any], List[Dict[str, Any]]]] = Field(alias="from")
     to: Optional[Union[float, str, bool, Dict[str, Any], List[Dict[str, Any]]]]
@@ -245,7 +1367,7 @@ class CampaignTermsVersion(Model):
     id: str
     campaign_id: str = Field(alias="campaignId")
     version: int
-    config: Dict[str, Any]
+    config: Union[CampaignTermsVersionConfigVariant1, CampaignTermsVersionConfigVariant2]
     """The whole campaign config as of this version"""
     kind: Union[Literal["initial", "edit", "raise", "cut"], str]
     """`initial`: the terms the campaign was published with. `edit`: changed while nobody had joined. `raise`: better for creators, in force at once. `cut`: in force after its notice period"""
@@ -339,6 +1461,10 @@ class CampaignListing(Model):
     sections: CampaignListingSections
     language: str
     """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
     translations: Dict[str, CampaignListingTranslationsValue]
     """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
@@ -1159,6 +2285,17 @@ class ReportingSettingsExportBucket(Model):
     """Why the last push failed; null after a success"""
 
 
+class ReportingSettingsExportBigquery(Model):
+    project_id: str = Field(alias="projectId")
+    dataset: str
+    client_email: str = Field(alias="clientEmail")
+    """The service account that loads the data"""
+    last_pushed_week: Optional[date] = Field(alias="lastPushedWeek")
+    """The Monday of the last week loaded"""
+    last_error: Optional[str] = Field(alias="lastError")
+    """Why the last load failed; null after a success"""
+
+
 class ReportingSettings(Model):
     report: Optional[ReportingSettingsReport]
     """The weekly report by email; null when off"""
@@ -1166,6 +2303,8 @@ class ReportingSettings(Model):
     """The daily digest; null when off. The webhook address is never returned"""
     export_bucket: Optional[ReportingSettingsExportBucket] = Field(alias="exportBucket")
     """The organization's own bucket for the weekly data push; null when none. The secret key is never returned"""
+    export_bigquery: Optional[ReportingSettingsExportBigquery] = Field(alias="exportBigquery")
+    """The organization's BigQuery dataset for the weekly load; null when none. The service account's key is never returned"""
 
 
 class DatasetExport(Model):
@@ -1189,18 +2328,37 @@ class ExportResultPushed(Model):
     """The objects written"""
 
 
+class ExportResultLoadedTablesItem(Model):
+    table: Union[Literal["publications", "earnings", "participations", "conversions"], str]
+    job_id: str = Field(alias="jobId")
+    """The BigQuery load job"""
+    state: str
+    """The job's state when read once after it was started: PENDING, RUNNING or DONE"""
+
+
+class ExportResultLoaded(Model):
+    """For `bigquery`"""
+
+    project_id: str = Field(alias="projectId")
+    dataset: str
+    tables: List[ExportResultLoadedTablesItem]
+    """One per dataset that has rows; a dataset without rows is not loaded"""
+
+
 class ExportResult(Model):
     files: Optional[List[ExportResultFilesItem]] = None
     """For `link`"""
     pushed: Optional[ExportResultPushed] = None
     """For `bucket`"""
+    loaded: Optional[ExportResultLoaded] = None
+    """For `bigquery`"""
 
 
 class CreatorSearchResultAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
-    verified: Optional[Literal["youtube"]] = None
-    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    verified: Optional[Union[Literal["youtube", "manual"], str]] = None
+    """Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures."""
     as_of: Optional[str] = Field(default=None, alias="asOf")
     """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
@@ -2138,8 +3296,8 @@ class Member(Model):
 class CreatorProfileAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
-    verified: Optional[Literal["youtube"]] = None
-    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    verified: Optional[Union[Literal["youtube", "manual"], str]] = None
+    """Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures."""
     as_of: Optional[str] = Field(default=None, alias="asOf")
     """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
@@ -2170,12 +3328,8 @@ class CreatorSocialAccount(Model):
     verification_code: Optional[str] = Field(alias="verificationCode")
     """The code to paste into the account's public bio, once verification was started"""
     verify_again_by: Optional[datetime] = Field(alias="verifyAgainBy")
-    """A proof by code lasts 90 days: after this the account is unverified until proven again. Null for sign-in and unverified accounts"""
-    message_code_sent_at: Optional[datetime] = Field(alias="messageCodeSentAt")
-    """When a code was last sent to the account by direct message; null when none is waiting"""
+    """A proof by code lasts 90 days: after this the account is unverified until proven again. Null for unverified accounts"""
     created_at: datetime = Field(alias="createdAt")
-    oauth_connected: bool = Field(alias="oauthConnected")
-    """The creator signed in with the platform, so its own numbers can be read"""
 
 
 class CreatorProfile(Model):
@@ -2304,6 +3458,8 @@ class CreatorCompensationHeadlineClippingReferral(Model):
     """What a referral pays, e.g. `20% recurring for 12 months`; already part of the headline's `label`"""
     summary: str
     """The same with who pays it"""
+    public_page: bool = Field(alias="publicPage")
+    """Whether the program's own page (public.campaigns.get with `campaignId`) opens, for its full terms"""
 
 
 class CreatorCompensationHeadlineClipping(Model):
@@ -2336,7 +3492,7 @@ class CreatorCompensationHeadlineAmbassador(Model):
     funding_label: Optional[str] = Field(alias="fundingLabel")
     """`Fully funded`: the whole budget was paid in before the campaign opened. `Funded as it runs`: the business tops it up, and the campaign stops while the money is out. Null when the program pays creators itself"""
     part_of: Optional[CreatorCompensationHeadlineAmbassadorPartOf] = Field(alias="partOf")
-    """A listed clipping campaign that enters its creators in this program too: joining that one gives both the pay per view and this commission"""
+    """A listed clipping campaign that enters its creators in this program too: joining that one gives both the pay per view and this commission. While this is set the program has no card of its own in lists: it is shown inside that campaign, and opens by its id"""
 
 
 CreatorCompensationHeadline = Union[CreatorCompensationHeadlineClipping, CreatorCompensationHeadlineAmbassador]
@@ -2678,7 +3834,7 @@ class CreatorCampaignOfferTermsClippingControlsItemWhen(Model):
     """Followers of the creator's largest account (of the clip's account, for a clip)"""
     max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
     verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
-    """Whether the creator's audience figures were read from a platform's own analytics"""
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
     countries: Optional[List[str]] = None
     """Creators whose profile country is one of these; a creator without a country never matches"""
     not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
@@ -2855,7 +4011,7 @@ class CreatorCampaignOfferTermsClipping(Model):
     cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
     """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
     country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
-    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
     budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
@@ -3006,6 +4162,10 @@ class CreatorCampaignOfferPresentation(Model):
     sections: CreatorCampaignOfferPresentationSections
     language: str
     """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
     translations: Dict[str, CreatorCampaignOfferPresentationTranslationsValue]
     """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
@@ -3093,6 +4253,8 @@ class CreatorCampaignOffer(Model):
     """Cover, gallery, highlights, FAQ, application questions and perks"""
     stats: Optional[CreatorCampaignOfferStats] = None
     """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+    listed: bool
+    """False: the business keeps the campaign out of lists and search; it opens by its id only"""
     locale: Optional[str]
     """The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them"""
     example_clips: Optional[List[CreatorCampaignOfferExampleClipsItem]] = Field(default=None, alias="exampleClips")
@@ -3949,7 +5111,7 @@ class PublicCampaignTermsClippingControlsItemWhen(Model):
     """Followers of the creator's largest account (of the clip's account, for a clip)"""
     max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
     verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
-    """Whether the creator's audience figures were read from a platform's own analytics"""
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
     countries: Optional[List[str]] = None
     """Creators whose profile country is one of these; a creator without a country never matches"""
     not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
@@ -4124,7 +5286,7 @@ class PublicCampaignTermsClipping(Model):
     cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
     """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
     country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
-    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where a connected account's own analytics say so (audience `verified`); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
     budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
     """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
     referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
@@ -4275,6 +5437,10 @@ class PublicCampaignPresentation(Model):
     sections: PublicCampaignPresentationSections
     language: str
     """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
     translations: Dict[str, PublicCampaignPresentationTranslationsValue]
     """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
     cover_url: Optional[str] = Field(default=None, alias="coverUrl")
@@ -4346,6 +5512,8 @@ class PublicCampaign(Model):
     """Cover, gallery, highlights, FAQ, application questions and perks"""
     stats: Optional[PublicCampaignStats] = None
     """Counts the business chose to show (`presentation.liveStats`): accepted creators, verified clips, cents paid out to creators. Each null when switched off or still zero"""
+    listed: bool
+    """False: the business keeps the campaign out of lists and search; it opens by its id only"""
     locale: Optional[str]
     """The translation applied to `name`, `description`, `presentation.highlights` and `presentation.faq` (see the `locale` query parameter); null: as the business first wrote them"""
     example_clips: Optional[List[PublicCampaignExampleClipsItem]] = Field(default=None, alias="exampleClips")
@@ -4602,8 +5770,8 @@ class PublicCreatorTrackRecord(Model):
 class PublicCreatorAudience(Model):
     countries: Optional[Dict[str, int]] = None
     """Percent of the audience per country, five at most"""
-    verified: Optional[Literal["youtube"]] = None
-    """Present when the figures were read from that platform's own analytics of the creator's connected account; absent: stated by the creator"""
+    verified: Optional[Union[Literal["youtube", "manual"], str]] = None
+    """Present when the figures were checked: `manual` by Click Ambassador against the creator's own platform analytics, `youtube` read from YouTube channel analytics earlier. Absent on self-reported figures."""
     as_of: Optional[str] = Field(default=None, alias="asOf")
     """With `verified`: the day (YYYY-MM-DD) the figures were read; they are read again every week"""
     age_group: Optional[Union[Literal["13-17", "18-24", "25-34", "35-44", "45+"], str]] = Field(default=None, alias="ageGroup")
@@ -4753,10 +5921,608 @@ class CampaignsGetResponseBudget(Model):
 
 class CampaignsGetResponse(Model):
     campaign: Campaign
+    part_of: Optional[str] = Field(alias="partOf")
+    """On an ambassador campaign: the listed clipping campaign that enters its creators in this program (campaigns.referral.link). While set, the marketplace shows this program inside that campaign and not as its own card; its address still opens. Null otherwise"""
     brand: Optional[Brand]
     budget: CampaignsGetResponseBudget
     participants_by_status: Dict[str, int] = Field(alias="participantsByStatus")
     """Participant count per participation status; statuses with none are absent"""
+
+
+class CampaignsReferralLinkResponseEligibility(Model):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: Optional[List[str]] = None
+    """ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Platforms a creator needs a connected account on; empty means the campaign's platforms"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers needed on one connected account; 0, null or absent means no minimum"""
+    categories: Optional[List[str]] = None
+    """Category slugs from public.categories.list the creator must work in; empty means any"""
+    require_verified_account: Optional[bool] = Field(default=None, alias="requireVerifiedAccount")
+    """Only creators with a verified social account"""
+    require_approval: Optional[bool] = Field(default=None, alias="requireApproval")
+    """Public campaigns: hold joiners until a member approves them"""
+    auto_approve: Optional[bool] = Field(default=None, alias="autoApprove")
+    """Application campaigns: accept eligible applicants without review"""
+    max_active_creators: Optional[int] = Field(default=None, alias="maxActiveCreators")
+    """The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1ControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignsReferralLinkResponseConfigVariant1ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignsReferralLinkResponseConfigVariant1ControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1Approval(Model):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: Optional[Union[Literal["off", "audition", "first_post", "every_post"], str]] = None
+    """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
+    max_revisions: Optional[int] = Field(default=None, alias="maxRevisions")
+    """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
+    sla_hours: Optional[int] = Field(default=None, alias="slaHours")
+    """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignsReferralLinkResponseConfigVariant1FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignsReferralLinkResponseConfigVariant1FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignsReferralLinkResponseConfigVariant1TiersItem(Model):
+    from_views: int = Field(alias="fromViews")
+    cpm_cents: int = Field(alias="cpmCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant1Rights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: Optional[bool] = Field(default=None, alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: Optional[bool] = Field(default=None, alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1MilestonesItem(Model):
+    views: int
+    bonus_cents: int = Field(alias="bonusCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant1BoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1PoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsReferralLinkResponseConfigVariant1CpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: Optional[int] = Field(default=None, alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignsReferralLinkResponseConfigVariant1(Model):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    controls: Optional[List[CampaignsReferralLinkResponseConfigVariant1ControlsItem]] = None
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
+    approval: Optional[CampaignsReferralLinkResponseConfigVariant1Approval] = None
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+    funding: Optional[
+        Union[
+            CampaignsReferralLinkResponseConfigVariant1FundingEscrow,
+            CampaignsReferralLinkResponseConfigVariant1FundingRolling,
+            CampaignsReferralLinkResponseConfigVariant1FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    cpm_cents: Optional[int] = Field(default=None, alias="cpmCents")
+    """Required to publish. Cents paid per 1,000 verified views"""
+    tiers: Optional[List[CampaignsReferralLinkResponseConfigVariant1TiersItem]] = None
+    """A different rate from a view count upward, ascending by fromViews"""
+    cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
+    """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[CampaignsReferralLinkResponseConfigVariant1Rights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
+    view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
+    """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
+    min_qualifying_views: Optional[int] = Field(default=None, alias="minQualifyingViews")
+    """A publication earns nothing below this many views"""
+    max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
+    """The most one publication can earn, in cents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most one creator can earn in the campaign, in cents"""
+    publication_bonus_cents: Optional[int] = Field(default=None, alias="publicationBonusCents")
+    """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
+    milestones: Optional[List[CampaignsReferralLinkResponseConfigVariant1MilestonesItem]] = None
+    """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[CampaignsReferralLinkResponseConfigVariant1BoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[CampaignsReferralLinkResponseConfigVariant1PoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[CampaignsReferralLinkResponseConfigVariant1CpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[CampaignsReferralLinkResponseConfigVariant1Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days earnings wait before they can be paid out (0 to 365)"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2ControlsItemThen(Model):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignsReferralLinkResponseConfigVariant2ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignsReferralLinkResponseConfigVariant2ControlsItemThen
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelRecurring(Model):
+    type: Literal["recurring"]
+    rate_bps: int = Field(alias="rateBps")
+    duration_months: Optional[int] = Field(default=None, alias="durationMonths")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelTieredTiersItem(Model):
+    from_conversions: int = Field(alias="fromConversions")
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelTiered(Model):
+    type: Literal["tiered"]
+    tiers: List[CampaignsReferralLinkResponseConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelLead(Model):
+    type: Literal["lead"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsReferralLinkResponseConfigVariant2ModelHybrid(Model):
+    type: Literal["hybrid"]
+    activity_amount_cents: int = Field(alias="activityAmountCents")
+    commission: Union[
+        CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionPercent,
+        CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionFixed,
+    ]
+
+
+class CampaignsReferralLinkResponseConfigVariant2FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignsReferralLinkResponseConfigVariant2FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignsReferralLinkResponseConfigVariant2FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignsReferralLinkResponseConfigVariant2Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignsReferralLinkResponseConfigVariant2Product(Model):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: Optional[str] = None
+    target_audience: Optional[str] = Field(default=None, alias="targetAudience")
+    url: Optional[str] = None
+
+
+class CampaignsReferralLinkResponseConfigVariant2(Model):
+    """An ambassador campaign: paid per referred conversion"""
+
+    controls: Optional[List[CampaignsReferralLinkResponseConfigVariant2ControlsItem]] = None
+    """Who gets in, as a waterfall of rules read top to bottom, by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate or rating. Example: [{"when":{"verifiedAudience":true,"audienceCountry":"US","minAudiencePercent":50,"minFollowers":1000},"then":{"application":"approve"}},{"when":{"notCountries":["US","CA"]},"then":{"application":"reject"}},{"then":{"application":"review"}}]"""
+    destination_url: Optional[str] = Field(default=None, alias="destinationUrl")
+    """Required to publish. Where referral links send people"""
+    conversion_event: Optional[str] = Field(default=None, alias="conversionEvent")
+    """Required to publish. What counts as a conversion: purchase, signup, lead, subscription"""
+    model: Optional[
+        Union[
+            CampaignsReferralLinkResponseConfigVariant2ModelPercent,
+            CampaignsReferralLinkResponseConfigVariant2ModelFixed,
+            CampaignsReferralLinkResponseConfigVariant2ModelRecurring,
+            CampaignsReferralLinkResponseConfigVariant2ModelTiered,
+            CampaignsReferralLinkResponseConfigVariant2ModelLead,
+            CampaignsReferralLinkResponseConfigVariant2ModelHybrid,
+        ]
+    ] = None
+    """Required to publish. What a creator earns per conversion. One of: {type:percent, rateBps} (2000 = 20% of the sale); {type:fixed, amountCents}; {type:recurring, rateBps, durationMonths?} (every billing period when absent); {type:tiered, tiers:[{fromConversions, amountCents}]} (starts at conversion 1); {type:lead, amountCents}; {type:hybrid, activityAmountCents, commission: percent or fixed}"""
+    funding: Optional[
+        Union[
+            CampaignsReferralLinkResponseConfigVariant2FundingEscrow,
+            CampaignsReferralLinkResponseConfigVariant2FundingRolling,
+            CampaignsReferralLinkResponseConfigVariant2FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    attribution_window_days: Optional[int] = Field(default=None, alias="attributionWindowDays")
+    """Days after a click during which a conversion counts"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days a commission waits before it can be paid out (0 to 365)"""
+    payout: Optional[CampaignsReferralLinkResponseConfigVariant2Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    product: Optional[CampaignsReferralLinkResponseConfigVariant2Product] = None
+    """Required to publish (name). What creators promote"""
+
+
+class CampaignsReferralLinkResponseBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: Optional[List[str]] = None
+    """Approved opening lines creators can use"""
+    beats: Optional[List[str]] = None
+    """What the clip must show or say, in order"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
+
+
+class CampaignsReferralLinkResponseBrief(Model):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: Optional[str] = None
+    """Required to publish. What the content should achieve"""
+    messaging: Optional[str] = None
+    """Key points to get across"""
+    required_mentions: Optional[List[str]] = Field(default=None, alias="requiredMentions")
+    """Accounts or names every publication must mention"""
+    spoken_mentions: Optional[List[str]] = Field(default=None, alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
+    hashtags: Optional[List[str]] = None
+    """Hashtags every publication must carry"""
+    prohibited_claims: Optional[List[str]] = Field(default=None, alias="prohibitedClaims")
+    """Things creators must not say"""
+    angles: Optional[List[Union[CampaignsReferralLinkResponseBriefAnglesItemVariant1, str]]] = None
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
+    length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
+    """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
+    editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
+    """Captions, format, watermark and similar rules"""
+    platform_notes: Optional[Dict[str, str]] = Field(default=None, alias="platformNotes")
+    """A note per platform, keyed by platform name"""
+    disclosure: Optional[str] = None
+    """The ad disclosure creators must use, like #ad"""
+    publication_instructions: Optional[str] = Field(default=None, alias="publicationInstructions")
+    """How and when to post"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Links to content that shows the style wanted"""
+
+
+class CampaignsReferralLinkResponsePresentationSections(Model):
+    order: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignsReferralLinkResponsePresentationTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem]] = None
+
+
+class CampaignsReferralLinkResponsePresentationGalleryItemVariant2(Model):
+    url: str
+    type: Optional[Union[Literal["image", "video"], str]] = None
+    caption: Optional[str] = None
+
+
+class CampaignsReferralLinkResponsePresentationFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignsReferralLinkResponsePresentationQuestionsItem(Model):
+    id: str
+    label: str
+    type: Union[Literal["short_text", "long_text", "single_choice", "link", "file"], str]
+    options: Optional[List[str]] = None
+    required: Optional[bool] = None
+
+
+class CampaignsReferralLinkResponsePresentation(Model):
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
+
+    sections: Optional[CampaignsReferralLinkResponsePresentationSections] = None
+    language: Optional[str] = None
+    """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
+    translations: Optional[Dict[str, CampaignsReferralLinkResponsePresentationTranslationsValue]] = None
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
+    cover_url: Optional[str] = Field(default=None, alias="coverUrl")
+    gallery: Optional[List[Union[str, CampaignsReferralLinkResponsePresentationGalleryItemVariant2]]] = None
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: Optional[List[Union[Literal["creators", "clips", "paid"], str]]] = Field(default=None, alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignsReferralLinkResponsePresentationFaqItem]] = None
+    questions: Optional[List[CampaignsReferralLinkResponsePresentationQuestionsItem]] = None
+    welcome_message: Optional[str] = Field(default=None, alias="welcomeMessage")
+    perks: Optional[List[str]] = None
 
 
 class CampaignsReferralLinkResponse(Model):
@@ -4771,15 +6537,19 @@ class CampaignsReferralLinkResponse(Model):
     ]
     sandbox: bool
     access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
+    listed: bool
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     platforms: List[str]
     industry: Optional[str]
-    eligibility: Dict[str, Any]
-    config: Dict[str, Any]
-    """Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server"""
-    brief: Dict[str, Any]
-    presentation: Dict[str, Any]
+    eligibility: CampaignsReferralLinkResponseEligibility
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+    config: Union[CampaignsReferralLinkResponseConfigVariant1, CampaignsReferralLinkResponseConfigVariant2]
+    """Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server"""
+    brief: CampaignsReferralLinkResponseBrief
+    """The creative brief creators work from. Publishing needs `objective`"""
+    presentation: CampaignsReferralLinkResponsePresentation
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
     currency: str
     budget_cents: int = Field(alias="budgetCents")
     earned_cents: int = Field(alias="earnedCents")
@@ -4799,6 +6569,610 @@ class CampaignsReferralLinkResponse(Model):
     """Active creators who were in the program already, or could not be entered (no longer a creator)"""
 
 
+class CampaignsCancelResponseEligibility(Model):
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+
+    countries: Optional[List[str]] = None
+    """ISO 3166-1 alpha-2 codes creators must be in; empty means worldwide"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Platforms a creator needs a connected account on; empty means the campaign's platforms"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers needed on one connected account; 0, null or absent means no minimum"""
+    categories: Optional[List[str]] = None
+    """Category slugs from public.categories.list the creator must work in; empty means any"""
+    require_verified_account: Optional[bool] = Field(default=None, alias="requireVerifiedAccount")
+    """Only creators with a verified social account"""
+    require_approval: Optional[bool] = Field(default=None, alias="requireApproval")
+    """Public campaigns: hold joiners until a member approves them"""
+    auto_approve: Optional[bool] = Field(default=None, alias="autoApprove")
+    """Application campaigns: accept eligible applicants without review"""
+    max_active_creators: Optional[int] = Field(default=None, alias="maxActiveCreators")
+    """The most creators the campaign holds at once (accepted or suspended). A creator who would get in while it is full is `waitlisted`, and the one waiting longest takes the next seat that frees; null or absent: no limit"""
+
+
+class CampaignsCancelResponseConfigVariant1ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+    platforms: Optional[List[Union[Literal["tiktok", "instagram", "youtube", "facebook", "x"], str]]] = None
+    """Clips on these platforms only; such a rule says nothing about applications"""
+    first_clips: Optional[int] = Field(default=None, alias="firstClips")
+    """Only the creator's first N clips in this campaign (a trial period); such a rule says nothing about applications"""
+
+
+class CampaignsCancelResponseConfigVariant1ControlsItemThen(Model):
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    drafts: Optional[Union[Literal["required", "not_required"], str]] = None
+    """Whether each of their clips needs an approved draft first, whatever `approval.content` says"""
+    views: Optional[Union[Literal["auto", "review"], str]] = None
+    """`auto`: views earn as the platform reports them. `review`: a clip's views earn only once a member has approved them (publications.views.approve)"""
+    auto_views: Optional[int] = Field(default=None, alias="autoViews")
+    """With `views: review`: this many views of a clip earn without approval; only what is beyond waits"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """Their base rate as a percent of the campaign's: 150 pays one and a half times cpmCents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most they can earn in the campaign, instead of the campaign's cap"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips they may submit in one UTC day, instead of the campaign's maxClipsPerDay"""
+
+
+class CampaignsCancelResponseConfigVariant1ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignsCancelResponseConfigVariant1ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignsCancelResponseConfigVariant1ControlsItemThen
+    """What the rule sets. A setting left out is taken from the next rule that matches and has it"""
+
+
+class CampaignsCancelResponseConfigVariant1Approval(Model):
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+
+    content: Optional[Union[Literal["off", "audition", "first_post", "every_post"], str]] = None
+    """`off`: post, then review. `audition`: the application must carry a sample (a required link or file question). `first_post`: a creator's first publication needs an approved draft. `every_post`: every publication does"""
+    max_revisions: Optional[int] = Field(default=None, alias="maxRevisions")
+    """How often changes can be requested on one draft before it must be approved or rejected"""
+    sample_fee_cents: Optional[int] = Field(default=None, alias="sampleFeeCents")
+    """Paid once to each creator, from the budget, when their first draft is approved (or, with `audition`, when their application is): pay for the sample itself, whatever the clip later earns"""
+    sla_hours: Optional[int] = Field(default=None, alias="slaHours")
+    """A draft unanswered this long is approved by itself, so creators are not left waiting; absent means it waits"""
+
+
+class CampaignsCancelResponseConfigVariant1FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignsCancelResponseConfigVariant1FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignsCancelResponseConfigVariant1FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignsCancelResponseConfigVariant1FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignsCancelResponseConfigVariant1FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignsCancelResponseConfigVariant1TiersItem(Model):
+    from_views: int = Field(alias="fromViews")
+    cpm_cents: int = Field(alias="cpmCents")
+
+
+class CampaignsCancelResponseConfigVariant1Rights(Model):
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+
+    organic_repost: Optional[bool] = Field(default=None, alias="organicRepost")
+    """The business may repost the clip on its own channels, crediting the creator"""
+    paid_ads: Optional[bool] = Field(default=None, alias="paidAds")
+    """The business may run the clip as a paid ad. The creator is then asked for an ad code for each verified clip (a TikTok Spark Ads code, a Meta partnership ad code): creator.publications.ad_code.set"""
+    duration_days: Optional[int] = Field(default=None, alias="durationDays")
+    """How long the rights last, counted from the day the clip is submitted; absent: for as long as the clip is online"""
+
+
+class CampaignsCancelResponseConfigVariant1MilestonesItem(Model):
+    views: int
+    bonus_cents: int = Field(alias="bonusCents")
+
+
+class CampaignsCancelResponseConfigVariant1BoostsItem(Model):
+    name: str
+    """What creators are told, like "Double CPM weekend" """
+    starts_at: datetime = Field(alias="startsAt")
+    ends_at: datetime = Field(alias="endsAt")
+    cpm_percent: int = Field(alias="cpmPercent")
+    """The rate during the boost as a percent of the clip's base rate: 200 pays double"""
+
+
+class CampaignsCancelResponseConfigVariant1PoolsItem(Model):
+    name: str
+    amount_cents: int = Field(alias="amountCents")
+    """Split equally between the winning clips' creators, paid from the budget; the platform fee is charged on top as on any earning"""
+    top: int
+    """How many clips win"""
+    metric: Literal["views"]
+    period: Literal["month"]
+
+
+class CampaignsCancelResponseConfigVariant1CpmBoost(Model):
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+
+    per_paid_customer: int = Field(alias="perPaidCustomer")
+    """Percent added to the creator's rate for each paying customer they brought in through the linked referral program"""
+    max_percent: Optional[int] = Field(default=None, alias="maxPercent")
+    """The most the rate can rise by, in percent"""
+
+
+class CampaignsCancelResponseConfigVariant1Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignsCancelResponseConfigVariant1(Model):
+    """A clipping campaign: paid per 1,000 verified views"""
+
+    controls: Optional[List[CampaignsCancelResponseConfigVariant1ControlsItem]] = None
+    """Who is handled how, as a waterfall of rules read top to bottom: by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate, rating, platform or a creator's first clips, set whether they are let in, need drafts, have their views approved before they earn, how long earnings are held, their rate and their cap. Example: [{"when":{"maxLevel":"new"},"then":{"views":"review","autoViews":10000,"holdDays":14}},{"when":{"minLevel":"top"},"then":{"cpmPercent":150,"holdDays":0}}]"""
+    approval: Optional[CampaignsCancelResponseConfigVariant1Approval] = None
+    """Content approval before posting. Drafts go through creator.drafts.submit and drafts.approve / drafts.request_changes / drafts.reject"""
+    funding: Optional[
+        Union[
+            CampaignsCancelResponseConfigVariant1FundingEscrow,
+            CampaignsCancelResponseConfigVariant1FundingRolling,
+            CampaignsCancelResponseConfigVariant1FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    cpm_cents: Optional[int] = Field(default=None, alias="cpmCents")
+    """Required to publish. Cents paid per 1,000 verified views"""
+    tiers: Optional[List[CampaignsCancelResponseConfigVariant1TiersItem]] = None
+    """A different rate from a view count upward, ascending by fromViews"""
+    cpm_cents_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByPlatform")
+    """A different base rate for a platform, like {"tiktok": 300}; platforms not listed pay cpmCents. Tiers still apply above their view counts"""
+    cpm_cents_by_country: Optional[Dict[str, int]] = Field(default=None, alias="cpmCentsByCountry")
+    """A different base rate by the creator's country (the country on their profile, not where the viewers are: platforms do not report that), like {"US": 500}. Wins over cpmCentsByPlatform"""
+    country_rate_basis: Optional[Union[Literal["profile", "audience"], str]] = Field(default=None, alias="countryRateBasis")
+    """Which country cpmCentsByCountry reads. `profile` (the default): the country on the creator's profile. `audience`: the country most of the creator's viewers are in, where the platform's own analytics said so (audience `verified`; no longer read, so no creator can newly get it); a creator without verified audience figures is paid the platform or base rate, never a country rate on their own word"""
+    budget_share_by_platform: Optional[Dict[str, int]] = Field(default=None, alias="budgetShareByPlatform")
+    """The most of the budget, in percent, that publications on a platform may earn, like {"tiktok": 60, "youtube": 40}; platforms not listed have no limit of their own"""
+    referral_campaign_id: Optional[str] = Field(default=None, alias="referralCampaignId")
+    """One of the organization's ambassador campaigns: creators who join this clipping campaign are entered in it too, so they earn per view and per referred customer. They get their referral link in that campaign"""
+    rights: Optional[CampaignsCancelResponseConfigVariant1Rights] = None
+    """What the business may do with the clips beyond the creator's own post. Creators see it before they join; joining accepts it. Absent: nothing beyond the post itself"""
+    keep_up_days: Optional[int] = Field(default=None, alias="keepUpDays")
+    """A clip must stay online this many days after it is submitted; one taken down sooner loses what it earned. Keep holdDays at least as long, so the earnings are still on hold then"""
+    view_window_days: Optional[int] = Field(default=None, alias="viewWindowDays")
+    """Views count for this many days after a clip is submitted; later views earn nothing. Absent: views count while the campaign runs"""
+    max_clips_per_day: Optional[int] = Field(default=None, alias="maxClipsPerDay")
+    """The most clips one creator may submit in one UTC day; a submission beyond it is refused (422). Absent: no limit"""
+    min_clips_per_week: Optional[int] = Field(default=None, alias="minClipsPerWeek")
+    """How many clips a week (Monday to Sunday, UTC) the campaign hopes for from each creator: active participants who are behind on Thursday are reminded once. A reminder only, never a penalty"""
+    min_qualifying_views: Optional[int] = Field(default=None, alias="minQualifyingViews")
+    """A publication earns nothing below this many views"""
+    max_payout_per_publication_cents: Optional[int] = Field(default=None, alias="maxPayoutPerPublicationCents")
+    """The most one publication can earn, in cents"""
+    max_payout_per_creator_cents: Optional[int] = Field(default=None, alias="maxPayoutPerCreatorCents")
+    """The most one creator can earn in the campaign, in cents"""
+    publication_bonus_cents: Optional[int] = Field(default=None, alias="publicationBonusCents")
+    """Flat bonus in cents for each approved publication"""
+    creator_referral_bonus_cents: Optional[int] = Field(default=None, alias="creatorReferralBonusCents")
+    """Creator-to-creator referral: paid from this campaign's budget to the creator whose invite link another creator signed up through, when that invited creator gets a first clip verified here. Once per invited creator, held like any earning. Absent: no such bonus"""
+    milestones: Optional[List[CampaignsCancelResponseConfigVariant1MilestonesItem]] = None
+    """One-time bonuses when a publication reaches a view count, ascending by views"""
+    boosts: Optional[List[CampaignsCancelResponseConfigVariant1BoostsItem]] = None
+    """Time-boxed raises of the rate. Views a clip gains inside a window earn the extra percent of its base rate (cpmCents, or its platform or country rate; tiers are not boosted), within maxPayoutPerPublicationCents. Views are counted when a clip is read from its platform (about every 6 hours), so the window's views are the growth from the last count before startsAt to the last count before endsAt; a clip first counted inside the window has all its views so far counted. Adding a boost to a running campaign (campaigns.terms.update) applies at once and tells the participants; keep past boosts in the list, removing one is a cut"""
+    pools: Optional[List[CampaignsCancelResponseConfigVariant1PoolsItem]] = None
+    """Prize pools: when a calendar month (UTC) closes, or the campaign completes or is cancelled (then on the views up to that moment), the `top` verified clips by views gained in that month share `amountCents`. Paid once per pool and month, as held earnings like any other; when the budget cannot cover it, what is left of the budget is paid. The unspent budget of a campaign that ended is refunded only after its last pools are paid"""
+    cpm_boost: Optional[CampaignsCancelResponseConfigVariant1CpmBoost] = Field(default=None, alias="cpmBoost")
+    """Needs referralCampaignId. A creator's rate (cpmCents, or their platform or country rate; tiers are not raised) rises by `perPaidCustomer` percent for each paying customer they referred in the linked program, up to `maxPercent`: {perPaidCustomer: 25, maxPercent: 100} pays double from the fourth customer on. Paying customers are counted from the program's recorded commissions on payments (refunded or voided ones do not count). The higher rate applies to all of the creator's clips the next time their views are counted, to views already counted too; what was already earned is never taken back when a customer is refunded"""
+    payout: Optional[CampaignsCancelResponseConfigVariant1Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days earnings wait before they can be paid out (0 to 365)"""
+
+
+class CampaignsCancelResponseConfigVariant2ControlsItemWhen(Model):
+    """Every condition given must hold; none given: everyone"""
+
+    min_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="minLevel")
+    """Creators at this level or above (new, rising, pro, top: computed by Click Ambassador from a creator's record)"""
+    max_level: Optional[Union[Literal["new", "rising", "pro", "top"], str]] = Field(default=None, alias="maxLevel")
+    """Creators at this level or below"""
+    min_followers: Optional[int] = Field(default=None, alias="minFollowers")
+    """Followers of the creator's largest account (of the clip's account, for a clip)"""
+    max_followers: Optional[int] = Field(default=None, alias="maxFollowers")
+    verified_audience: Optional[bool] = Field(default=None, alias="verifiedAudience")
+    """Whether the creator's audience figures were read from a platform's own analytics. Platform analytics are no longer read, so no creator can newly get this: only figures read from a YouTube channel earlier carry it"""
+    countries: Optional[List[str]] = None
+    """Creators whose profile country is one of these; a creator without a country never matches"""
+    not_countries: Optional[List[str]] = Field(default=None, alias="notCountries")
+    """Creators whose profile country is none of these, or who gave none: [{when:{notCountries:["US","CA"]},then:{application:"reject"}}] refuses everyone outside the two"""
+    audience_country: Optional[str] = Field(default=None, alias="audienceCountry")
+    """With minAudiencePercent: creators with at least that share of their audience in this country. Only verified audience figures count; a creator without them never matches"""
+    min_audience_percent: Optional[int] = Field(default=None, alias="minAudiencePercent")
+    """The share for audienceCountry; 1 when absent"""
+    min_verified_views: Optional[int] = Field(default=None, alias="minVerifiedViews")
+    """Verified views of all the creator's approved publications on Click Ambassador"""
+    min_completed: Optional[int] = Field(default=None, alias="minCompleted")
+    """Campaigns and orders the creator has completed"""
+    min_approval_rate: Optional[int] = Field(default=None, alias="minApprovalRate")
+    """Percent of the creator's reviewed publications that were approved; a creator with none reviewed never matches"""
+    min_rating: Optional[float] = Field(default=None, alias="minRating")
+    """The creator's average rating from businesses; a creator without ratings never matches"""
+
+
+class CampaignsCancelResponseConfigVariant2ControlsItemThen(Model):
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+    application: Optional[Union[Literal["approve", "review", "reject"], str]] = None
+    """What happens when such a creator joins or applies: in at once, held for a member to decide, or refused"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days their earnings wait before payout, instead of the campaign's holdDays"""
+
+
+class CampaignsCancelResponseConfigVariant2ControlsItem(Model):
+    name: Optional[str] = None
+    """A label for your own reading"""
+    when: Optional[CampaignsCancelResponseConfigVariant2ControlsItemWhen] = None
+    """Every condition given must hold; none given: everyone"""
+    then: CampaignsCancelResponseConfigVariant2ControlsItemThen
+    """What the rule sets: `application`, and `holdDays` (days their commissions wait before payout where Click Ambassador pays them, instead of the campaign's holdDays; where the program pays creators itself, its own hold applies). Drafts, views and rates belong to clipping campaigns"""
+
+
+class CampaignsCancelResponseConfigVariant2ModelPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignsCancelResponseConfigVariant2ModelFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsCancelResponseConfigVariant2ModelRecurring(Model):
+    type: Literal["recurring"]
+    rate_bps: int = Field(alias="rateBps")
+    duration_months: Optional[int] = Field(default=None, alias="durationMonths")
+
+
+class CampaignsCancelResponseConfigVariant2ModelTieredTiersItem(Model):
+    from_conversions: int = Field(alias="fromConversions")
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsCancelResponseConfigVariant2ModelTiered(Model):
+    type: Literal["tiered"]
+    tiers: List[CampaignsCancelResponseConfigVariant2ModelTieredTiersItem]
+
+
+class CampaignsCancelResponseConfigVariant2ModelLead(Model):
+    type: Literal["lead"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsCancelResponseConfigVariant2ModelHybridCommissionPercent(Model):
+    type: Literal["percent"]
+    rate_bps: int = Field(alias="rateBps")
+
+
+class CampaignsCancelResponseConfigVariant2ModelHybridCommissionFixed(Model):
+    type: Literal["fixed"]
+    amount_cents: int = Field(alias="amountCents")
+
+
+class CampaignsCancelResponseConfigVariant2ModelHybrid(Model):
+    type: Literal["hybrid"]
+    activity_amount_cents: int = Field(alias="activityAmountCents")
+    commission: Union[
+        CampaignsCancelResponseConfigVariant2ModelHybridCommissionPercent, CampaignsCancelResponseConfigVariant2ModelHybridCommissionFixed
+    ]
+
+
+class CampaignsCancelResponseConfigVariant2FundingEscrow(Model):
+    mode: Literal["escrow"]
+
+
+class CampaignsCancelResponseConfigVariant2FundingRollingAutoTopUp(Model):
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+    below_cents: int = Field(alias="belowCents")
+    """Charge when less than this is left in the budget"""
+    amount_cents: int = Field(alias="amountCents")
+    """What each charge adds, in cents"""
+    max_per_month_cents: Optional[int] = Field(default=None, alias="maxPerMonthCents")
+    """The most automatic top-ups may charge in one calendar month (UTC), in cents. Once reached nothing more is charged that month: the finance team is told once, and the campaign stops for lack of money as it would without top-ups, until funds are added by hand or the month turns. Absent: no ceiling"""
+
+
+class CampaignsCancelResponseConfigVariant2FundingRolling(Model):
+    mode: Literal["rolling"]
+    min_float_cents: int = Field(alias="minFloatCents")
+    """What must be paid in before publishing, in cents; at least the most one publication can earn"""
+    auto_top_up: Optional[CampaignsCancelResponseConfigVariant2FundingRollingAutoTopUp] = Field(default=None, alias="autoTopUp")
+    """Charge the card saved at the first payment whenever the balance runs low, so the campaign never stops for lack of money. Needs one payment by card through campaigns.fund first"""
+
+
+class CampaignsCancelResponseConfigVariant2FundingPostpaid(Model):
+    mode: Literal["postpaid"]
+
+
+class CampaignsCancelResponseConfigVariant2Payout(Model):
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+
+    schedule: Optional[Union[Literal["weekly", "biweekly", "monthly"], str]] = None
+    """An earning whose hold has passed becomes payable on the schedule's next date (UTC): `weekly` every Monday, `biweekly` every second Monday, `monthly` the 1st. Absent: as soon as the hold has passed"""
+    minimum_cents: Optional[int] = Field(default=None, alias="minimumCents")
+    """A creator's earnings from this campaign become payable only once those past their hold add up to this much; when the campaign has ended they are released whatever the sum. Absent: no minimum"""
+
+
+class CampaignsCancelResponseConfigVariant2Product(Model):
+    """Required to publish (name). What creators promote"""
+
+    name: str
+    description: Optional[str] = None
+    target_audience: Optional[str] = Field(default=None, alias="targetAudience")
+    url: Optional[str] = None
+
+
+class CampaignsCancelResponseConfigVariant2(Model):
+    """An ambassador campaign: paid per referred conversion"""
+
+    controls: Optional[List[CampaignsCancelResponseConfigVariant2ControlsItem]] = None
+    """Who gets in, as a waterfall of rules read top to bottom, by creator level, followers, country, verified audience and its share in a country, verified views, completed campaigns, approval rate or rating. Example: [{"when":{"verifiedAudience":true,"audienceCountry":"US","minAudiencePercent":50,"minFollowers":1000},"then":{"application":"approve"}},{"when":{"notCountries":["US","CA"]},"then":{"application":"reject"}},{"then":{"application":"review"}}]"""
+    destination_url: Optional[str] = Field(default=None, alias="destinationUrl")
+    """Required to publish. Where referral links send people"""
+    conversion_event: Optional[str] = Field(default=None, alias="conversionEvent")
+    """Required to publish. What counts as a conversion: purchase, signup, lead, subscription"""
+    model: Optional[
+        Union[
+            CampaignsCancelResponseConfigVariant2ModelPercent,
+            CampaignsCancelResponseConfigVariant2ModelFixed,
+            CampaignsCancelResponseConfigVariant2ModelRecurring,
+            CampaignsCancelResponseConfigVariant2ModelTiered,
+            CampaignsCancelResponseConfigVariant2ModelLead,
+            CampaignsCancelResponseConfigVariant2ModelHybrid,
+        ]
+    ] = None
+    """Required to publish. What a creator earns per conversion. One of: {type:percent, rateBps} (2000 = 20% of the sale); {type:fixed, amountCents}; {type:recurring, rateBps, durationMonths?} (every billing period when absent); {type:tiered, tiers:[{fromConversions, amountCents}]} (starts at conversion 1); {type:lead, amountCents}; {type:hybrid, activityAmountCents, commission: percent or fixed}"""
+    funding: Optional[
+        Union[
+            CampaignsCancelResponseConfigVariant2FundingEscrow,
+            CampaignsCancelResponseConfigVariant2FundingRolling,
+            CampaignsCancelResponseConfigVariant2FundingPostpaid,
+        ]
+    ] = None
+    """How the budget is paid in. {mode:escrow} (default): the whole budget before publishing. {mode:rolling, minFloatCents}: publish once the float is paid in, then top up with campaigns.fund as it is spent; the campaign stops when the money runs out and resumes when more arrives; add autoTopUp {belowCents, amountCents} to charge the saved card by itself. {mode:postpaid}: nothing is paid in; the spend is invoiced each month, within the credit limit Click Ambassador has given the organization (organization.get shows it). Creators see the mode and the money available"""
+    max_spend_per_day_cents: Optional[int] = Field(default=None, alias="maxSpendPerDayCents")
+    """The most the campaign may spend in one UTC day, fees included, in cents; what is earned beyond it is credited on later days"""
+    max_spend_per_week_cents: Optional[int] = Field(default=None, alias="maxSpendPerWeekCents")
+    """The most the campaign may spend in one UTC week (Monday to Sunday), fees included, in cents; what is earned beyond it is credited in later weeks"""
+    on_budget_exhausted: Optional[Union[Literal["pause", "end"], str]] = Field(default=None, alias="onBudgetExhausted")
+    """What happens when the budget is used up. `pause` (the default): the campaign waits as `budget_exhausted` and runs again when money is added. `end`: it is completed for good, and what is left of the budget after the holds is refunded"""
+    attribution_window_days: Optional[int] = Field(default=None, alias="attributionWindowDays")
+    """Days after a click during which a conversion counts"""
+    hold_days: Optional[int] = Field(default=None, alias="holdDays")
+    """Days a commission waits before it can be paid out (0 to 365)"""
+    payout: Optional[CampaignsCancelResponseConfigVariant2Payout] = None
+    """When what creators earned in this campaign becomes payable. Payouts themselves are one per creator across all their campaigns, on the creator's own schedule and minimum: this decides when this campaign's earnings join their available balance"""
+    product: Optional[CampaignsCancelResponseConfigVariant2Product] = None
+    """Required to publish (name). What creators promote"""
+
+
+class CampaignsCancelResponseBriefAnglesItemVariant1(Model):
+    id: str
+    """What a draft or clip names as its `angle`; fixed once clips carry it"""
+    name: str
+    hooks: Optional[List[str]] = None
+    """Approved opening lines creators can use"""
+    beats: Optional[List[str]] = None
+    """What the clip must show or say, in order"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Clips that show this angle done well"""
+    cpm_percent: Optional[int] = Field(default=None, alias="cpmPercent")
+    """This angle's rate as a percent of what the clip would otherwise earn per 1,000 views: 120 pays a fifth more. Fixed once the campaign is published"""
+
+
+class CampaignsCancelResponseBrief(Model):
+    """The creative brief creators work from. Publishing needs `objective`"""
+
+    objective: Optional[str] = None
+    """Required to publish. What the content should achieve"""
+    messaging: Optional[str] = None
+    """Key points to get across"""
+    required_mentions: Optional[List[str]] = Field(default=None, alias="requiredMentions")
+    """Accounts or names every publication must mention"""
+    spoken_mentions: Optional[List[str]] = Field(default=None, alias="spokenMentions")
+    """Names that must be said out loud in the video, checked against what is heard in a draft"""
+    hashtags: Optional[List[str]] = None
+    """Hashtags every publication must carry"""
+    prohibited_claims: Optional[List[str]] = Field(default=None, alias="prohibitedClaims")
+    """Things creators must not say"""
+    angles: Optional[List[Union[CampaignsCancelResponseBriefAnglesItemVariant1, str]]] = None
+    """Content angles creators pick from when they send a draft or a clip, each with its own hooks, beats, examples and optionally its own rate. A plain string is an angle of that name and nothing more"""
+    length_guidance: Optional[str] = Field(default=None, alias="lengthGuidance")
+    """How long a clip should be, like 15 to 45 seconds"""
+    min_seconds: Optional[int] = Field(default=None, alias="minSeconds")
+    """Shortest clip accepted, in seconds; drafts are checked against it"""
+    max_seconds: Optional[int] = Field(default=None, alias="maxSeconds")
+    """Longest clip accepted, in seconds; drafts are checked against it"""
+    aspect_ratio: Optional[Union[Literal["9:16", "16:9", "1:1", "4:5"], str]] = Field(default=None, alias="aspectRatio")
+    """The frame a clip must have; drafts are checked against it"""
+    editing_requirements: Optional[str] = Field(default=None, alias="editingRequirements")
+    """Captions, format, watermark and similar rules"""
+    platform_notes: Optional[Dict[str, str]] = Field(default=None, alias="platformNotes")
+    """A note per platform, keyed by platform name"""
+    disclosure: Optional[str] = None
+    """The ad disclosure creators must use, like #ad"""
+    publication_instructions: Optional[str] = Field(default=None, alias="publicationInstructions")
+    """How and when to post"""
+    example_urls: Optional[List[str]] = Field(default=None, alias="exampleUrls")
+    """Links to content that shows the style wanted"""
+
+
+class CampaignsCancelResponsePresentationSections(Model):
+    order: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections in the order the listing shows them; ones left out follow in the usual order"""
+    hidden: Optional[
+        List[
+            Union[
+                Literal[
+                    "stats",
+                    "about",
+                    "gallery",
+                    "clips",
+                    "offer",
+                    "pay",
+                    "calculator",
+                    "perks",
+                    "brief",
+                    "eligibility",
+                    "questions",
+                    "faq",
+                    "dates",
+                ],
+                str,
+            ]
+        ]
+    ] = None
+    """Sections the listing leaves out. `pay`, `brief` and `eligibility` are always shown. `clips`: example clips, the campaign's most viewed verified clips of creators who agreed to be shown"""
+
+
+class CampaignsCancelResponsePresentationTranslationsValueFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignsCancelResponsePresentationTranslationsValue(Model):
+    headline: Optional[str] = None
+    """The listing's title, in place of the campaign name"""
+    summary: Optional[str] = None
+    """In place of the campaign description"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignsCancelResponsePresentationTranslationsValueFaqItem]] = None
+
+
+class CampaignsCancelResponsePresentationGalleryItemVariant2(Model):
+    url: str
+    type: Optional[Union[Literal["image", "video"], str]] = None
+    caption: Optional[str] = None
+
+
+class CampaignsCancelResponsePresentationFaqItem(Model):
+    question: str
+    answer: str
+
+
+class CampaignsCancelResponsePresentationQuestionsItem(Model):
+    id: str
+    label: str
+    type: Union[Literal["short_text", "long_text", "single_choice", "link", "file"], str]
+    options: Optional[List[str]] = None
+    required: Optional[bool] = None
+
+
+class CampaignsCancelResponsePresentation(Model):
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
+
+    sections: Optional[CampaignsCancelResponsePresentationSections] = None
+    language: Optional[str] = None
+    """The language the listing's own text is written in"""
+    headline: Optional[str] = None
+    """The listing's title on cards and the campaign page, in place of the campaign name"""
+    summary: Optional[str] = None
+    """The listing's description on cards and the campaign page, in place of the campaign description"""
+    translations: Optional[Dict[str, CampaignsCancelResponsePresentationTranslationsValue]] = None
+    """The listing's text in other languages, keyed by locale (`es`, `pt-BR`): `headline`, `summary`, `highlights`, `faq`, written by the business. The public listing picks one from the visitor's browser languages, the creator workspace from the creator's languages; nothing is translated by machine"""
+    cover_url: Optional[str] = Field(default=None, alias="coverUrl")
+    gallery: Optional[List[Union[str, CampaignsCancelResponsePresentationGalleryItemVariant2]]] = None
+    """Pictures and videos of the listing. Each is an image address, or {url, type, caption}: an address you host or the `url` assets.upload_url returned; a video is an uploaded file or a YouTube or TikTok link"""
+    live_stats: Optional[List[Union[Literal["creators", "clips", "paid"], str]]] = Field(default=None, alias="liveStats")
+    """Counts the listing shows, computed from records: creators (accepted creators), clips (verified publications), paid (paid out to creators). Each appears once it is above zero"""
+    highlights: Optional[List[str]] = None
+    faq: Optional[List[CampaignsCancelResponsePresentationFaqItem]] = None
+    questions: Optional[List[CampaignsCancelResponsePresentationQuestionsItem]] = None
+    welcome_message: Optional[str] = Field(default=None, alias="welcomeMessage")
+    perks: Optional[List[str]] = None
+
+
+class CampaignsCancelResponseRefundRefundsItem(Model):
+    provider_refund_id: str = Field(alias="providerRefundId")
+    """The provider's id of the refund (Stripe: re_...)"""
+    status: Optional[str]
+    """As the provider reported it when the refund was made: Stripe says `pending`, `succeeded`, `requires_action`, `failed` or `canceled`. It is not updated afterwards"""
+    amount_cents: int = Field(alias="amountCents")
+    """Integer cents sent back to that payment"""
+
+
 class CampaignsCancelResponseRefund(Model):
     """Present when `refund` was true"""
 
@@ -4808,6 +7182,8 @@ class CampaignsCancelResponseRefund(Model):
     """`original_payment_method`: back to the cards or bank payments that funded it, newest first. `test_money`: a sandbox or development payment, nothing real moves. `none`: nothing was paid in (an invoiced campaign, or no payment)"""
     reserved_cents: int = Field(alias="reservedCents")
     """Still set aside for earnings recorded and not yet paid; not refunded"""
+    refunds: Optional[List[CampaignsCancelResponseRefundRefundsItem]] = None
+    """What the payment provider answered for each payment refunded: its refund id and status. Absent in a dry run and when the refund could not be sent; empty for test money"""
     error: Optional[str] = None
     """The campaign is cancelled but the refund could not be sent now; it is retried by itself"""
 
@@ -4824,15 +7200,19 @@ class CampaignsCancelResponse(Model):
     ]
     sandbox: bool
     access_mode: Union[Literal["public", "application", "invite_only"], str] = Field(alias="accessMode")
+    listed: bool
     starts_at: Optional[datetime] = Field(alias="startsAt")
     ends_at: Optional[datetime] = Field(alias="endsAt")
     platforms: List[str]
     industry: Optional[str]
-    eligibility: Dict[str, Any]
-    config: Dict[str, Any]
-    """Compensation and program settings. A connected program's credentials are reduced to their kind; secrets never leave the server"""
-    brief: Dict[str, Any]
-    presentation: Dict[str, Any]
+    eligibility: CampaignsCancelResponseEligibility
+    """Who may join. Every field is optional; an empty object lets anyone in"""
+    config: Union[CampaignsCancelResponseConfigVariant1, CampaignsCancelResponseConfigVariant2]
+    """Compensation and program settings, by campaign type. A connected program's credentials are reduced to their kind; secrets never leave the server"""
+    brief: CampaignsCancelResponseBrief
+    """The creative brief creators work from. Publishing needs `objective`"""
+    presentation: CampaignsCancelResponsePresentation
+    """The listing: cover, gallery, highlights, FAQ, application questions and perks (campaigns.listing.update)"""
     currency: str
     budget_cents: int = Field(alias="budgetCents")
     earned_cents: int = Field(alias="earnedCents")
@@ -5069,9 +7449,20 @@ class CampaignsBudgetLowerResponse(Model):
     """What was sent back to the payment methods"""
 
 
+class CampaignsRefundResponseRefundsItem(Model):
+    provider_refund_id: str = Field(alias="providerRefundId")
+    """The provider's id of the refund (Stripe: re_...)"""
+    status: Optional[str]
+    """As the provider reported it when the refund was made: Stripe says `pending`, `succeeded`, `requires_action`, `failed` or `canceled`. It is not updated afterwards"""
+    amount_cents: int = Field(alias="amountCents")
+    """Integer cents sent back to that payment"""
+
+
 class CampaignsRefundResponse(Model):
     refunded_cents: int = Field(alias="refundedCents")
     """Integer cents"""
+    refunds: List[CampaignsRefundResponseRefundsItem]
+    """One entry per card or bank payment refunded at the payment provider, newest payment first. Empty for test money and when nothing was sent"""
 
 
 class AnalyticsOrganizationGetResponseOverview(Model):
@@ -5363,19 +7754,6 @@ class SocialAccountsVerificationCheckResponse(Model):
     verified: bool
 
 
-class SocialAccountsMessageCodeSendResponse(Model):
-    sent: Literal[True]
-
-
-class SocialAccountsMessageCodeConfirmResponse(Model):
-    verified: bool
-
-
-class SocialAccountsConnectStartResponse(Model):
-    url: str
-    """Open in a browser; a human must complete the sign-in"""
-
-
 class FavoritesListResponse(Model):
     campaigns: List[PublicCampaignCard]
     companies: List[PublicCompanyCard]
@@ -5610,6 +7988,18 @@ class AsyncCreatorNotificationsListPage(AsyncPage[CreatorNotification]):
 
 __all__ = [
     "AccountOrganization",
+    "AccountOrganizationPage",
+    "AccountOrganizationPageContactItem",
+    "AccountOrganizationPageCoverFocus",
+    "AccountOrganizationPageFaqItem",
+    "AccountOrganizationPageGalleryItem",
+    "AccountOrganizationPageGuidelines",
+    "AccountOrganizationPagePressItem",
+    "AccountOrganizationPageSections",
+    "AccountOrganizationPageSeo",
+    "AccountOrganizationPageTheme",
+    "AccountOrganizationPageValuesItem",
+    "AccountOrganizationVerification",
     "AdCodeBoard",
     "AdCodeBoardCounts",
     "AdCodeRow",
@@ -5637,11 +8027,49 @@ __all__ = [
     "Brand",
     "BrandsDeleteResponse",
     "Campaign",
+    "CampaignBrief",
+    "CampaignBriefAnglesItemVariant1",
     "CampaignBudget",
+    "CampaignConfigVariant1",
+    "CampaignConfigVariant1Approval",
+    "CampaignConfigVariant1BoostsItem",
+    "CampaignConfigVariant1ControlsItem",
+    "CampaignConfigVariant1ControlsItemThen",
+    "CampaignConfigVariant1ControlsItemWhen",
+    "CampaignConfigVariant1CpmBoost",
+    "CampaignConfigVariant1FundingEscrow",
+    "CampaignConfigVariant1FundingPostpaid",
+    "CampaignConfigVariant1FundingRolling",
+    "CampaignConfigVariant1FundingRollingAutoTopUp",
+    "CampaignConfigVariant1MilestonesItem",
+    "CampaignConfigVariant1Payout",
+    "CampaignConfigVariant1PoolsItem",
+    "CampaignConfigVariant1Rights",
+    "CampaignConfigVariant1TiersItem",
+    "CampaignConfigVariant2",
+    "CampaignConfigVariant2ControlsItem",
+    "CampaignConfigVariant2ControlsItemThen",
+    "CampaignConfigVariant2ControlsItemWhen",
+    "CampaignConfigVariant2FundingEscrow",
+    "CampaignConfigVariant2FundingPostpaid",
+    "CampaignConfigVariant2FundingRolling",
+    "CampaignConfigVariant2FundingRollingAutoTopUp",
+    "CampaignConfigVariant2ModelFixed",
+    "CampaignConfigVariant2ModelHybrid",
+    "CampaignConfigVariant2ModelHybridCommissionFixed",
+    "CampaignConfigVariant2ModelHybridCommissionPercent",
+    "CampaignConfigVariant2ModelLead",
+    "CampaignConfigVariant2ModelPercent",
+    "CampaignConfigVariant2ModelRecurring",
+    "CampaignConfigVariant2ModelTiered",
+    "CampaignConfigVariant2ModelTieredTiersItem",
+    "CampaignConfigVariant2Payout",
+    "CampaignConfigVariant2Product",
     "CampaignDefaults",
     "CampaignDefaultsEligibility",
     "CampaignDiff",
     "CampaignDiffChangesItem",
+    "CampaignEligibility",
     "CampaignFinancials",
     "CampaignFunnel",
     "CampaignListing",
@@ -5651,13 +8079,101 @@ __all__ = [
     "CampaignListingSections",
     "CampaignListingTranslationsValue",
     "CampaignListingTranslationsValueFaqItem",
+    "CampaignPresentation",
+    "CampaignPresentationFaqItem",
+    "CampaignPresentationGalleryItemVariant2",
+    "CampaignPresentationQuestionsItem",
+    "CampaignPresentationSections",
+    "CampaignPresentationTranslationsValue",
+    "CampaignPresentationTranslationsValueFaqItem",
     "CampaignReportRow",
     "CampaignSummary",
     "CampaignTermsVersion",
     "CampaignTermsVersionChangesValue",
+    "CampaignTermsVersionConfigVariant1",
+    "CampaignTermsVersionConfigVariant1Approval",
+    "CampaignTermsVersionConfigVariant1BoostsItem",
+    "CampaignTermsVersionConfigVariant1ControlsItem",
+    "CampaignTermsVersionConfigVariant1ControlsItemThen",
+    "CampaignTermsVersionConfigVariant1ControlsItemWhen",
+    "CampaignTermsVersionConfigVariant1CpmBoost",
+    "CampaignTermsVersionConfigVariant1FundingEscrow",
+    "CampaignTermsVersionConfigVariant1FundingPostpaid",
+    "CampaignTermsVersionConfigVariant1FundingRolling",
+    "CampaignTermsVersionConfigVariant1FundingRollingAutoTopUp",
+    "CampaignTermsVersionConfigVariant1MilestonesItem",
+    "CampaignTermsVersionConfigVariant1Payout",
+    "CampaignTermsVersionConfigVariant1PoolsItem",
+    "CampaignTermsVersionConfigVariant1Rights",
+    "CampaignTermsVersionConfigVariant1TiersItem",
+    "CampaignTermsVersionConfigVariant2",
+    "CampaignTermsVersionConfigVariant2ControlsItem",
+    "CampaignTermsVersionConfigVariant2ControlsItemThen",
+    "CampaignTermsVersionConfigVariant2ControlsItemWhen",
+    "CampaignTermsVersionConfigVariant2FundingEscrow",
+    "CampaignTermsVersionConfigVariant2FundingPostpaid",
+    "CampaignTermsVersionConfigVariant2FundingRolling",
+    "CampaignTermsVersionConfigVariant2FundingRollingAutoTopUp",
+    "CampaignTermsVersionConfigVariant2ModelFixed",
+    "CampaignTermsVersionConfigVariant2ModelHybrid",
+    "CampaignTermsVersionConfigVariant2ModelHybridCommissionFixed",
+    "CampaignTermsVersionConfigVariant2ModelHybridCommissionPercent",
+    "CampaignTermsVersionConfigVariant2ModelLead",
+    "CampaignTermsVersionConfigVariant2ModelPercent",
+    "CampaignTermsVersionConfigVariant2ModelRecurring",
+    "CampaignTermsVersionConfigVariant2ModelTiered",
+    "CampaignTermsVersionConfigVariant2ModelTieredTiersItem",
+    "CampaignTermsVersionConfigVariant2Payout",
+    "CampaignTermsVersionConfigVariant2Product",
     "CampaignsBudgetLowerResponse",
     "CampaignsCancelResponse",
+    "CampaignsCancelResponseBrief",
+    "CampaignsCancelResponseBriefAnglesItemVariant1",
+    "CampaignsCancelResponseConfigVariant1",
+    "CampaignsCancelResponseConfigVariant1Approval",
+    "CampaignsCancelResponseConfigVariant1BoostsItem",
+    "CampaignsCancelResponseConfigVariant1ControlsItem",
+    "CampaignsCancelResponseConfigVariant1ControlsItemThen",
+    "CampaignsCancelResponseConfigVariant1ControlsItemWhen",
+    "CampaignsCancelResponseConfigVariant1CpmBoost",
+    "CampaignsCancelResponseConfigVariant1FundingEscrow",
+    "CampaignsCancelResponseConfigVariant1FundingPostpaid",
+    "CampaignsCancelResponseConfigVariant1FundingRolling",
+    "CampaignsCancelResponseConfigVariant1FundingRollingAutoTopUp",
+    "CampaignsCancelResponseConfigVariant1MilestonesItem",
+    "CampaignsCancelResponseConfigVariant1Payout",
+    "CampaignsCancelResponseConfigVariant1PoolsItem",
+    "CampaignsCancelResponseConfigVariant1Rights",
+    "CampaignsCancelResponseConfigVariant1TiersItem",
+    "CampaignsCancelResponseConfigVariant2",
+    "CampaignsCancelResponseConfigVariant2ControlsItem",
+    "CampaignsCancelResponseConfigVariant2ControlsItemThen",
+    "CampaignsCancelResponseConfigVariant2ControlsItemWhen",
+    "CampaignsCancelResponseConfigVariant2FundingEscrow",
+    "CampaignsCancelResponseConfigVariant2FundingPostpaid",
+    "CampaignsCancelResponseConfigVariant2FundingRolling",
+    "CampaignsCancelResponseConfigVariant2FundingRollingAutoTopUp",
+    "CampaignsCancelResponseConfigVariant2ModelFixed",
+    "CampaignsCancelResponseConfigVariant2ModelHybrid",
+    "CampaignsCancelResponseConfigVariant2ModelHybridCommissionFixed",
+    "CampaignsCancelResponseConfigVariant2ModelHybridCommissionPercent",
+    "CampaignsCancelResponseConfigVariant2ModelLead",
+    "CampaignsCancelResponseConfigVariant2ModelPercent",
+    "CampaignsCancelResponseConfigVariant2ModelRecurring",
+    "CampaignsCancelResponseConfigVariant2ModelTiered",
+    "CampaignsCancelResponseConfigVariant2ModelTieredTiersItem",
+    "CampaignsCancelResponseConfigVariant2Payout",
+    "CampaignsCancelResponseConfigVariant2Product",
+    "CampaignsCancelResponseEligibility",
+    "CampaignsCancelResponsePresentation",
+    "CampaignsCancelResponsePresentationFaqItem",
+    "CampaignsCancelResponsePresentationGalleryItemVariant2",
+    "CampaignsCancelResponsePresentationQuestionsItem",
+    "CampaignsCancelResponsePresentationSections",
+    "CampaignsCancelResponsePresentationTranslationsValue",
+    "CampaignsCancelResponsePresentationTranslationsValueFaqItem",
     "CampaignsCancelResponseRefund",
+    "CampaignsCancelResponseRefundRefundsItem",
     "CampaignsCompensationDescribeResponse",
     "CampaignsConversionSecretRotateResponse",
     "CampaignsFundResponse",
@@ -5666,7 +8182,53 @@ __all__ = [
     "CampaignsProgramImportPartnersResponse",
     "CampaignsProgramReconcileResponse",
     "CampaignsReferralLinkResponse",
+    "CampaignsReferralLinkResponseBrief",
+    "CampaignsReferralLinkResponseBriefAnglesItemVariant1",
+    "CampaignsReferralLinkResponseConfigVariant1",
+    "CampaignsReferralLinkResponseConfigVariant1Approval",
+    "CampaignsReferralLinkResponseConfigVariant1BoostsItem",
+    "CampaignsReferralLinkResponseConfigVariant1ControlsItem",
+    "CampaignsReferralLinkResponseConfigVariant1ControlsItemThen",
+    "CampaignsReferralLinkResponseConfigVariant1ControlsItemWhen",
+    "CampaignsReferralLinkResponseConfigVariant1CpmBoost",
+    "CampaignsReferralLinkResponseConfigVariant1FundingEscrow",
+    "CampaignsReferralLinkResponseConfigVariant1FundingPostpaid",
+    "CampaignsReferralLinkResponseConfigVariant1FundingRolling",
+    "CampaignsReferralLinkResponseConfigVariant1FundingRollingAutoTopUp",
+    "CampaignsReferralLinkResponseConfigVariant1MilestonesItem",
+    "CampaignsReferralLinkResponseConfigVariant1Payout",
+    "CampaignsReferralLinkResponseConfigVariant1PoolsItem",
+    "CampaignsReferralLinkResponseConfigVariant1Rights",
+    "CampaignsReferralLinkResponseConfigVariant1TiersItem",
+    "CampaignsReferralLinkResponseConfigVariant2",
+    "CampaignsReferralLinkResponseConfigVariant2ControlsItem",
+    "CampaignsReferralLinkResponseConfigVariant2ControlsItemThen",
+    "CampaignsReferralLinkResponseConfigVariant2ControlsItemWhen",
+    "CampaignsReferralLinkResponseConfigVariant2FundingEscrow",
+    "CampaignsReferralLinkResponseConfigVariant2FundingPostpaid",
+    "CampaignsReferralLinkResponseConfigVariant2FundingRolling",
+    "CampaignsReferralLinkResponseConfigVariant2FundingRollingAutoTopUp",
+    "CampaignsReferralLinkResponseConfigVariant2ModelFixed",
+    "CampaignsReferralLinkResponseConfigVariant2ModelHybrid",
+    "CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionFixed",
+    "CampaignsReferralLinkResponseConfigVariant2ModelHybridCommissionPercent",
+    "CampaignsReferralLinkResponseConfigVariant2ModelLead",
+    "CampaignsReferralLinkResponseConfigVariant2ModelPercent",
+    "CampaignsReferralLinkResponseConfigVariant2ModelRecurring",
+    "CampaignsReferralLinkResponseConfigVariant2ModelTiered",
+    "CampaignsReferralLinkResponseConfigVariant2ModelTieredTiersItem",
+    "CampaignsReferralLinkResponseConfigVariant2Payout",
+    "CampaignsReferralLinkResponseConfigVariant2Product",
+    "CampaignsReferralLinkResponseEligibility",
+    "CampaignsReferralLinkResponsePresentation",
+    "CampaignsReferralLinkResponsePresentationFaqItem",
+    "CampaignsReferralLinkResponsePresentationGalleryItemVariant2",
+    "CampaignsReferralLinkResponsePresentationQuestionsItem",
+    "CampaignsReferralLinkResponsePresentationSections",
+    "CampaignsReferralLinkResponsePresentationTranslationsValue",
+    "CampaignsReferralLinkResponsePresentationTranslationsValueFaqItem",
     "CampaignsRefundResponse",
+    "CampaignsRefundResponseRefundsItem",
     "ClipFunnel",
     "ClipFunnelClipsItem",
     "ClippingCampaignAnalytics",
@@ -5884,6 +8446,8 @@ __all__ = [
     "ErrorErrorDetailsItem",
     "ExportResult",
     "ExportResultFilesItem",
+    "ExportResultLoaded",
+    "ExportResultLoadedTablesItem",
     "ExportResultPushed",
     "FavoritesAddResponse",
     "FavoritesListResponse",
@@ -6042,6 +8606,7 @@ __all__ = [
     "RateCard",
     "ReportingSettings",
     "ReportingSettingsDigest",
+    "ReportingSettingsExportBigquery",
     "ReportingSettingsExportBucket",
     "ReportingSettingsReport",
     "ReportsDigestTestResponse",
@@ -6060,9 +8625,6 @@ __all__ = [
     "SimilarCreator",
     "SimilarCreatorPartsValue",
     "SocialAccount",
-    "SocialAccountsConnectStartResponse",
-    "SocialAccountsMessageCodeConfirmResponse",
-    "SocialAccountsMessageCodeSendResponse",
     "SocialAccountsRemoveResponse",
     "SocialAccountsVerificationCheckResponse",
     "SocialAccountsVerificationStartResponse",

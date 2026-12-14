@@ -12,12 +12,12 @@ dashboard is an API operation, and every operation is a typed method here.
 - Retries, idempotency keys, typed errors, pagination and dry runs built in.
 - Tool definitions for agent frameworks (Anthropic and OpenAI formats).
 
-Generated from version **1.0.0** of the API document (280 operations); `clickambassador.API_VERSION` says which.
+Generated from version **1.0.0** of the API document (279 operations); `clickambassador.API_VERSION` says which.
 
 ## Install
 
 ```sh
-pip install git+https://github.com/clickambassador/clickambassador-python@v0.1.1
+pip install git+https://github.com/clickambassador/clickambassador-python@v0.1.2
 ```
 
 Once published to PyPI:
@@ -314,7 +314,7 @@ Pushing a `v*` tag builds the sdist and wheel, attests their build provenance, a
 Verify a download with:
 
 ```sh
-gh attestation verify clickambassador-0.1.1-py3-none-any.whl --repo clickambassador/clickambassador-python
+gh attestation verify clickambassador-0.1.2-py3-none-any.whl --repo clickambassador/clickambassador-python
 ```
 
 ### Publishing to PyPI (maintainers)
